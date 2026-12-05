@@ -12,18 +12,18 @@ const settings = await getBuildSiteSettings();
 	<article class="article-wrap">
 		<header class="article-head">
 			<div class="post-card__meta">
-				<span class="pill pill--mono">Contact</span>
+				<span class="pill pill--mono" data-i18n="contact.badge">Contact</span>
 				<span>&middot;</span>
 				<span>netdan.dev</span>
 			</div>
-			<h1 class="article-title">Contact</h1>
-			<p class="article-subtitle">
+			<h1 class="article-title" data-i18n="contact.title">Contact</h1>
+			<p class="article-subtitle" data-i18n="contact.subtitle">
 				Questions about an article, architecture review requests, corrections, or collaboration
 				inquiries.
 			</p>
 		</header>
 
-		<div class="prose">
+		<div class="prose" data-lang-block="en">
 			<h2>Get in Touch</h2>
 			<p>
 				<span data-site-title>{settings.siteTitle}</span> is authored and maintained by{' '}
@@ -90,6 +90,78 @@ const settings = await getBuildSiteSettings();
 				For questions related to cookies, Google AdSense, newsletter email storage, or data
 				practices, please review our <a href="/privacy">Privacy Policy</a> and{' '}
 				<a href="/terms">Terms of Use</a>.
+			</p>
+		</div>
+
+		<div class="prose" data-lang-block="es" hidden>
+			<h2>Ponte en contacto</h2>
+			<p>
+				<span data-site-title>{settings.siteTitle}</span> es escrito y mantenido por{' '}
+				<strong data-site-author-name>{settings.authorName}</strong> (
+				<code data-site-author-handle>{settings.authorHandle}</code>). Si detectaste algún detalle
+				técnico por corregir, deseas conversar sobre arquitectura de Kubernetes o Cloud, o tienes una
+				consulta legal o de privacidad sobre <code>netdan.dev</code>, puedes comunicarte por cualquiera
+				de los canales oficiales:
+			</p>
+
+			<ul>
+				<li>
+					<strong>GitHub:</strong>{' '}
+					<a
+						href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+						data-site-github
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						github.com/dan-netrunner
+					</a>{' '}
+					(repositorios open-source, issues y discusiones técnicas)
+				</li>
+				<li>
+					<strong>LinkedIn:</strong>{' '}
+					<a
+						href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+						data-site-linkedin
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						linkedin.com/in/danmarqz
+					</a>{' '}
+					(consultas profesionales, consultoría DevOps y colaboraciones de ingeniería)
+				</li>
+				<li>
+					<strong>Ko-fi:</strong>{' '}
+					<a
+						href={settings.kofiUrl || 'https://ko-fi.com/netdan'}
+						data-site-kofi
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						ko-fi.com/netdan
+					</a>{' '}
+					(mensajes directos de seguidores y comentarios de la comunidad)
+				</li>
+				<li>
+					<strong>Feed RSS:</strong> <a href="/rss.xml">netdan.dev/rss.xml</a> (suscríbete para recibir
+					cada nueva guía técnica)
+				</li>
+			</ul>
+
+			<h2>Temas y colaboración</h2>
+			<p>
+				Recibimos con gusto retroalimentación técnica, revisiones de arquitectura y colaboraciones
+				open-source enfocadas en Kubernetes, GitOps, microservicios en Go, seguridad en la nube e
+				ingeniería de homelab. Ten en cuenta que no aceptamos inserciones de enlaces pagados,
+				artículos promocionales no solicitados ni contenido patrocinado que no cumpla con nuestros
+				estándares técnicos.
+			</p>
+
+			<h2>Privacidad y consultas legales</h2>
+			<p>
+				Para consultas relacionadas con cookies, Google AdSense, almacenamiento de correos del
+				newsletter o prácticas de datos, revisa nuestra{' '}
+				<a href="/privacy">Política de Privacidad</a> y los{' '}
+				<a href="/terms">Términos de Uso</a>.
 			</p>
 		</div>
 	</article>

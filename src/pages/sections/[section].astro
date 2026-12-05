@@ -25,13 +25,15 @@ const posts = allPosts.filter((post) => post.section === section.name);
 	<div class="wrap" data-static-total={allPosts.length}>
 		<header class="page-head">
 			<p class="page-head__kicker">{section.code}</p>
-			<h1 class="page-head__title">{section.name}</h1>
-			<p class="page-head__desc">{section.description}</p>
+			<h1 class="page-head__title" data-i18n={section.i18nNameKey}>{section.name}</h1>
+			<p class="page-head__desc" data-i18n={section.i18nDescKey}>
+				{section.description}
+			</p>
 		</header>
 
 		<div class="filter-tabs" role="navigation" aria-label="Filter by section">
 			<a class="filter-tab" href="/blog">
-				All <span data-count-all>{allPosts.length}</span>
+				<span data-i18n="archive.all">All</span> <span data-count-all>{allPosts.length}</span>
 			</a>
 			{
 				SECTIONS.map((s) => {
@@ -42,7 +44,7 @@ const posts = allPosts.filter((post) => post.section === section.name);
 							href={`/sections/${s.slug}/`}
 							aria-current={s.slug === section.slug ? 'page' : undefined}
 						>
-							{s.name}
+							<span data-i18n={s.i18nNameKey}>{s.name}</span>
 							<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
 								{count}
 							</span>

@@ -109,50 +109,57 @@ async function fetchRemoteList(): Promise<BuildPost[]> {
 }
 
 export function getBuildPosts(): Promise<BuildPost[]> {
+	const load = async () => {
+		const [remote, localEntries] = await Promise.all([
+			fetchRemoteList(),
+			getCollection('blog').catch(() => []),
+		]);
+
+		const bySlug = new Map<string, BuildPost>();
+		for (const entry of localEntries) {
+			const words = entry.body?.trim().split(/\s+/).filter(Boolean).length ?? 0;
+			bySlug.set(entry.id, {
+				slug: entry.id,
+				title: entry.data.title,
+				description: entry.data.description,
+				hasEs: false,
+				section: (entry.data.section as SectionName) ?? 'General',
+				language: 'en',
+				tags: entry.data.tags ?? [],
+				featured: false,
+				pubDate: entry.data.pubDate,
+				updatedAt: entry.data.updatedDate,
+				readingMinutes: Math.max(1, Math.ceil(words / 200)),
+				authorName: 'Netrunner Dan',
+				authorHandle: '@netrunnerdan',
+				source: 'local',
+			});
+		}
+
+		// API/Firestore posts take precedence over any local markdown with the same slug
+		for (const post of remote) {
+			bySlug.set(post.slug, post);
+		}
+
+		return Array.from(bySlug.values()).sort(
+			(a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
+		);
+	};
+
+	if (import.meta.env.DEV) {
+		return load();
+	}
 	if (!cachedBuildPosts) {
-		cachedBuildPosts = (async () => {
-			const [remote, localEntries] = await Promise.all([
-				fetchRemoteList(),
-				getCollection('blog').catch(() => []),
-			]);
-
-			const bySlug = new Map<string, BuildPost>();
-			for (const entry of localEntries) {
-				const words = entry.body?.trim().split(/\s+/).filter(Boolean).length ?? 0;
-				bySlug.set(entry.id, {
-					slug: entry.id,
-					title: entry.data.title,
-					description: entry.data.description,
-					hasEs: false,
-					section: (entry.data.section as SectionName) ?? 'General',
-					language: 'en',
-					tags: entry.data.tags ?? [],
-					featured: false,
-					pubDate: entry.data.pubDate,
-					updatedAt: entry.data.updatedDate,
-					readingMinutes: Math.max(1, Math.ceil(words / 200)),
-					authorName: 'Netrunner Dan',
-					authorHandle: '@netrunnerdan',
-					source: 'local',
-				});
-			}
-
-			// API/Firestore posts take precedence over any local markdown with the same slug
-			for (const post of remote) {
-				bySlug.set(post.slug, post);
-			}
-
-			return Array.from(bySlug.values()).sort(
-				(a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
-			);
-		})();
+		cachedBuildPosts = load();
 	}
 	return cachedBuildPosts;
 }
 
 export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
-	const existing = cachedDetails.get(slug);
-	if (existing) return existing;
+	if (!import.meta.env.DEV) {
+		const existing = cachedDetails.get(slug);
+		if (existing) return existing;
+	}
 
 	const promise = (async () => {
 		try {
@@ -212,6 +219,8 @@ export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
 		}
 	})();
 
-	cachedDetails.set(slug, promise);
+	if (!import.meta.env.DEV) {
+		cachedDetails.set(slug, promise);
+	}
 	return promise;
 }

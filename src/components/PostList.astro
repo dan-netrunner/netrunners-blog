@@ -51,16 +51,17 @@ const existingSlugs = posts.map((p) => p.slug);
 					{post.coverImage && (
 						<div class="post-card__media">
 							<img src={post.coverImage} alt="" loading="lazy" decoding="async" />
+							<span class="post-card__media-pill pill pill--mono">{section}</span>
 						</div>
 					)}
 					<div class="post-card__body">
 						<div class="post-card__meta">
-							<span class="pill pill--mono">{section}</span>
+							{!post.coverImage && <span class="pill pill--mono pill--accent">{section}</span>}
 							<span class="pill pill--mono pill--lang">{langLabel}</span>
 							<span>&middot;</span>
 							<FormattedDate date={post.pubDate} />
 							<span>&middot;</span>
-							<span>{post.readingMinutes} min read</span>
+							<span data-read-minutes={post.readingMinutes}>{post.readingMinutes} min read</span>
 						</div>
 						<h3 class="post-card__title">
 							<a
@@ -81,21 +82,23 @@ const existingSlugs = posts.map((p) => p.slug);
 						>
 							{post.description}
 						</p>
-						{tags.length > 0 && (
-							<div class="post-card__tags" aria-label="Post tags">
-								{tags.slice(0, 4).map((tag) => (
-									<a
-										class="tag-pill"
-										href={`/blog?tag=${encodeURIComponent(tag)}`}
-									>
-										#{tag}
-									</a>
-								))}
-							</div>
-						)}
-						<a class="post-card__more" href={postUrl} aria-label={`Read ${post.title}`} data-i18n="home.readPost">
-							Read post &rarr;
-						</a>
+						<div class="post-card__footer">
+							{tags.length > 0 ? (
+								<div class="post-card__tags" aria-label="Post tags">
+									{tags.slice(0, 3).map((tag) => (
+										<a
+											class="tag-pill"
+											href={`/blog?tag=${encodeURIComponent(tag)}`}
+										>
+											#{tag}
+										</a>
+									))}
+								</div>
+							) : <span />}
+							<a class="post-card__more" href={postUrl} aria-label={`Read ${post.title}`} data-i18n="home.readPost">
+								Read post &rarr;
+							</a>
+						</div>
 					</div>
 				</article>
 			);
@@ -147,15 +150,19 @@ const existingSlugs = posts.map((p) => p.slug);
 		article.dataset.hasEs = hasEs ? 'true' : 'false';
 		article.dataset.tags = tags.join(',').toLowerCase();
 
-		if (post.coverImage && isSafeCoverImageUrl(post.coverImage)) {
+		const hasCover = Boolean(post.coverImage && isSafeCoverImageUrl(post.coverImage));
+		if (hasCover) {
 			const media = document.createElement('div');
 			media.className = 'post-card__media';
 			const img = document.createElement('img');
-			img.src = post.coverImage;
+			img.src = post.coverImage!;
 			img.alt = '';
 			img.loading = 'lazy';
 			img.decoding = 'async';
-			media.appendChild(img);
+			const mediaPill = document.createElement('span');
+			mediaPill.className = 'post-card__media-pill pill pill--mono';
+			mediaPill.textContent = post.section;
+			media.append(img, mediaPill);
 			article.appendChild(media);
 		}
 
@@ -164,13 +171,16 @@ const existingSlugs = posts.map((p) => p.slug);
 
 		const meta = document.createElement('div');
 		meta.className = 'post-card__meta';
-		const pill = document.createElement('span');
-		pill.className = 'pill pill--mono';
-		pill.textContent = post.section;
+		if (!hasCover) {
+			const pill = document.createElement('span');
+			pill.className = 'pill pill--mono pill--accent';
+			pill.textContent = post.section;
+			meta.appendChild(pill);
+		}
 		const langPill = document.createElement('span');
 		langPill.className = 'pill pill--mono pill--lang';
 		langPill.textContent = hasEs ? 'EN · ES' : lang.toUpperCase();
-		meta.append(pill, langPill);
+		meta.append(langPill);
 
 		if (dateLabel) {
 			const dot1 = document.createElement('span');
@@ -184,7 +194,12 @@ const existingSlugs = posts.map((p) => p.slug);
 		const dot2 = document.createElement('span');
 		dot2.textContent = '·';
 		const mins = document.createElement('span');
-		mins.textContent = `${post.readingMinutes || 1} min read`;
+		const minsCount = post.readingMinutes || 1;
+		mins.dataset.readMinutes = String(minsCount);
+		mins.textContent =
+			document.documentElement.lang === 'es'
+				? `${minsCount} min de lectura`
+				: `${minsCount} min read`;
 		meta.append(dot2, mins);
 
 		const h3 = document.createElement('h3');
@@ -207,18 +222,23 @@ const existingSlugs = posts.map((p) => p.slug);
 
 		body.append(meta, h3, desc);
 
+		const footer = document.createElement('div');
+		footer.className = 'post-card__footer';
+
 		if (tags.length > 0) {
 			const tagRow = document.createElement('div');
 			tagRow.className = 'post-card__tags';
 			tagRow.setAttribute('aria-label', 'Post tags');
-			for (const tag of tags.slice(0, 4)) {
+			for (const tag of tags.slice(0, 3)) {
 				const tagLink = document.createElement('a');
 				tagLink.className = 'tag-pill';
 				tagLink.href = `/blog?tag=${encodeURIComponent(tag)}`;
 				tagLink.textContent = `#${tag}`;
 				tagRow.appendChild(tagLink);
 			}
-			body.appendChild(tagRow);
+			footer.appendChild(tagRow);
+		} else {
+			footer.appendChild(document.createElement('span'));
 		}
 
 		const more = document.createElement('a');
@@ -228,7 +248,8 @@ const existingSlugs = posts.map((p) => p.slug);
 		more.dataset.i18n = 'home.readPost';
 		more.textContent = document.documentElement.lang === 'es' ? 'Leer artículo →' : 'Read post →';
 
-		body.appendChild(more);
+		footer.appendChild(more);
+		body.appendChild(footer);
 		article.appendChild(body);
 		return article;
 	}
@@ -239,8 +260,10 @@ const existingSlugs = posts.map((p) => p.slug);
 
 		try {
 			const data = await fetchPublishedPosts();
-			const allRemote = data.posts || [];
-			const featuredCandidate = allRemote.find((p) => p.featured) || allRemote[0];
+			const allRemote = [...(data.posts || [])].sort(
+				(a, b) => Date.parse(b.pubDate || '') - Date.parse(a.pubDate || ''),
+			);
+			const latestHero = allRemote[0];
 
 			for (const feed of feeds) {
 				const sectionFilter = feed.dataset.sectionFilter || '';
@@ -251,8 +274,8 @@ const existingSlugs = posts.map((p) => p.slug);
 					? allRemote.filter((p) => p.section === sectionFilter)
 					: allRemote;
 
-				if (excludeFeatured && featuredCandidate) {
-					filtered = filtered.filter((p) => p.slug !== featuredCandidate.slug);
+				if (excludeFeatured && latestHero) {
+					filtered = filtered.filter((p) => p.slug !== latestHero.slug);
 				}
 
 				const parentSection = feed.closest<HTMLElement>('[data-hide-when-empty]');
@@ -292,6 +315,7 @@ const existingSlugs = posts.map((p) => p.slug);
 				const secName = countEl.dataset.countSection || '';
 				const next = allRemote.filter((p) => p.section === secName).length;
 				const emptyLabel = countEl.dataset.emptyLabel;
+				countEl.dataset.liveCount = String(next);
 				if (next === 0) {
 					if (emptyLabel !== undefined) {
 						countEl.textContent = emptyLabel;
@@ -300,12 +324,17 @@ const existingSlugs = posts.map((p) => p.slug);
 					}
 				} else {
 					countEl.hidden = false;
+					const isEs = document.documentElement.lang === 'es';
 					countEl.textContent = countEl.dataset.countSuffix
-						? `${next} ${next === 1 ? 'post' : 'posts'}`
+						? isEs
+							? `${next} ${next === 1 ? 'artículo' : 'artículos'}`
+							: `${next} ${next === 1 ? 'post' : 'posts'}`
 						: String(next);
 				}
 			}
 
+			(window as unknown as { __netdanHydratedPosts?: BlogPostSummary[] }).__netdanHydratedPosts =
+				allRemote;
 			document.dispatchEvent(new CustomEvent('blog-posts-hydrated', { detail: { posts: allRemote } }));
 		} catch {
 			// Keep pre-rendered SEO posts visible if API is transiently unreachable

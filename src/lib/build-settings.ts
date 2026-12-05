@@ -123,20 +123,24 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 }
 
 export function getBuildSiteSettings(): Promise<SiteSettings> {
+	const load = async () => {
+		try {
+			const res = await fetch(`${API_BASE}/settings`, {
+				headers: { Accept: 'application/json' },
+				signal: AbortSignal.timeout(6000),
+			});
+			if (!res.ok) return DEFAULT_SITE_SETTINGS;
+			const data = (await res.json()) as Partial<SiteSettings>;
+			return sanitizeSettings(data);
+		} catch {
+			return DEFAULT_SITE_SETTINGS;
+		}
+	};
+	if (import.meta.env.DEV) {
+		return load();
+	}
 	if (!cachedBuildSettings) {
-		cachedBuildSettings = (async () => {
-			try {
-				const res = await fetch(`${API_BASE}/settings`, {
-					headers: { Accept: 'application/json' },
-					signal: AbortSignal.timeout(6000),
-				});
-				if (!res.ok) return DEFAULT_SITE_SETTINGS;
-				const data = (await res.json()) as Partial<SiteSettings>;
-				return sanitizeSettings(data);
-			} catch {
-				return DEFAULT_SITE_SETTINGS;
-			}
-		})();
+		cachedBuildSettings = load();
 	}
 	return cachedBuildSettings;
 }

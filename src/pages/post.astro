@@ -13,15 +13,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 	noindex={true}
 	disableAds={true}
 >
-	<article class="article-wrap" id="dyn-post-root" data-bilingual-article="true" data-has-es="false">
+	<div class="article-layout">
+	<article
+		class="article-wrap article-wrap--main"
+		id="dyn-post-root"
+		data-bilingual-article="true"
+		data-post-lang="en"
+		data-has-es="false"
+	>
 		<div id="dyn-loading" class="post-loading-skeleton" aria-live="polite">
-			<p class="admin-muted">Loading post...</p>
+			<p class="admin-muted" data-i18n="article.loading">Loading post...</p>
 		</div>
 
 		<div id="dyn-not-found" class="empty-box" hidden>
-			<p class="empty-box__title">Post not found</p>
-			<p class="empty-box__desc">
+			<p class="empty-box__title" data-i18n="article.notFoundTitle">Post not found</p>
+			<p class="empty-box__desc" data-lang-block="en">
 				This post does not exist or has not been published yet. <a href="/blog">Return to archive</a>.
+			</p>
+			<p class="empty-box__desc" data-lang-block="es" hidden>
+				Este artículo no existe o aún no ha sido publicado. <a href="/blog">Volver al archivo</a>.
 			</p>
 		</div>
 
@@ -59,6 +69,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 					<a id="dyn-translation-link" href="#">Leer este artículo en Español &rarr;</a>
 				</div>
 
+				<div id="article-translate-fallback" class="other-lang-banner" hidden>
+					<span id="article-translate-fallback-msg">
+						Este artículo aún está redactado solo en inglés.
+					</span>
+					<a
+						id="article-translate-fallback-link"
+						href="#"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Traducir al español con Google Translate &#8599;
+					</a>
+				</div>
+
 				<div id="other-lang-banner" class="other-lang-banner" hidden>
 					<span>
 						Reading in <strong id="other-lang-name">another language</strong>?
@@ -86,11 +110,31 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			</footer>
 		</div>
 	</article>
+
+	<aside class="article-rail" aria-label="Article outline">
+		<nav id="article-toc-nav" class="toc-card" aria-label="Table of contents" hidden>
+			<p class="toc-card__title" data-i18n="toc.title">On this page</p>
+			<ul id="article-toc-list" class="toc-list"></ul>
+		</nav>
+		<div class="toc-actions">
+			<button type="button" id="article-copy-link" class="btn btn-outline btn-sm btn-block" data-i18n="toc.copyLink">
+				Copy link
+			</button>
+			<a class="btn btn-ghost btn-sm btn-block" href="/blog" data-i18n="article.backArchive">
+				&larr; Back to archive
+			</a>
+			<a class="btn btn-ghost btn-sm btn-block" href="#main" data-i18n="article.top">
+				Top &uarr;
+			</a>
+		</div>
+	</aside>
+	</div>
 </BaseLayout>
 
 <script>
 	import { SECTIONS, SITE_TITLE } from '../consts';
 	import { fetchPublishedPostBySlug } from '../lib/api';
+	import { initArticleToc } from '../lib/article-toc';
 	import { applyBilingualArticleState, getSavedLang } from '../lib/i18n';
 	import {
 		estimateReadingMinutes,
@@ -142,11 +186,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			}
 
 			const minutes = post.readingMinutes || estimateReadingMinutes(post.content);
-			document.getElementById('dyn-read-time')!.textContent = `${minutes} min read`;
+			const readEl = document.getElementById('dyn-read-time')!;
+			readEl.dataset.readMinutes = String(minutes);
+			readEl.textContent = `${minutes} min read`;
 
 			const hasEs = Boolean(post.hasEs || post.titleEs || post.contentEs || post.htmlEs);
 			const postLang = post.language === 'es' ? 'es' : 'en';
 			elRoot.dataset.hasEs = hasEs ? 'true' : 'false';
+			elRoot.dataset.postLang = postLang;
 			document.getElementById('dyn-lang')!.textContent = hasEs ? 'EN · ES' : postLang.toUpperCase();
 			document.getElementById('dyn-inline-bilingual')!.hidden = !hasEs;
 
@@ -212,11 +259,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 			applyBilingualArticleState(getSavedLang());
 			elArticle.hidden = false;
+			document.dispatchEvent(new CustomEvent('article-content-updated'));
 		} catch {
 			elLoading.hidden = true;
 			elNotFound.hidden = false;
 		}
 	}
 
+	initArticleToc();
 	void load();
 </script>

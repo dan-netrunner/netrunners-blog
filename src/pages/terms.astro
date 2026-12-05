@@ -10,18 +10,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 	<article class="article-wrap">
 		<header class="article-head">
 			<div class="post-card__meta">
-				<span class="pill">Legal</span>
+				<span class="pill" data-i18n="legal.badge">Legal</span>
 				<span>&middot;</span>
-				<span>Last updated: December 2026</span>
+				<span data-i18n="legal.updated">Last updated: December 2026</span>
 			</div>
-			<h1 class="article-title">Terms of Use</h1>
-			<p class="article-subtitle">
+			<h1 class="article-title" data-i18n="terms.title">Terms of Use</h1>
+			<p class="article-subtitle" data-lang-block="en">
 				Conditions governing access to articles, architecture guides, and code snippets published on{' '}
 				<code>netdan.dev</code>.
 			</p>
+			<p class="article-subtitle" data-lang-block="es" hidden>
+				Condiciones que rigen el acceso a los artículos, guías de arquitectura y fragmentos de código
+				publicados en <code>netdan.dev</code>.
+			</p>
 		</header>
 
-		<div class="prose">
+		<div class="prose" data-lang-block="en">
 			<h2>1. Acceptance of Terms</h2>
 			<p>
 				By accessing or reading <strong>{SITE_TITLE}</strong> (<code>https://netdan.dev</code>), you
@@ -68,6 +72,58 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 				We may update these terms periodically to reflect changes to the publication or applicable
 				regulations. Continued use of the site after updates constitutes acceptance of the revised
 				terms. Questions can be directed via our <a href="/contact">Contact</a> page.
+			</p>
+		</div>
+
+		<div class="prose" data-lang-block="es" hidden>
+			<h2>1. Aceptación de los términos</h2>
+			<p>
+				Al acceder o leer <strong>{SITE_TITLE}</strong> (<code>https://netdan.dev</code>), aceptas
+				estos Términos de Uso y nuestra <a href="/privacy">Política de Privacidad</a>. Si no estás de
+				acuerdo con estos términos, por favor abstente de utilizar este sitio.
+			</p>
+
+			<h2>2. Propiedad intelectual y ejemplos de código</h2>
+			<p>
+				Todos los artículos originales, diagramas y contenido editorial publicados en {SITE_TITLE}{' '}
+				pertenecen al autor, salvo que se indique lo contrario. Puedes enlazar artículos o citar
+				extractos breves con la atribución correspondiente a <code>netdan.dev</code>. Queda prohibida
+				la reproducción completa o extracción automatizada sin permiso por escrito. Salvo que se
+				indique una licencia open-source específica, los fragmentos de código se ofrecen con fines
+				educativos y pueden adaptarse en tus propios proyectos bajo tu criterio.
+			</p>
+
+			<h2>3. Descargo de responsabilidad técnica</h2>
+			<p>
+				Todas las guías, comandos, manifiestos YAML y notas de seguridad se proporcionan estrictamente{' '}
+				<em>&laquo;tal cual&raquo;</em> con fines informativos y educativos. Las configuraciones de
+				infraestructura y seguridad dependen en gran medida de tu entorno específico; prueba siempre los
+				cambios en un ambiente que no sea de producción antes de aplicarlos en sistemas en vivo.{' '}
+				{SITE_TITLE} no garantiza la integridad o idoneidad del contenido y no se hace responsable por
+				caídas, pérdida de datos o daños derivados del uso de la información publicada aquí.
+			</p>
+
+			<h2>4. Publicidad y apoyo voluntario</h2>
+			<p>
+				Las páginas públicas de este sitio pueden mostrar anuncios de terceros servidos por{' '}
+				<strong>Google AdSense</strong> e incluir enlaces de apoyo voluntario a{' '}
+				<strong>Ko-fi</strong>. Los socios publicitarios operan bajo sus propias políticas de
+				privacidad y términos.
+			</p>
+
+			<h2>5. Enlaces externos</h2>
+			<p>
+				Los artículos pueden contener enlaces a documentación externa, repositorios de GitHub o
+				servicios de terceros. No controlamos ni somos responsables del contenido o las prácticas de
+				sitios web externos.
+			</p>
+
+			<h2>6. Cambios en estos términos</h2>
+			<p>
+				Podemos actualizar estos términos periódicamente para reflejar cambios en la publicación o en
+				las normativas aplicables. El uso continuado del sitio tras las actualizaciones implica la
+				aceptación de los términos revisados. Cualquier consulta puede enviarse desde nuestra página de{' '}
+				<a href="/contact">Contacto</a>.
 			</p>
 		</div>
 	</article>

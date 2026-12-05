@@ -4,6 +4,7 @@ import { isSafeExternalUrl } from './markdown';
 function setText(selector: string, value?: string): void {
 	if (!value) return;
 	for (const el of document.querySelectorAll<HTMLElement>(selector)) {
+		el.dataset.enOriginal = value.trim();
 		el.textContent = value;
 	}
 }
@@ -20,12 +21,27 @@ function setHref(selector: string, url?: string): void {
 	}
 }
 
-function buildProjectCard(project: ProjectItem): HTMLElement {
+function buildProjectCard(project: ProjectItem, index: number): HTMLElement {
 	const card = document.createElement('article');
 	card.className = 'project-card';
 
-	const top = document.createElement('div');
-	top.className = 'project-card__top';
+	const eyebrow = document.createElement('div');
+	eyebrow.className = 'project-card__eyebrow';
+
+	const indexSpan = document.createElement('span');
+	indexSpan.className = 'project-card__index';
+	indexSpan.textContent = String(index + 1).padStart(3, '0');
+
+	const status = document.createElement('span');
+	const isLive =
+		project.status === 'Production' || project.status === 'Active' || project.status === 'Open Source';
+	const statusVal = project.status || 'Active';
+	status.className = isLive ? 'pill pill--mono pill--live' : 'pill pill--mono';
+	status.setAttribute('data-project-status', '');
+	status.dataset.enOriginal = statusVal.trim();
+	status.textContent = statusVal;
+
+	eyebrow.append(indexSpan, status);
 
 	const title = document.createElement('h3');
 	title.className = 'project-card__title';
@@ -42,17 +58,12 @@ function buildProjectCard(project: ProjectItem): HTMLElement {
 		title.textContent = project.name;
 	}
 
-	const status = document.createElement('span');
-	const isLive =
-		project.status === 'Production' || project.status === 'Active' || project.status === 'Open Source';
-	status.className = isLive ? 'pill pill--mono pill--live' : 'pill pill--mono';
-	status.textContent = project.status || 'Active';
-
-	top.append(title, status);
-
 	const desc = document.createElement('p');
+	const descVal = project.description || '';
 	desc.className = 'project-card__desc';
-	desc.textContent = project.description || '';
+	desc.setAttribute('data-project-desc', '');
+	desc.dataset.enOriginal = descVal.trim();
+	desc.textContent = descVal;
 
 	const foot = document.createElement('div');
 	foot.className = 'project-card__foot';
@@ -68,14 +79,14 @@ function buildProjectCard(project: ProjectItem): HTMLElement {
 	foot.appendChild(techRow);
 
 	if (hasUrl) {
-		const cta = document.createElement('span');
-		cta.className = 'project-card__cta';
-		cta.setAttribute('aria-hidden', 'true');
-		cta.textContent = 'View ↗';
-		foot.appendChild(cta);
+		const arrow = document.createElement('span');
+		arrow.className = 'project-card__arrow';
+		arrow.setAttribute('aria-hidden', 'true');
+		arrow.textContent = '↗';
+		foot.appendChild(arrow);
 	}
 
-	card.append(top, desc, foot);
+	card.append(eyebrow, title, desc, foot);
 	return card;
 }
 
@@ -119,8 +130,8 @@ export function applySiteSettingsToDom(settings: SiteSettings): void {
 		if (sectionWrap) sectionWrap.hidden = false;
 		grid.innerHTML = '';
 		const frag = document.createDocumentFragment();
-		for (const p of visible) {
-			frag.appendChild(buildProjectCard(p));
+		for (let i = 0; i < visible.length; i++) {
+			frag.appendChild(buildProjectCard(visible[i], i));
 		}
 		grid.appendChild(frag);
 	}

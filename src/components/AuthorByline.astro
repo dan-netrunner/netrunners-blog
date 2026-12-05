@@ -24,6 +24,6 @@ const {
 			<a href="/about" class="author-byline__name">{authorName}</a>
 			<span class="author-byline__handle">{authorHandle}</span>
 		</div>
-		<p class="author-byline__meta">{metaText}</p>
+		<p class="author-byline__meta" data-site-author-role={metaText === AUTHOR_ROLE ? '' : undefined}>{metaText}</p>
 	</div>
 </div>

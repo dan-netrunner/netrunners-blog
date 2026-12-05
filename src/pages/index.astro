@@ -10,108 +10,70 @@ import { getBuildPosts } from '../lib/build-posts';
 import { getBuildSiteSettings } from '../lib/build-settings';
 
 const [posts, settings] = await Promise.all([getBuildPosts(), getBuildSiteSettings()]);
-const featuredPost = posts.find((p) => p.featured) ?? posts[0];
-const otherPosts = featuredPost ? posts.filter((p) => p.slug !== featuredPost.slug) : [];
-const featuredTags = (featuredPost?.tags ?? []).slice(0, 5);
+// 01 // Latest Article always showcases the most recently published post
+const latestPost = posts[0];
+const otherPosts = latestPost ? posts.filter((p) => p.slug !== latestPost.slug) : [];
+const featuredTags = (latestPost?.tags ?? []).slice(0, 5);
+const fallbackBanner =
+	settings.bannerUrl || 'https://storage.googleapis.com/netdan-blog-media/brand/banner-social.png';
+const heroImgSrc = latestPost?.coverImage || fallbackBanner;
+const isFallbackBanner = !latestPost?.coverImage;
+
+const tagCounts = new Map<string, number>();
+for (const p of posts) {
+	for (const t of p.tags ?? []) {
+		const clean = t.trim().toLowerCase();
+		if (clean) tagCounts.set(clean, (tagCounts.get(clean) ?? 0) + 1);
+	}
+}
+const popularTags = Array.from(tagCounts.entries())
+	.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+	.slice(0, 12)
+	.map(([tag]) => tag);
 ---
 
 <BaseLayout title={settings.siteTitle} description={settings.siteDescription}>
 	<div class="wrap" data-static-total={posts.length}>
-		<!-- Technical Author Strip with GitHub & LinkedIn profiles -->
-		<section class="home-author-strip" aria-label="Publication author">
-			<a href="/about" class="home-author-strip__avatar-link" aria-label={`About ${settings.authorName}`}>
-				<AuthorAvatar size={64} class="author-avatar author-avatar--round" />
-			</a>
-			<div class="home-author-strip__body">
-				<div class="home-author-strip__top">
-					<h1 class="home-author-strip__name" data-site-author-name>{settings.authorName}</h1>
-					<span class="home-author-strip__handle" data-site-author-handle>{settings.authorHandle}</span>
-					<span class="pill pill--mono pill--accent" data-site-author-role>{settings.authorRole}</span>
-				</div>
-				<p class="home-author-strip__bio" data-site-author-bio>{settings.authorBio}</p>
-				<div class="home-author-strip__links">
-					<a
-						class="social-chip"
-						href={settings.githubUrl || 'https://github.com/dan-netrunner'}
-						data-site-github
-						hidden={!settings.githubUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-							<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
-						</svg>
-						<span>GitHub</span>
-					</a>
-					<a
-						class="social-chip"
-						href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
-						data-site-linkedin
-						hidden={!settings.linkedinUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-							<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065Zm1.782 13.019H3.555V9h3.564v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003Z" />
-						</svg>
-						<span>LinkedIn</span>
-					</a>
-					<a class="social-chip" href="/projects">
-						<span>Projects &amp; Lab</span>
-					</a>
-				</div>
-			</div>
-			<div class="home-author-strip__actions">
-				<a class="btn btn-outline" href="/about" data-i18n="nav.about">About</a>
-				<a class="btn btn-primary" href="/blog" data-i18n="nav.archive">Archive</a>
-			</div>
-		</section>
-
-		<section class="hero-feature" id="hero-feature" hidden={!featuredPost}>
+		<!-- Band 1: Full-width Magazine Hero (Always Latest Published Article) -->
+		<section class="hero-feature" id="hero-feature" hidden={!latestPost}>
 			<article
-				class:list={['hero-card', { 'hero-card--with-media': Boolean(featuredPost?.coverImage) }]}
+				class="hero-card hero-card--with-media"
 				id="hero-card"
 				data-bilingual-card
+				data-fallback-banner={fallbackBanner}
 			>
-				{featuredPost?.coverImage && (
-					<div class="hero-card__media" id="hero-media">
-						<img src={featuredPost.coverImage} alt="" loading="eager" />
-					</div>
-				)}
 				<div class="hero-card__body">
-					<div class="post-card__meta">
-						<span class="pill pill--mono pill--accent" data-i18n="home.featured">Featured</span>
+					<div class="hero-card__eyebrow">
+						<span class="hero-card__kicker" data-i18n="home.featuredKicker">01 // LATEST ARTICLE</span>
 						<span class="pill pill--mono pill--lang" id="hero-lang">
-							{featuredPost?.hasEs ? 'EN · ES' : (featuredPost?.language ?? 'en').toUpperCase()}
+							{latestPost?.hasEs ? 'EN · ES' : (latestPost?.language ?? 'en').toUpperCase()}
 						</span>
-						<span>&middot;</span>
-						<span id="hero-date">
-							{featuredPost && <FormattedDate date={featuredPost.pubDate} />}
-						</span>
-						<span>&middot;</span>
-						<span id="hero-section">{featuredPost?.section ?? 'General'}</span>
+						<span class="pill pill--mono" id="hero-section">{latestPost?.section ?? 'General'}</span>
 					</div>
-					<h2 class="hero-card__title">
+
+					<h1 class="hero-card__title">
 						<a
 							class="card-link"
 							id="hero-title-link"
 							data-bilingual-title
-							data-title-en={featuredPost?.title ?? ''}
-							data-title-es={featuredPost?.titleEs ?? ''}
-							href={featuredPost ? `/blog/${featuredPost.slug}/` : '/blog'}
+							data-title-en={latestPost?.title ?? ''}
+							data-title-es={latestPost?.titleEs ?? ''}
+							href={latestPost ? `/blog/${latestPost.slug}/` : '/blog'}
 						>
-							{featuredPost?.title ?? ''}
+							{latestPost?.title ?? ''}
 						</a>
-					</h2>
+					</h1>
+
 					<p
 						class="hero-card__desc"
 						id="hero-desc"
 						data-bilingual-desc
-						data-desc-en={featuredPost?.description ?? ''}
-						data-desc-es={featuredPost?.descriptionEs ?? ''}
+						data-desc-en={latestPost?.description ?? ''}
+						data-desc-es={latestPost?.descriptionEs ?? ''}
 					>
-						{featuredPost?.description ?? ''}
+						{latestPost?.description ?? ''}
 					</p>
+
 					<div class="post-card__tags" id="hero-tags" hidden={featuredTags.length === 0}>
 						{featuredTags.map((tag) => (
 							<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
@@ -119,91 +81,313 @@ const featuredTags = (featuredPost?.tags ?? []).slice(0, 5);
 							</a>
 						))}
 					</div>
-					<a
-						class="post-card__more"
-						id="hero-more-link"
-						href={featuredPost ? `/blog/${featuredPost.slug}/` : '/blog'}
-						aria-label={featuredPost ? `Read ${featuredPost.title}` : 'Read post'}
-						data-i18n="home.readPost"
-					>
-						Read post &rarr;
-					</a>
+
+					<div class="hero-card__foot">
+						<a
+							class="btn btn-primary hero-card__cta"
+							id="hero-more-link"
+							href={latestPost ? `/blog/${latestPost.slug}/` : '/blog'}
+							aria-label={latestPost ? `Read ${latestPost.title}` : 'Read post'}
+							data-i18n="home.readPost"
+						>
+							Read post &rarr;
+						</a>
+						<div class="hero-card__meta">
+							<span id="hero-date">
+								{latestPost && <FormattedDate date={latestPost.pubDate} />}
+							</span>
+							<span>&middot;</span>
+							<span
+								id="hero-read-time"
+								data-read-minutes={latestPost?.readingMinutes ?? 1}
+							>
+								{latestPost?.readingMinutes ?? 1} min read
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<div
+					class:list={['hero-card__media', { 'hero-card__media--brand': isFallbackBanner }]}
+					id="hero-media"
+				>
+					<img src={heroImgSrc} alt="" loading="eager" />
 				</div>
 			</article>
 		</section>
 
-		<section class="home-sections">
-			<div class="section-header">
-				<h2 class="section-heading" data-i18n="home.sections">Sections</h2>
-				<a class="section-link" href="/blog" data-i18n="home.viewArchive">View archive &rarr;</a>
+		<!-- Band 2: Wide Bento Content Grid (Main Editorial Column + Sticky Utility Rail) -->
+		<div class="home-bento">
+			<div class="home-main">
+				<!-- Additional Latest posts (strictly excludes Hero post; hidden until 2+ posts exist) -->
+				<section class="home-block home-latest" id="home-latest" data-hide-when-empty hidden={otherPosts.length === 0}>
+					<div class="section-header section-header--editorial">
+						<div>
+							<p class="section-kicker" data-i18n="home.latestKicker">02 // MORE ARTICLES</p>
+							<h2 class="section-heading" data-i18n="home.latest">Latest</h2>
+						</div>
+						<a class="section-link" href="/blog" data-i18n="home.allPosts">All posts &rarr;</a>
+					</div>
+					<PostList posts={otherPosts} layout="grid" excludeFeatured={true} showEmpty={false} />
+				</section>
+
+				<!-- Editorial Sections Index (3 Sections: DevOps & Cloud, Systems Lab, Pills) -->
+				<section class="home-block home-sections">
+					<div class="section-header section-header--editorial">
+						<div>
+							<p class="section-kicker" data-i18n="home.sectionsKicker">INDEX // SECTIONS</p>
+							<h2 class="section-heading" data-i18n="home.sections">Sections</h2>
+						</div>
+						<a class="section-link" href="/blog" data-i18n="home.viewArchive">View archive &rarr;</a>
+					</div>
+					<div class="section-grid section-grid--three">
+						{
+							SECTIONS.map((sec) => {
+								const count = posts.filter((p) => p.section === sec.name).length;
+								return (
+									<article class="section-card">
+										<div class="section-card__top">
+											<span
+												class="pill pill--mono pill--accent"
+												data-count-section={sec.name}
+												data-static-count={count}
+												data-count-suffix="posts"
+												data-empty-label={sec.code}
+											>
+												{count > 0 ? `${count} ${count === 1 ? 'post' : 'posts'}` : sec.code}
+											</span>
+											<span class="section-card__arrow" aria-hidden="true">&rarr;</span>
+										</div>
+										<h3 class="section-card__title">
+											<a
+												class="card-link"
+												href={`/sections/${sec.slug}/`}
+												data-i18n={sec.i18nNameKey}
+											>
+												{sec.name}
+											</a>
+										</h3>
+										<p class="section-card__desc" data-i18n={sec.i18nDescKey}>
+											{sec.description}
+										</p>
+									</article>
+								);
+							})
+						}
+					</div>
+				</section>
+
+				<!-- Selected Projects & Lab showcase -->
+				<section
+					class="home-block home-projects"
+					data-projects-section
+					hidden={settings.projects.length === 0}
+					aria-label="Projects and Systems Lab"
+				>
+					<div class="section-header section-header--editorial">
+						<div>
+							<p class="section-kicker" data-i18n="home.projectsKicker">LAB // SELECTED PROJECTS</p>
+							<h2 class="section-heading" data-i18n="home.projectsLab">Projects &amp; Lab</h2>
+						</div>
+						<a class="section-link" href="/projects" data-i18n="home.allProjects">All projects &rarr;</a>
+					</div>
+					<ProjectsGrid projects={settings.projects} maxItems={4} />
+				</section>
 			</div>
-			<div class="section-grid">
-				{
-					SECTIONS.map((sec) => {
-						const count = posts.filter((p) => p.section === sec.name).length;
-						return (
-							<article class="section-card">
-								<div class="section-card__top">
-									<h3 class="section-card__title">
-										<a class="card-link" href={`/sections/${sec.slug}/`}>
-											{sec.name}
+
+			<!-- Right Sticky Utility Rail -->
+			<aside class="home-rail" aria-label="Publication sidebar">
+				<!-- Quick Search Widget -->
+				<div class="rail-widget rail-widget--search">
+					<button
+						type="button"
+						class="rail-search-btn"
+						data-cmdk-trigger
+						aria-label="Search posts and projects (Ctrl+K or Command+K)"
+					>
+						<svg
+							width="15"
+							height="15"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="m21 21-4.3-4.3"></path>
+						</svg>
+						<span class="rail-search-btn__text" data-i18n="rail.searchPlaceholder">
+							Search articles, tags...
+						</span>
+						<kbd class="cmdk-kbd">⌘K</kbd>
+					</button>
+				</div>
+
+				<!-- Author Identity Widget -->
+				<section class="rail-widget rail-author" aria-label="About the author">
+					<div class="rail-author__head">
+						<a href="/about" class="rail-author__avatar-link" aria-label={`About ${settings.authorName}`}>
+							<AuthorAvatar size={64} class="author-avatar author-avatar--round" />
+						</a>
+						<div class="rail-author__id">
+							<h2 class="rail-author__name" data-site-author-name>{settings.authorName}</h2>
+							<p class="rail-author__handle" data-site-author-handle>{settings.authorHandle}</p>
+							<span class="pill pill--mono pill--accent" data-site-author-role>{settings.authorRole}</span>
+						</div>
+					</div>
+					<p class="rail-author__bio" data-site-author-bio>{settings.authorBio}</p>
+					<div class="rail-author__links">
+						<a
+							class="social-chip"
+							href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+							data-site-github
+							hidden={!settings.githubUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							GitHub &#8599;
+						</a>
+						<a
+							class="social-chip"
+							href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+							data-site-linkedin
+							hidden={!settings.linkedinUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							LinkedIn &#8599;
+						</a>
+						<a class="social-chip" href="/rss.xml">RSS</a>
+					</div>
+					<a class="btn btn-outline btn-block rail-author__cta" href="/about" data-i18n="author.aboutLink">
+						About &rarr;
+					</a>
+				</section>
+
+				<!-- Topics & Popular Tags Widget -->
+				<section class="rail-widget rail-topics" aria-label="Sections and tags">
+					<h2 class="rail-widget__title" data-i18n="rail.topics">Sections &amp; Topics</h2>
+					<ul class="rail-nav-list">
+						{
+							SECTIONS.map((sec) => {
+								const count = posts.filter((p) => p.section === sec.name).length;
+								return (
+									<li>
+										<a class="rail-nav-item" href={`/sections/${sec.slug}/`}>
+											<span class="rail-nav-item__name" data-i18n={sec.i18nNameKey}>{sec.name}</span>
+											<span
+												class="rail-nav-item__meta"
+												data-count-section={sec.name}
+												data-static-count={count}
+												data-empty-label={sec.code}
+											>
+												{count > 0 ? count : sec.code}
+											</span>
 										</a>
-									</h3>
-									<span
-										class="pill pill--mono"
-										data-count-section={sec.name}
-										data-static-count={count}
-										data-count-suffix="posts"
-										data-empty-label={sec.code}
-									>
-										{count > 0 ? `${count} ${count === 1 ? 'post' : 'posts'}` : sec.code}
-									</span>
-								</div>
-								<p class="section-card__desc">{sec.description}</p>
-							</article>
-						);
-					})
-				}
-			</div>
-		</section>
+									</li>
+								);
+							})
+						}
+						<li>
+							<a class="rail-nav-item" href="/blog">
+								<span class="rail-nav-item__name" data-i18n="nav.archive">Archive</span>
+								<span class="rail-nav-item__meta" data-count-all>{posts.length}</span>
+							</a>
+						</li>
+						<li>
+							<a class="rail-nav-item" href="/projects">
+								<span class="rail-nav-item__name" data-i18n="home.projectsLab">Projects &amp; Lab</span>
+								<span class="rail-nav-item__meta">&rarr;</span>
+							</a>
+						</li>
+					</ul>
 
-		<!-- Latest posts (strictly excludes Featured post; hidden until there are 2+ distinct posts) -->
-		<section class="home-latest" id="home-latest" data-hide-when-empty hidden={otherPosts.length === 0}>
-			<div class="section-header">
-				<h2 class="section-heading" data-i18n="home.latest">Latest</h2>
-				<a class="section-link" href="/blog" data-i18n="home.allPosts">All posts &rarr;</a>
-			</div>
-			<PostList posts={otherPosts} layout="grid" excludeFeatured={true} showEmpty={false} />
-		</section>
+					<div class="rail-tags-wrap" id="rail-tags-wrap" hidden={popularTags.length === 0}>
+						<p class="rail-widget__sub" data-i18n="rail.tags">Popular Tags</p>
+						<div class="rail-tags" id="rail-tags">
+							{popularTags.map((tag) => (
+								<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
+									#{tag}
+								</a>
+							))}
+						</div>
+					</div>
+				</section>
 
-		<!-- Projects & Systems Lab showcase -->
-		<section
-			class="home-projects"
-			data-projects-section
-			hidden={settings.projects.length === 0}
-			aria-label="Projects and Systems Lab"
-		>
-			<div class="section-header">
-				<h2 class="section-heading" data-i18n="home.projectsLab">Projects &amp; Lab</h2>
-				<a class="section-link" href="/projects" data-i18n="home.allProjects">All projects &rarr;</a>
-			</div>
-			<ProjectsGrid projects={settings.projects} maxItems={4} />
-		</section>
+				<!-- Compact Ko-fi Support Widget -->
+				<section class="rail-widget rail-support" aria-label="Support the publication">
+					<p class="support-card__kicker" data-i18n="support.kicker">Independent technical writing</p>
+					<h2 class="rail-widget__title" data-i18n="rail.supportTitle">Support the Lab</h2>
+					<p class="rail-support__desc" data-i18n="rail.supportDesc">
+						Independent DevOps &amp; homelab guides. Buy me a coffee on Ko-fi.
+					</p>
+					<a
+						class="btn btn-kofi btn-block"
+						href={settings.kofiUrl || 'https://ko-fi.com/netdan'}
+						data-site-kofi
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+							<path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+							<line x1="6" x2="6" y1="2" y2="4"></line>
+							<line x1="10" x2="10" y1="2" y2="4"></line>
+							<line x1="14" x2="14" y1="2" y2="4"></line>
+						</svg>
+						<span data-i18n="support.cta">Support on Ko-fi</span>
+					</a>
+				</section>
+			</aside>
+		</div>
 
+		<!-- Band 3: Full-Width Editorial Newsletter Dispatch -->
 		<NewsletterBox source="home" />
 	</div>
 </BaseLayout>
 
 <script>
 	import type { BlogPostSummary } from '../lib/api';
+	import { applyBilingualArticleState, getSavedLang } from '../lib/i18n';
 	import { isSafeCoverImageUrl } from '../lib/markdown';
 
-	document.addEventListener('blog-posts-hydrated', (ev) => {
-		const detail = (ev as CustomEvent<{ posts: BlogPostSummary[] }>).detail;
-		const remotePosts = detail?.posts || [];
-		if (remotePosts.length === 0) return;
+	function applyHeroFromPosts(remotePosts: BlogPostSummary[]) {
+		if (!remotePosts || remotePosts.length === 0) return;
 
-		const heroCandidate = remotePosts.find((p) => p.featured) || remotePosts[0];
+		// Hydrate sidebar popular tags from live posts
+		const railTagsWrap = document.getElementById('rail-tags-wrap');
+		const railTagsEl = document.getElementById('rail-tags');
+		if (railTagsWrap && railTagsEl) {
+			const counts = new Map<string, number>();
+			for (const p of remotePosts) {
+				for (const rawTag of p.tags || []) {
+					const clean = rawTag.trim().toLowerCase();
+					if (clean) counts.set(clean, (counts.get(clean) ?? 0) + 1);
+				}
+			}
+			const sorted = Array.from(counts.entries())
+				.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+				.slice(0, 12)
+				.map(([t]) => t);
+			railTagsEl.innerHTML = '';
+			for (const tag of sorted) {
+				const a = document.createElement('a');
+				a.className = 'tag-pill';
+				a.href = `/blog?tag=${encodeURIComponent(tag)}`;
+				a.textContent = `#${tag}`;
+				railTagsEl.appendChild(a);
+			}
+			railTagsWrap.hidden = sorted.length === 0;
+		}
+
+		// Always pick the most recently published post (newest pubDate first)
+		const sortedNewest = [...remotePosts].sort(
+			(a, b) => Date.parse(b.pubDate || '') - Date.parse(a.pubDate || ''),
+		);
+		const heroCandidate = sortedNewest[0];
 		if (!heroCandidate) return;
 
 		const heroSection = document.getElementById('hero-feature');
@@ -214,6 +398,7 @@ const featuredTags = (featuredPost?.tags ?? []).slice(0, 5);
 		const secEl = document.getElementById('hero-section');
 		const langEl = document.getElementById('hero-lang');
 		const dateEl = document.getElementById('hero-date');
+		const readEl = document.getElementById('hero-read-time');
 		const tagsEl = document.getElementById('hero-tags');
 
 		if (!heroSection || !card || !titleLink || !moreLink || !descEl || !secEl || !dateEl) return;
@@ -229,19 +414,30 @@ const featuredTags = (featuredPost?.tags ?? []).slice(0, 5);
 			preRenderedSlugs.size === 0 || preRenderedSlugs.has(heroCandidate.slug)
 				? `/blog/${encodeURIComponent(heroCandidate.slug)}/`
 				: `/post/?slug=${encodeURIComponent(heroCandidate.slug)}`;
-		const isEs = document.documentElement.lang === 'es' && Boolean(heroCandidate.hasEs || heroCandidate.titleEs);
+		const activeLang = getSavedLang();
+		const hasEs = Boolean(heroCandidate.hasEs || heroCandidate.titleEs);
 		titleLink.href = href;
 		titleLink.dataset.titleEn = heroCandidate.title;
 		titleLink.dataset.titleEs = heroCandidate.titleEs || '';
-		titleLink.textContent = isEs && heroCandidate.titleEs ? heroCandidate.titleEs : heroCandidate.title;
+		titleLink.textContent =
+			activeLang === 'es' && heroCandidate.titleEs ? heroCandidate.titleEs : heroCandidate.title;
 		moreLink.href = href;
 		moreLink.setAttribute('aria-label', `Read ${heroCandidate.title}`);
-		moreLink.textContent = document.documentElement.lang === 'es' ? 'Leer artículo →' : 'Read post →';
+		moreLink.textContent = activeLang === 'es' ? 'Leer artículo →' : 'Read post →';
 		descEl.dataset.descEn = heroCandidate.description || '';
 		descEl.dataset.descEs = heroCandidate.descriptionEs || '';
-		descEl.textContent = isEs && heroCandidate.descriptionEs ? heroCandidate.descriptionEs : heroCandidate.description || '';
+		descEl.textContent =
+			activeLang === 'es' && heroCandidate.descriptionEs
+				? heroCandidate.descriptionEs
+				: heroCandidate.description || '';
 		secEl.textContent = heroCandidate.section;
-		if (langEl) langEl.textContent = heroCandidate.hasEs ? 'EN · ES' : (heroCandidate.language === 'es' ? 'ES' : 'EN');
+		if (langEl) langEl.textContent = hasEs ? 'EN · ES' : heroCandidate.language === 'es' ? 'ES' : 'EN';
+
+		if (readEl) {
+			const mins = heroCandidate.readingMinutes || 1;
+			readEl.dataset.readMinutes = String(mins);
+			readEl.textContent = activeLang === 'es' ? `${mins} min de lectura` : `${mins} min read`;
+		}
 
 		if (tagsEl) {
 			tagsEl.innerHTML = '';
@@ -258,29 +454,48 @@ const featuredTags = (featuredPost?.tags ?? []).slice(0, 5);
 
 		const dt = new Date(heroCandidate.pubDate);
 		if (!Number.isNaN(dt.getTime())) {
-			dateEl.textContent = dt.toLocaleDateString('en-us', {
+			const locale = activeLang === 'es' ? 'es-ES' : 'en-US';
+			const timeEl = document.createElement('time');
+			timeEl.dateTime = dt.toISOString();
+			timeEl.textContent = dt.toLocaleDateString(locale, {
 				year: 'numeric',
 				month: 'short',
 				day: 'numeric',
 			});
+			dateEl.innerHTML = '';
+			dateEl.appendChild(timeEl);
 		}
 
-		const existingMedia = document.getElementById('hero-media');
-		if (heroCandidate.coverImage && isSafeCoverImageUrl(heroCandidate.coverImage)) {
-			card.classList.add('hero-card--with-media');
-			const media = existingMedia || document.createElement('div');
-			media.id = 'hero-media';
-			media.className = 'hero-card__media';
-			media.innerHTML = '';
-			const img = document.createElement('img');
-			img.src = heroCandidate.coverImage;
-			img.alt = '';
-			img.loading = 'eager';
-			media.appendChild(img);
-			if (!existingMedia) card.prepend(media);
-		} else if (existingMedia) {
-			existingMedia.remove();
-			card.classList.remove('hero-card--with-media');
+		const media = document.getElementById('hero-media');
+		const fallbackBanner = card.dataset.fallbackBanner || '';
+		if (media) {
+			const hasCover = Boolean(heroCandidate.coverImage && isSafeCoverImageUrl(heroCandidate.coverImage));
+			const nextSrc = hasCover ? heroCandidate.coverImage! : fallbackBanner;
+			if (nextSrc) {
+				media.classList.toggle('hero-card__media--brand', !hasCover);
+				let img = media.querySelector('img');
+				if (!img) {
+					img = document.createElement('img');
+					img.alt = '';
+					img.loading = 'eager';
+					media.appendChild(img);
+				}
+				img.src = nextSrc;
+			}
 		}
+
+		applyBilingualArticleState(activeLang);
+	}
+
+	document.addEventListener('blog-posts-hydrated', (ev) => {
+		const detail = (ev as CustomEvent<{ posts: BlogPostSummary[] }>).detail;
+		applyHeroFromPosts(detail?.posts || []);
 	});
+
+	// Replay immediately if PostList finished hydrating before this module registered
+	const alreadyHydrated = (window as unknown as { __netdanHydratedPosts?: BlogPostSummary[] })
+		.__netdanHydratedPosts;
+	if (alreadyHydrated && alreadyHydrated.length > 0) {
+		applyHeroFromPosts(alreadyHydrated);
+	}
 </script>

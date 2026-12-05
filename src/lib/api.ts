@@ -160,9 +160,17 @@ export class ApiError extends Error {
 	}
 }
 
-export const API_BASE_URL = (
+const CONFIGURED_API_BASE = (
 	import.meta.env.PUBLIC_API_BASE_URL || 'https://api.netdan.dev/blog/v1'
 ).replace(/\/+$/, '');
+
+export const API_BASE_URL =
+	import.meta.env.DEV &&
+	typeof window !== 'undefined' &&
+	(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+	!/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i.test(CONFIGURED_API_BASE)
+		? '/_dev_api'
+		: CONFIGURED_API_BASE;
 
 const PUBLIC_CACHE_PREFIX = 'netdan_blog_api_v1:';
 const PUBLIC_CACHE_TTL_MS = 60_000;
@@ -173,7 +181,7 @@ interface CacheEnvelope<T> {
 }
 
 function readSessionCache<T>(key: string): T | null {
-	if (typeof window === 'undefined') return null;
+	if (typeof window === 'undefined' || import.meta.env.DEV) return null;
 	try {
 		const raw = sessionStorage.getItem(PUBLIC_CACHE_PREFIX + key);
 		if (!raw) return null;

@@ -59,6 +59,7 @@ const settings = await getBuildSiteSettings();
 
 <script>
 	import { ApiError, subscribeNewsletter } from '../lib/api';
+	import { normalizeLang, t } from '../lib/i18n';
 
 	for (const form of document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]')) {
 		if (form.dataset.bound === '1') continue;
@@ -80,32 +81,33 @@ const settings = await getBuildSiteSettings();
 		form.addEventListener('submit', async (e) => {
 			e.preventDefault();
 			if (!input || !btn) return;
+			const lang = normalizeLang(document.documentElement.lang);
 			const email = input.value.trim();
 			if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-				setMsg('Please enter a valid email address.', true);
+				setMsg(t('newsletter.invalidEmail', lang), true);
 				input.focus();
 				return;
 			}
 
 			btn.disabled = true;
-			btn.textContent = 'Subscribing...';
+			btn.textContent = t('newsletter.subscribing', lang);
 			setMsg('');
 
 			try {
 				await subscribeNewsletter(email, hp?.value || '', source);
 				input.value = '';
-				setMsg('Subscribed. Thanks for following along!');
+				setMsg(t('newsletter.success', lang));
 			} catch (err) {
 				if (err instanceof ApiError && err.status === 429) {
-					setMsg('Too many attempts. Please try again in a minute.', true);
+					setMsg(t('newsletter.rateLimit', lang), true);
 				} else if (err instanceof ApiError && err.message) {
 					setMsg(err.message, true);
 				} else {
-					setMsg('Unable to subscribe right now. Please try again later.', true);
+					setMsg(t('newsletter.error', lang), true);
 				}
 			} finally {
 				btn.disabled = false;
-				btn.textContent = 'Subscribe';
+				btn.textContent = t('newsletter.subscribe', normalizeLang(document.documentElement.lang));
 			}
 		});
 	}

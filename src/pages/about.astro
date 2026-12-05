@@ -11,6 +11,7 @@ const settings = await getBuildSiteSettings();
 
 <Layout
 	title={`About ${settings.siteTitle}`}
+	titleEs={`Sobre mí — ${settings.siteTitle}`}
 	description={settings.siteDescription}
 	pubDate={new Date('Dec 02 2026')}
 	section="General"
@@ -45,58 +46,123 @@ const settings = await getBuildSiteSettings();
 				>
 					LinkedIn &#8599;
 				</a>
-				<a class="social-chip" href="/projects">Projects &amp; Lab &rarr;</a>
+				<a class="social-chip" href="/projects" data-i18n="about.projectsCta">
+					Projects &amp; Lab &rarr;
+				</a>
 			</div>
 		</div>
 	</div>
 
-	<h2>Welcome to {settings.siteTitle}</h2>
+	<h2>
+		<span data-lang-block="en">
+			Welcome to <span data-site-title>{settings.siteTitle}</span>
+		</span>
+		<span data-lang-block="es" hidden>
+			Bienvenido a <span data-site-title>{settings.siteTitle}</span>
+		</span>
+	</h2>
 	<p data-site-author-bio>
 		{settings.authorBio}
 	</p>
 
-	<h2>What you’ll find here</h2>
-	<ul>
-		<li>
-			<strong><a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:</strong> Deep dives on
-			Kubernetes, GitOps (Flux CD), Cilium &amp; Gateway API, DevSecOps, HashiCorp Vault, External
-			Secrets, CI/CD, and observability.
-		</li>
-		<li>
-			<strong><a href="/sections/systems-lab/">Systems Lab</a>:</strong> Practical homelab builds,
-			Talos Linux, Rook-Ceph, NetBird/Tailscale mesh networking, architecture diagrams, and
-			open-source tooling like <a href="https://night-city-ui.netdan.dev/">Night City UI</a>.
-		</li>
-		<li>
-			<strong><a href="/projects">Projects &amp; Lab</a>:</strong> Production gateways, Go
-			microservices, and open-source utilities actively maintained on GitHub.
-		</li>
-	</ul>
+	<div data-lang-block="en">
+		<h2>What you’ll find here</h2>
+		<ul>
+			<li>
+				<strong><a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:</strong> Deep dives on
+				Kubernetes, GitOps (Flux CD), Cilium &amp; Gateway API, DevSecOps, HashiCorp Vault, External
+				Secrets, CI/CD, and observability.
+			</li>
+			<li>
+				<strong><a href="/sections/systems-lab/">Systems Lab</a>:</strong> Practical homelab builds,
+				Talos Linux, Rook-Ceph, NetBird/Tailscale mesh networking, architecture diagrams, and
+				open-source tooling like <a href="https://night-city-ui.netdan.dev/">Night City UI</a>.
+			</li>
+			<li>
+				<strong><a href="/sections/pills/">Pills</a>:</strong> Quick CLI tricks, architecture sketches,
+				Kubernetes study notes, and behind-the-scenes lab experiments.
+			</li>
+			<li>
+				<strong><a href="/projects">Projects &amp; Lab</a>:</strong> Production gateways, Go
+				microservices, and open-source utilities actively maintained on GitHub.
+			</li>
+		</ul>
 
-	<h2>Connect &amp; Support</h2>
-	<p>
-		Looking for DevOps / Kubernetes consulting, architecture reviews, or want to collaborate on an
-		article? Connect on{' '}
-		<a
-			href={settings.githubUrl || 'https://github.com/dan-netrunner'}
-			data-site-github
-			target="_blank"
-			rel="noopener noreferrer"
-		>
-			GitHub
-		</a>{' '}
-		or{' '}
-		<a
-			href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
-			data-site-linkedin
-			target="_blank"
-			rel="noopener noreferrer"
-		>
-			LinkedIn
-		</a>
-		, follow updates via <a href="/rss.xml">RSS</a>, or support my open-source work and technical
-		writing on Ko-fi.
-	</p>
+		<h2>Connect &amp; Support</h2>
+		<p>
+			Looking for DevOps / Kubernetes consulting, architecture reviews, or want to collaborate on an
+			article? Connect on{' '}
+			<a
+				href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+				data-site-github
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				GitHub
+			</a>{' '}
+			or{' '}
+			<a
+				href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+				data-site-linkedin
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				LinkedIn
+			</a>
+			, follow updates via <a href="/rss.xml">RSS</a>, or support my open-source work and technical
+			writing on Ko-fi.
+		</p>
+	</div>
+
+	<div data-lang-block="es" hidden>
+		<h2>Qué encontrarás aquí</h2>
+		<ul>
+			<li>
+				<strong><a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:</strong> Guías prácticas
+				sobre Kubernetes, GitOps (Flux CD), Cilium y Gateway API, DevSecOps, HashiCorp Vault, External
+				Secrets, CI/CD y observabilidad.
+			</li>
+			<li>
+				<strong><a href="/sections/systems-lab/">Systems Lab</a>:</strong> Proyectos reales de homelab,
+				Talos Linux, Rook-Ceph, redes mesh con NetBird/Tailscale, diagramas de arquitectura y
+				herramientas open-source como{' '}
+				<a href="https://night-city-ui.netdan.dev/">Night City UI</a>.
+			</li>
+			<li>
+				<strong><a href="/sections/pills/">Pills</a>:</strong> Trucos rápidos de CLI, esquemas de
+				arquitectura, notas de estudio de Kubernetes y experimentos de laboratorio entre bastidores.
+			</li>
+			<li>
+				<strong><a href="/projects">Proyectos y Lab</a>:</strong> Gateways en producción, microservicios
+				en Go y utilidades open-source mantenidas activamente en GitHub.
+			</li>
+		</ul>
+
+		<h2>Conectar y apoyar</h2>
+		<p>
+			¿Buscas consultoría en DevOps / Kubernetes, una revisión de arquitectura o quieres colaborar en
+			un artículo? Conecta conmigo en{' '}
+			<a
+				href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+				data-site-github
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				GitHub
+			</a>{' '}
+			o{' '}
+			<a
+				href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+				data-site-linkedin
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				LinkedIn
+			</a>
+			, sigue las actualizaciones por <a href="/rss.xml">RSS</a> o apoya mi trabajo open-source y
+			escritura técnica en Ko-fi.
+		</p>
+	</div>
 
 	<NewsletterBox source="about" compact={true} />
 	<SupportCard compact={true} />

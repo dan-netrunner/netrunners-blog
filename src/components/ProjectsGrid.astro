@@ -13,35 +13,37 @@ const visible = maxItems > 0 ? projects.slice(0, maxItems) : projects;
 
 <div class="projects-grid" data-projects-grid data-max-items={maxItems > 0 ? String(maxItems) : ''}>
 	{
-		visible.map((project) => {
+		visible.map((project, idx) => {
 			const hasUrl = Boolean(project.url && isSafeExternalUrl(project.url));
 			const isLive =
 				project.status === 'Production' ||
 				project.status === 'Active' ||
 				project.status === 'Open Source';
+			const indexLabel = String(idx + 1).padStart(3, '0');
 
 			return (
 				<article class="project-card">
-					<div class="project-card__top">
-						<h3 class="project-card__title">
-							{hasUrl ? (
-								<a
-									class="card-link"
-									href={project.url}
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									{project.name}
-								</a>
-							) : (
-								project.name
-							)}
-						</h3>
-						<span class:list={['pill pill--mono', { 'pill--live': isLive }]}>
+					<div class="project-card__eyebrow">
+						<span class="project-card__index">{indexLabel}</span>
+						<span class:list={['pill pill--mono', { 'pill--live': isLive }]} data-project-status>
 							{project.status || 'Active'}
 						</span>
 					</div>
-					<p class="project-card__desc">{project.description}</p>
+					<h3 class="project-card__title">
+						{hasUrl ? (
+							<a
+								class="card-link"
+								href={project.url}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								{project.name}
+							</a>
+						) : (
+							project.name
+						)}
+					</h3>
+					<p class="project-card__desc" data-project-desc>{project.description}</p>
 					<div class="project-card__foot">
 						<div class="project-card__tech">
 							{(project.tech || []).slice(0, 8).map((t) => (
@@ -49,8 +51,8 @@ const visible = maxItems > 0 ? projects.slice(0, maxItems) : projects;
 							))}
 						</div>
 						{hasUrl && (
-							<span class="project-card__cta" aria-hidden="true">
-								View &#8599;
+							<span class="project-card__arrow" aria-hidden="true" title="Open project">
+								&#8599;
 							</span>
 						)}
 					</div>

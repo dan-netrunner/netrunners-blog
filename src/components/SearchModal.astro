@@ -35,9 +35,9 @@
 		<div id="cmdk-results" class="cmdk-results" role="listbox" aria-label="Search results"></div>
 
 		<div class="cmdk-foot">
-			<span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
-			<span><kbd>&crarr;</kbd> Open</span>
-			<span><kbd>ESC</kbd> Close</span>
+			<span><kbd>&uarr;</kbd><kbd>&darr;</kbd> <span data-i18n="cmdk.nav">Navigate</span></span>
+			<span><kbd>&crarr;</kbd> <span data-i18n="cmdk.open">Open</span></span>
+			<span><kbd>ESC</kbd> <span data-i18n="cmdk.close">Close</span></span>
 		</div>
 	</div>
 </dialog>
@@ -50,7 +50,7 @@
 		type ProjectItem,
 	} from '../lib/api';
 	import { hydrateSiteSettings } from '../lib/hydrate-settings';
-	import { initI18n } from '../lib/i18n';
+	import { initI18n, normalizeLang, translateKnownCopy } from '../lib/i18n';
 	import { isSafeExternalUrl } from '../lib/markdown';
 
 	// Hydrate live Site Settings & initialize EN/ES UI toggle on every page
@@ -60,7 +60,9 @@
 	interface SearchEntry {
 		kind: 'Post' | 'Project' | 'Page';
 		title: string;
+		titleEs?: string;
 		subtitle: string;
+		subtitleEs?: string;
 		href: string;
 		external?: boolean;
 		haystack: string;
@@ -70,44 +72,65 @@
 		{
 			kind: 'Page',
 			title: 'Archive',
+			titleEs: 'Archivo',
 			subtitle: 'Browse all technical posts and filter by tags',
+			subtitleEs: 'Explora todos los artículos técnicos y filtra por etiquetas',
 			href: '/blog',
-			haystack: 'archive blog posts articles tags search',
+			haystack: 'archive archivo blog posts articulos articles tags etiquetas search buscar',
 		},
 		{
 			kind: 'Page',
 			title: 'DevOps & Cloud',
+			titleEs: 'DevOps & Cloud',
 			subtitle: 'Kubernetes, GitOps, Cilium, CI/CD, Linux, and Vault',
+			subtitleEs: 'Kubernetes, GitOps, Cilium, CI/CD, Linux y Vault',
 			href: '/sections/devops-and-cloud/',
 			haystack: 'devops cloud kubernetes gitops cilium cicd vault linux',
 		},
 		{
 			kind: 'Page',
 			title: 'Systems Lab',
+			titleEs: 'Systems Lab',
 			subtitle: 'Homelab builds, Talos Linux, Rook-Ceph, and mesh networking',
+			subtitleEs: 'Proyectos de homelab, Talos Linux, Rook-Ceph y redes mesh',
 			href: '/sections/systems-lab/',
-			haystack: 'systems lab homelab talos ceph mesh networking',
+			haystack: 'systems lab homelab talos ceph mesh networking redes',
+		},
+		{
+			kind: 'Page',
+			title: 'Pills',
+			titleEs: 'Pills',
+			subtitle: 'Quick CLI tricks, architecture sketches, and Kubernetes study notes',
+			subtitleEs: 'Trucos rápidos de CLI, esquemas de arquitectura y notas de Kubernetes',
+			href: '/sections/pills/',
+			haystack: 'pills pildoras field notes notas de campo cli tricks kubernetes study lab',
 		},
 		{
 			kind: 'Page',
 			title: 'Projects & Lab',
+			titleEs: 'Proyectos y Lab',
 			subtitle: 'Production infrastructure, Go services, and open-source tools',
+			subtitleEs: 'Infraestructura en producción, servicios en Go y herramientas open-source',
 			href: '/projects',
-			haystack: 'projects lab stack homelab repositories open source',
+			haystack: 'projects proyectos lab stack homelab repositories repositorios open source',
 		},
 		{
 			kind: 'Page',
 			title: 'About',
+			titleEs: 'Sobre mí',
 			subtitle: 'About Netrunner Dan, stack, and supporters',
+			subtitleEs: 'Sobre Netrunner Dan, stack tecnológico y seguidores',
 			href: '/about',
-			haystack: 'about author bio netrunner dan supporters kofi',
+			haystack: 'about sobre mi acerca author autor bio netrunner dan supporters seguidores kofi',
 		},
 		{
 			kind: 'Page',
 			title: 'Contact',
+			titleEs: 'Contacto',
 			subtitle: 'Reach out via GitHub, LinkedIn, or Ko-fi',
+			subtitleEs: 'Contacta por GitHub, LinkedIn o Ko-fi',
 			href: '/contact',
-			haystack: 'contact github linkedin kofi consulting',
+			haystack: 'contact contacto github linkedin kofi consulting consultoria',
 		},
 	];
 
@@ -139,9 +162,11 @@
 				return {
 					kind: 'Post',
 					title: p.title,
+					titleEs: p.titleEs || undefined,
 					subtitle: p.description || `${p.section}${tagsStr ? ` · ${tagsStr}` : ''}`,
+					subtitleEs: p.descriptionEs || undefined,
 					href,
-					haystack: `${p.title} ${p.description || ''} ${p.section} ${(p.tags || []).join(' ')} ${p.slug}`.toLowerCase(),
+					haystack: `${p.title} ${p.titleEs || ''} ${p.description || ''} ${p.descriptionEs || ''} ${p.section} ${(p.tags || []).join(' ')} ${p.slug}`.toLowerCase(),
 				};
 			});
 		}
@@ -149,13 +174,17 @@
 		function toProjectEntries(projects: ProjectItem[]): SearchEntry[] {
 			return projects.map((proj) => {
 				const hasUrl = Boolean(proj.url && isSafeExternalUrl(proj.url));
+				const statusEn = proj.status || 'Active';
+				const statusEs = translateKnownCopy(statusEn, 'es');
+				const techStr = (proj.tech || []).join(', ');
 				return {
 					kind: 'Project',
 					title: proj.name,
-					subtitle: `${proj.status || 'Active'} · ${(proj.tech || []).join(', ')}`,
+					subtitle: `${statusEn} · ${techStr}`,
+					subtitleEs: `${statusEs} · ${techStr}`,
 					href: hasUrl ? proj.url : '/projects',
 					external: hasUrl,
-					haystack: `${proj.name} ${proj.description || ''} ${proj.status || ''} ${(proj.tech || []).join(' ')}`.toLowerCase(),
+					haystack: `${proj.name} ${proj.description || ''} ${statusEn} ${statusEs} ${(proj.tech || []).join(' ')}`.toLowerCase(),
 				};
 			});
 		}
@@ -211,17 +240,29 @@
 			renderedLinks = [];
 			activeIndex = 0;
 
+			const lang = normalizeLang(document.documentElement.lang);
+			const kindLabel = (k: SearchEntry['kind']) => {
+				if (lang !== 'es') return k;
+				if (k === 'Post') return 'Artículo';
+				if (k === 'Project') return 'Proyecto';
+				return 'Página';
+			};
+
 			if (loading && allEntries.length === STATIC_PAGES.length) {
 				const hint = document.createElement('p');
 				hint.className = 'cmdk-empty';
-				hint.textContent = 'Indexing posts and projects...';
+				hint.textContent =
+					lang === 'es' ? 'Indexando artículos y proyectos...' : 'Indexing posts and projects...';
 				resultsEl.appendChild(hint);
 			}
 
 			if (matched.length === 0) {
 				const empty = document.createElement('p');
 				empty.className = 'cmdk-empty';
-				empty.textContent = `No matches for "${input.value.trim()}".`;
+				empty.textContent =
+					lang === 'es'
+						? `Sin resultados para "${input.value.trim()}".`
+						: `No matches for "${input.value.trim()}".`;
 				resultsEl.appendChild(empty);
 				return;
 			}
@@ -242,20 +283,21 @@
 
 				const title = document.createElement('span');
 				title.className = 'cmdk-item__title';
-				title.textContent = item.title;
+				title.textContent = lang === 'es' && item.titleEs ? item.titleEs : item.title;
 
 				const badge = document.createElement('span');
 				badge.className =
 					item.kind === 'Post'
 						? 'pill pill--mono pill--accent'
 						: 'pill pill--mono';
-				badge.textContent = item.external ? `${item.kind} ↗` : item.kind;
+				const label = kindLabel(item.kind);
+				badge.textContent = item.external ? `${label} ↗` : label;
 
 				top.append(title, badge);
 
 				const sub = document.createElement('span');
 				sub.className = 'cmdk-item__sub';
-				sub.textContent = item.subtitle;
+				sub.textContent = lang === 'es' && item.subtitleEs ? item.subtitleEs : item.subtitle;
 
 				a.append(top, sub);
 				a.addEventListener('click', () => dialog?.close());
@@ -300,6 +342,10 @@
 				e.preventDefault();
 				renderedLinks[activeIndex].click();
 			}
+		});
+
+		document.addEventListener('site-lang-changed', () => {
+			if (dialog.open) renderResults();
 		});
 
 		document.addEventListener('keydown', (e) => {

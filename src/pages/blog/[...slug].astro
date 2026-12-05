@@ -63,18 +63,25 @@ const alternateUrl = post.translationSlug
 	lang={postLang}
 	alternateUrl={alternateUrl}
 >
+	<div class="article-layout">
 	<article
-		class="article-wrap"
+		class="article-wrap article-wrap--main"
 		data-live-post-slug={post.slug}
 		data-build-updated={buildUpdatedIso}
 		data-bilingual-article="true"
+		data-post-lang={postLang}
 		data-has-es={hasEs ? 'true' : 'false'}
 	>
 		<header class="article-head">
 			<div class="post-card__meta">
 				{
 					matchedSection ? (
-						<a id="post-section-link" class="pill pill--accent" href={`/sections/${matchedSection.slug}/`}>
+						<a
+							id="post-section-link"
+							class="pill pill--accent"
+							href={`/sections/${matchedSection.slug}/`}
+							data-i18n={matchedSection.i18nNameKey}
+						>
 							{matchedSection.name}
 						</a>
 					) : (
@@ -87,7 +94,9 @@ const alternateUrl = post.translationSlug
 				<span>&middot;</span>
 				<span id="post-pubdate"><FormattedDate date={post.pubDate} /></span>
 				<span>&middot;</span>
-				<span id="post-read-time">{post.readingMinutes} min read</span>
+				<span id="post-read-time" data-read-minutes={post.readingMinutes}>
+					{post.readingMinutes} min read
+				</span>
 			</div>
 
 			<h1
@@ -156,6 +165,21 @@ const alternateUrl = post.translationSlug
 				</a>
 			</div>
 
+			<!-- Shown when viewing an EN-only article in ES mode (or ES-only in EN mode) -->
+			<div id="article-translate-fallback" class="other-lang-banner" hidden>
+				<span id="article-translate-fallback-msg">
+					Este artículo aún está redactado solo en inglés.
+				</span>
+				<a
+					id="article-translate-fallback-link"
+					href="#"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Traducir al español con Google Translate &#8599;
+				</a>
+			</div>
+
 			<!-- Shown ONLY for visitors whose browser locale is neither English nor Spanish -->
 			<div id="other-lang-banner" class="other-lang-banner" hidden>
 				<span>
@@ -196,11 +220,31 @@ const alternateUrl = post.translationSlug
 			<a class="btn btn-ghost" href="#main" data-i18n="article.top">Top &uarr;</a>
 		</footer>
 	</article>
+
+	<aside class="article-rail" aria-label="Article outline">
+		<nav id="article-toc-nav" class="toc-card" aria-label="Table of contents" hidden>
+			<p class="toc-card__title" data-i18n="toc.title">On this page</p>
+			<ul id="article-toc-list" class="toc-list"></ul>
+		</nav>
+		<div class="toc-actions">
+			<button type="button" id="article-copy-link" class="btn btn-outline btn-sm btn-block" data-i18n="toc.copyLink">
+				Copy link
+			</button>
+			<a class="btn btn-ghost btn-sm btn-block" href="/blog" data-i18n="article.backArchive">
+				&larr; Back to archive
+			</a>
+			<a class="btn btn-ghost btn-sm btn-block" href="#main" data-i18n="article.top">
+				Top &uarr;
+			</a>
+		</div>
+	</aside>
+	</div>
 </BaseLayout>
 
 <script>
 	import { SITE_TITLE } from '../../consts';
 	import { fetchPublishedPostBySlug } from '../../lib/api';
+	import { initArticleToc } from '../../lib/article-toc';
 	import { applyBilingualArticleState, getSavedLang } from '../../lib/i18n';
 	import {
 		estimateReadingMinutes,
@@ -239,13 +283,16 @@ const alternateUrl = post.translationSlug
 			}
 			const readEl = document.getElementById('post-read-time');
 			if (readEl) {
-				readEl.textContent = `${live.readingMinutes || estimateReadingMinutes(live.content)} min read`;
+				const mins = live.readingMinutes || estimateReadingMinutes(live.content);
+				readEl.dataset.readMinutes = String(mins);
+				readEl.textContent = `${mins} min read`;
 			}
 			const liveHasEs = Boolean(live.hasEs || live.titleEs || live.contentEs || live.htmlEs);
+			const liveLang = live.language === 'es' ? 'es' : 'en';
 			article.dataset.hasEs = liveHasEs ? 'true' : 'false';
+			article.dataset.postLang = liveLang;
 
 			const langBadge = document.getElementById('post-lang-badge');
-			const liveLang = live.language === 'es' ? 'es' : 'en';
 			if (langBadge) langBadge.textContent = liveHasEs ? 'EN · ES' : liveLang.toUpperCase();
 
 			const inlineSwitch = document.getElementById('post-inline-bilingual');
@@ -290,10 +337,12 @@ const alternateUrl = post.translationSlug
 			}
 
 			applyBilingualArticleState(getSavedLang());
+			document.dispatchEvent(new CustomEvent('article-content-updated'));
 		} catch {
 			// Keep pre-rendered SEO content intact
 		}
 	}
 
+	initArticleToc();
 	void syncLiveEdits();
 </script>

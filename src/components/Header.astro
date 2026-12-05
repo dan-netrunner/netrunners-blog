@@ -11,7 +11,7 @@ const links = [
 	...SECTIONS.map((s) => ({
 		href: `/sections/${s.slug}/`,
 		label: s.name,
-		i18nKey: undefined as string | undefined,
+		i18nKey: s.i18nNameKey,
 		active: (p: string) => p.startsWith(`/sections/${s.slug}`),
 	})),
 	{ href: '/projects', label: 'Projects', i18nKey: 'nav.projects', active: (p: string) => p.startsWith('/projects') },
@@ -20,11 +20,35 @@ const links = [
 ---
 
 <header class="site-header">
-	<div class="wrap header-top">
-		<a href="/" class="brand-icon" aria-label={settings.siteTitle}>
-			<img src="/favicon.svg" alt="" width="36" height="36" />
-		</a>
-		<a href="/" class="brand-title" data-site-title>{settings.siteTitle}</a>
+	<div class="wrap header-bar">
+		<div class="header-brand">
+			<a href="/" class="brand-icon" aria-label={settings.siteTitle}>
+				<img src="/favicon.svg" alt="" width="34" height="34" />
+			</a>
+			<div class="brand-text">
+				<a href="/" class="brand-title" data-site-title>{settings.siteTitle}</a>
+				<span class="brand-tagline" data-site-tagline>{settings.siteTagline}</span>
+			</div>
+		</div>
+
+		<nav class="header-nav" aria-label="Primary">
+			<ul class="nav-list">
+				{
+					links.map((l) => (
+						<li>
+							<a
+								href={l.href}
+								aria-current={l.active(pathname) ? 'page' : undefined}
+								data-i18n={l.i18nKey}
+							>
+								{l.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
 		<div class="header-actions">
 			<button
 				type="button"
@@ -82,29 +106,9 @@ const links = [
 					<span class="sr-only">Switch to light theme</span>
 				</span>
 			</button>
-			<a class="btn btn-outline" href="/rss.xml">RSS</a>
+			<a class="btn btn-outline header-rss" href="/rss.xml">RSS</a>
 		</div>
 	</div>
-
-	<nav class="header-nav" aria-label="Primary">
-		<div class="wrap">
-			<ul class="nav-list">
-				{
-					links.map((l) => (
-						<li>
-							<a
-								href={l.href}
-								aria-current={l.active(pathname) ? 'page' : undefined}
-								data-i18n={l.i18nKey}
-							>
-								{l.label}
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</div>
-	</nav>
 </header>
 
 <SearchModal />

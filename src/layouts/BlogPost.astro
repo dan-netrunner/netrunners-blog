@@ -12,10 +12,12 @@ import BaseLayout from './BaseLayout.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & {
 	readingMinutes?: number;
+	titleEs?: string;
 };
 
 const {
 	title,
+	titleEs,
 	description,
 	pubDate,
 	updatedDate,
@@ -39,8 +41,10 @@ const settings = await getBuildSiteSettings();
 						<a class="pill pill--accent" href={`/sections/${matchedSection.slug}/`}>
 							{matchedSection.name}
 						</a>
+					) : isBlogEntry ? (
+						<span class="pill">{section}</span>
 					) : (
-						<span class="pill">{isBlogEntry ? section : 'About'}</span>
+						<span class="pill" data-i18n="nav.about">About</span>
 					)
 				}
 				<span>&middot;</span>
@@ -49,7 +53,7 @@ const settings = await getBuildSiteSettings();
 					readingMinutes && (
 						<>
 							<span>&middot;</span>
-							<span>{readingMinutes} min read</span>
+							<span data-read-minutes={readingMinutes}>{readingMinutes} min read</span>
 						</>
 					)
 				}
@@ -65,8 +69,17 @@ const settings = await getBuildSiteSettings();
 				}
 			</div>
 
-			<h1 class="article-title">{title}</h1>
-			<p class="article-subtitle">{description}</p>
+			<h1 class="article-title">
+				{titleEs ? (
+					<>
+						<span data-lang-block="en">{title}</span>
+						<span data-lang-block="es" hidden>{titleEs}</span>
+					</>
+				) : (
+					title
+				)}
+			</h1>
+			<p class="article-subtitle" data-site-description={!isBlogEntry ? '' : undefined}>{description}</p>
 
 			{isBlogEntry && <AuthorByline />}
 
@@ -100,10 +113,14 @@ const settings = await getBuildSiteSettings();
 		{isBlogEntry && <AuthorBioCard />}
 
 		<footer class="article-foot">
-			<a class="btn btn-outline" href={isBlogEntry ? '/blog' : '/'}>
+			<a
+				class="btn btn-outline"
+				href={isBlogEntry ? '/blog' : '/'}
+				data-i18n={isBlogEntry ? 'article.backArchive' : 'article.backHome'}
+			>
 				&larr; {isBlogEntry ? 'Back to archive' : 'Back to home'}
 			</a>
-			<a class="btn btn-ghost" href="#main">Top &uarr;</a>
+			<a class="btn btn-ghost" href="#main" data-i18n="article.top">Top &uarr;</a>
 		</footer>
 	</article>
 </BaseLayout>

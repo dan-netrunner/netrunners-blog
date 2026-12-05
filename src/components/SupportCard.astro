@@ -8,6 +8,8 @@ interface Props {
 }
 
 const settings = await getBuildSiteSettings();
+const hasCustomHeading = Astro.props.heading !== undefined;
+const hasCustomDesc = Astro.props.description !== undefined;
 const {
 	heading = `Support ${settings.siteTitle}`,
 	description = 'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.',
@@ -18,8 +20,23 @@ const {
 <aside class:list={['support-card', { 'support-card--compact': compact }]} aria-label="Support the author">
 	<div class="support-card__body">
 		<p class="support-card__kicker" data-i18n="support.kicker">Independent technical writing</p>
-		<h2 class="support-card__title">{heading}</h2>
-		<p class="support-card__desc">{description}</p>
+		<h2 class="support-card__title">
+			{hasCustomHeading ? (
+				heading
+			) : (
+				<>
+					<span data-lang-block="en">
+						Support <span data-site-title>{settings.siteTitle}</span>
+					</span>
+					<span data-lang-block="es" hidden>
+						Apoya a <span data-site-title>{settings.siteTitle}</span>
+					</span>
+				</>
+			)}
+		</h2>
+		<p class="support-card__desc" data-i18n={hasCustomDesc ? undefined : 'support.descDefault'}>
+			{description}
+		</p>
 	</div>
 	<a
 		class="btn btn-kofi"

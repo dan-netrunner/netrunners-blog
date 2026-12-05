@@ -11,10 +11,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 >
 	<div class="wrap">
 		<div class="empty-box" style="margin-top: 2rem;">
-			<p class="empty-box__title">404 — Page not found</p>
-			<p class="empty-box__desc">
+			<p class="empty-box__title" data-i18n="notFound.title">404 — Page not found</p>
+			<p class="empty-box__desc" data-lang-block="en">
 				The article or route you requested does not exist. Explore the{' '}
 				<a href="/blog">full archive</a> or return <a href="/">home</a>.
+			</p>
+			<p class="empty-box__desc" data-lang-block="es" hidden>
+				El artículo o la ruta solicitada no existe. Explora el{' '}
+				<a href="/blog">archivo completo</a> o vuelve al <a href="/">inicio</a>.
 			</p>
 		</div>
 	</div>

@@ -15,9 +15,22 @@ const settings = await getBuildSiteSettings();
 		<header class="page-head">
 			<p class="page-head__kicker" data-i18n="projects.kicker">SYSTEMS // STACK &amp; REPOSITORIES</p>
 			<h1 class="page-head__title" data-i18n="projects.title">Projects &amp; Lab</h1>
-			<p class="page-head__desc">
+			<p class="page-head__desc" data-lang-block="en">
 				Live cloud gateways, open-source utilities, and self-hosted infrastructure builds. Follow all
 				public repositories on{' '}
+				<a
+					href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+					data-site-github
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					GitHub
+				</a>
+				.
+			</p>
+			<p class="page-head__desc" data-lang-block="es" hidden>
+				Gateways cloud en producción, utilidades open-source y despliegues de infraestructura
+				autoalojada. Sigue todos los repositorios públicos en{' '}
 				<a
 					href={settings.githubUrl || 'https://github.com/dan-netrunner'}
 					data-site-github
@@ -40,25 +53,25 @@ const settings = await getBuildSiteSettings();
 			</div>
 			<div class="stack-grid">
 				<article class="stack-card">
-					<p class="stack-card__kicker">PLATFORM // 01</p>
-					<h3 class="stack-card__title">Kubernetes &amp; GitOps</h3>
-					<p class="stack-card__desc">
+					<p class="stack-card__kicker" data-i18n="projects.stack1.kicker">PLATFORM // 01</p>
+					<h3 class="stack-card__title" data-i18n="projects.stack1.title">Kubernetes &amp; GitOps</h3>
+					<p class="stack-card__desc" data-i18n="projects.stack1.desc">
 						Talos Linux, Flux CD, Cilium eBPF &amp; Gateway API, ExternalDNS, cert-manager, and
 						Rook-Ceph distributed storage.
 					</p>
 				</article>
 				<article class="stack-card">
-					<p class="stack-card__kicker">SECURITY // 02</p>
-					<h3 class="stack-card__title">Zero-Trust &amp; Identity</h3>
-					<p class="stack-card__desc">
+					<p class="stack-card__kicker" data-i18n="projects.stack2.kicker">SECURITY // 02</p>
+					<h3 class="stack-card__title" data-i18n="projects.stack2.title">Zero-Trust &amp; Identity</h3>
+					<p class="stack-card__desc" data-i18n="projects.stack2.desc">
 						HashiCorp Vault, External Secrets Operator, ZITADEL OIDC, NetBird / Tailscale mesh
 						networking, and Cloud Run private IAM.
 					</p>
 				</article>
 				<article class="stack-card">
-					<p class="stack-card__kicker">RUNTIME // 03</p>
-					<h3 class="stack-card__title">Backend &amp; Automation</h3>
-					<p class="stack-card__desc">
+					<p class="stack-card__kicker" data-i18n="projects.stack3.kicker">RUNTIME // 03</p>
+					<h3 class="stack-card__title" data-i18n="projects.stack3.title">Backend &amp; Automation</h3>
+					<p class="stack-card__desc" data-i18n="projects.stack3.desc">
 						Go microservices, Python FastAPI, Terraform IaC, Tekton CI/CD, VictoriaMetrics &amp; Vector
 						observability pipelines.
 					</p>

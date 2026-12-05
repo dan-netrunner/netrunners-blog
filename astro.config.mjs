@@ -14,4 +14,21 @@ export default defineConfig({
 				!page.includes('/admin') && !page.includes('/post') && !page.includes('/404'),
 		}),
 	],
+	vite: {
+		server: {
+			proxy: {
+				'/_dev_api': {
+					target: 'https://api.netdan.dev',
+					changeOrigin: true,
+					rewrite: (path) => path.replace(/^\/_dev_api/, '/blog/v1'),
+					configure: (proxy) => {
+						proxy.on('proxyReq', (proxyReq) => {
+							proxyReq.removeHeader('origin');
+							proxyReq.removeHeader('referer');
+						});
+					},
+				},
+			},
+		},
+	},
 });

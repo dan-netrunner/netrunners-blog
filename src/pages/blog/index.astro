@@ -25,6 +25,7 @@ const sortedTags = Array.from(tagCounts.entries())
 			<p class="page-head__desc" data-site-description>{settings.siteDescription}</p>
 		</header>
 
+		<div class="archive-toolbar">
 		<div class="archive-controls">
 			<div class="filter-tabs" role="navigation" aria-label="Filter by section">
 				<a class="filter-tab" href="/blog" aria-current="page">
@@ -35,7 +36,7 @@ const sortedTags = Array.from(tagCounts.entries())
 						const count = posts.filter((p) => p.section === s.name).length;
 						return (
 							<a class="filter-tab" href={`/sections/${s.slug}/`}>
-								{s.name}
+								<span data-i18n={s.i18nNameKey}>{s.name}</span>
 								<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
 									{count}
 								</span>
@@ -69,6 +70,7 @@ const sortedTags = Array.from(tagCounts.entries())
 			{sortedTags.map((tag) => (
 				<button type="button" class="tag-filter-pill" aria-pressed="false">#{tag}</button>
 			))}
+		</div>
 		</div>
 
 		<div id="archive-active-tag" class="active-tag-banner" hidden>

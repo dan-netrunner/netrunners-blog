@@ -10,18 +10,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 	<article class="article-wrap">
 		<header class="article-head">
 			<div class="post-card__meta">
-				<span class="pill">Legal</span>
+				<span class="pill" data-i18n="legal.badge">Legal</span>
 				<span>&middot;</span>
-				<span>Last updated: December 2026</span>
+				<span data-i18n="legal.updated">Last updated: December 2026</span>
 			</div>
-			<h1 class="article-title">Privacy Policy</h1>
-			<p class="article-subtitle">
+			<h1 class="article-title" data-i18n="privacy.title">Privacy Policy</h1>
+			<p class="article-subtitle" data-lang-block="en">
 				How {SITE_TITLE} (<code>netdan.dev</code>) handles visitor privacy, cookies, and third-party
 				advertising.
 			</p>
+			<p class="article-subtitle" data-lang-block="es" hidden>
+				Cómo {SITE_TITLE} (<code>netdan.dev</code>) gestiona la privacidad de los visitantes, las
+				cookies y la publicidad de terceros.
+			</p>
 		</header>
 
-		<div class="prose">
+		<div class="prose" data-lang-block="en">
 			<h2>1. Information We Collect</h2>
 			<p>
 				{SITE_TITLE} is a public technical publication. Reading articles does not require creating an
@@ -39,9 +43,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 			<h2>2. Local Browser Storage</h2>
 			<p>
-				We store your light/dark theme preference (<code>color-scheme</code>) in browser
-				<code>localStorage</code> and cache public article listings briefly in <code>sessionStorage</code>
-				to speed up page navigation. Neither contains personal identifying information.
+				We store your light/dark theme preference (<code>color-scheme</code>) and interface language
+				preference (<code>netdan_lang</code>) in browser <code>localStorage</code>, and cache public
+				article listings briefly in <code>sessionStorage</code> to speed up page navigation. Neither
+				contains personal identifying information.
 			</p>
 
 			<h2>3. Google AdSense &amp; Third-Party Cookies</h2>
@@ -79,6 +84,70 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			<p>
 				If you have questions about this privacy policy, you can reach the site author via the
 				<a href="/contact">Contact</a> page or review our <a href="/terms">Terms of Use</a>.
+			</p>
+		</div>
+
+		<div class="prose" data-lang-block="es" hidden>
+			<h2>1. Información que recopilamos</h2>
+			<p>
+				{SITE_TITLE} es una publicación técnica pública. Leer artículos no requiere crear una cuenta ni
+				proporcionar datos personales. Los registros estándar del servidor web (como direcciones IP
+				anonimizadas, navegador y rutas solicitadas) pueden ser procesados temporalmente por nuestros
+				proveedores de infraestructura (Google Cloud, Firebase Hosting y Cloudflare) para proteger el
+				sitio contra abusos y mantener su disponibilidad.
+			</p>
+			<p>
+				Si te suscribes voluntariamente a nuestro boletín por correo electrónico, almacenamos
+				únicamente tu dirección de correo y la fecha de suscripción de forma privada en nuestra base de
+				datos con el único fin de notificarte sobre nuevos artículos. Nunca vendemos, alquilamos ni
+				compartimos los correos de suscriptores con terceros, y puedes solicitar tu eliminación en
+				cualquier momento desde la página de <a href="/contact">Contacto</a>.
+			</p>
+
+			<h2>2. Almacenamiento local del navegador</h2>
+			<p>
+				Guardamos tu preferencia de tema claro/oscuro (<code>color-scheme</code>) y de idioma de la
+				interfaz (<code>netdan_lang</code>) en <code>localStorage</code> del navegador, y almacenamos
+				brevemente en caché los listados públicos de artículos en <code>sessionStorage</code> para
+				acelerar la navegación. Ninguno de estos datos contiene información personal identificable.
+			</p>
+
+			<h2>3. Google AdSense y cookies de terceros</h2>
+			<p>
+				Este sitio utiliza <strong>Google AdSense</strong> para mostrar anuncios en las páginas
+				públicas. Google y sus socios publicitarios pueden usar cookies o balizas web para mostrar
+				anuncios basados en tus visitas previas a este u otros sitios web en internet.
+			</p>
+			<ul>
+				<li>
+					Puedes desactivar la publicidad personalizada en cualquier momento visitando la{' '}
+					<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
+						Configuración de anuncios de Google
+					</a>.
+				</li>
+				<li>
+					Conoce más sobre cómo Google utiliza los datos de sitios asociados en{' '}
+					<a
+						href="https://policies.google.com/technologies/partner-sites"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Privacidad y Términos de Google
+					</a>.
+				</li>
+			</ul>
+
+			<h2>4. Enlaces externos</h2>
+			<p>
+				Los artículos pueden enlazar a documentación externa, repositorios de GitHub o herramientas de
+				terceros. No somos responsables de las prácticas de privacidad de sitios web externos.
+			</p>
+
+			<h2>5. Contacto</h2>
+			<p>
+				Si tienes preguntas sobre esta política de privacidad, puedes contactar al autor mediante la
+				página de <a href="/contact">Contacto</a> o revisar nuestros{' '}
+				<a href="/terms">Términos de Uso</a>.
 			</p>
 		</div>
 	</article>

@@ -5,9 +5,10 @@ import { KOFI_URL } from '../consts';
 <section id="supporters-wall" class="supporters-wall" aria-label="Recent supporters" hidden>
 	<div class="supporters-wall__head">
 		<div>
-			<h2 class="supporters-wall__title">Recent Supporters</h2>
+			<h2 class="supporters-wall__title" data-i18n="supporters.title">Recent Supporters</h2>
 			<p class="supporters-wall__sub">
-				Thank you to everyone backing this publication on <a href={KOFI_URL} target="_blank" rel="noopener noreferrer">Ko-fi</a>.
+				<span data-i18n="supporters.subPrefix">Thank you to everyone backing this publication on</span>{' '}
+				<a href={KOFI_URL} data-site-kofi target="_blank" rel="noopener noreferrer">Ko-fi</a>.
 			</p>
 		</div>
 		<span id="supporters-count" class="pill pill--accent"></span>
@@ -29,7 +30,14 @@ import { KOFI_URL } from '../consts';
 			const items = data.supporters || [];
 			if (items.length === 0) return;
 
-			countEl.textContent = `${data.total} ${data.total === 1 ? 'supporter' : 'supporters'}`;
+			const renderCount = (total: number) => {
+				const isEs = document.documentElement.lang === 'es';
+				countEl.textContent = isEs
+					? `${total} ${total === 1 ? 'seguidor' : 'seguidores'}`
+					: `${total} ${total === 1 ? 'supporter' : 'supporters'}`;
+			};
+			renderCount(data.total);
+			document.addEventListener('site-lang-changed', () => renderCount(data.total));
 			list.innerHTML = '';
 
 			for (const s of items) {
@@ -62,7 +70,8 @@ import { KOFI_URL } from '../consts';
 						const time = document.createElement('time');
 						time.className = 'supporter-item__date';
 						time.dateTime = dt.toISOString();
-						time.textContent = dt.toLocaleDateString('en-us', {
+						const locale = document.documentElement.lang === 'es' ? 'es-ES' : 'en-US';
+						time.textContent = dt.toLocaleDateString(locale, {
 							year: 'numeric',
 							month: 'short',
 							day: 'numeric',
