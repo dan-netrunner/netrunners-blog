@@ -167,7 +167,6 @@ const CONFIGURED_API_BASE = (
 export const API_BASE_URL =
 	import.meta.env.DEV &&
 	typeof window !== 'undefined' &&
-	(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
 	!/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/|$)/i.test(CONFIGURED_API_BASE)
 		? '/_dev_api'
 		: CONFIGURED_API_BASE;

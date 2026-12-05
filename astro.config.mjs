@@ -16,6 +16,7 @@ export default defineConfig({
 	],
 	vite: {
 		server: {
+			allowedHosts: ['.trycloudflare.com', '.netdan.dev', 'netdan.dev'],
 			proxy: {
 				'/_dev_api': {
 					target: 'https://api.netdan.dev',
