@@ -1,0 +1,48 @@
+---
+import { getBuildSiteSettings } from '../lib/build-settings';
+import AuthorAvatar from './AuthorAvatar.astro';
+
+const settings = await getBuildSiteSettings();
+---
+
+<section class="author-bio-card" aria-label="About the author">
+	<a href="/about" class="author-bio-card__avatar-wrap" aria-label={`About ${settings.authorName}`}>
+		<AuthorAvatar size={64} class="author-avatar author-avatar--round" loading="lazy" />
+	</a>
+	<div class="author-bio-card__body">
+		<div class="author-bio-card__head">
+			<div>
+				<p class="author-bio-card__kicker" data-i18n="author.writtenBy">Written by</p>
+				<h2 class="author-bio-card__name">
+					<a href="/about" data-site-author-name>{settings.authorName}</a>
+					<span class="author-bio-card__handle" data-site-author-handle>{settings.authorHandle}</span>
+				</h2>
+			</div>
+			<div class="social-links">
+				<a
+					class="btn btn-outline btn-sm"
+					href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+					data-site-github
+					hidden={!settings.githubUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					GitHub
+				</a>
+				<a
+					class="btn btn-outline btn-sm"
+					href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+					data-site-linkedin
+					hidden={!settings.linkedinUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					LinkedIn
+				</a>
+				<a class="btn btn-outline btn-sm" href="/about" data-i18n="author.aboutLink">About &rarr;</a>
+			</div>
+		</div>
+		<p class="author-bio-card__role" data-site-author-role>{settings.authorRole}</p>
+		<p class="author-bio-card__desc" data-site-author-bio>{settings.authorBio}</p>
+	</div>
+</section>

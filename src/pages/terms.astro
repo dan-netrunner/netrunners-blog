@@ -1,0 +1,74 @@
+---
+import { SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title={`Terms of Use — ${SITE_TITLE}`}
+	description={`Terms of Use, technical disclaimer, and intellectual property notice for ${SITE_TITLE} (netdan.dev).`}
+>
+	<article class="article-wrap">
+		<header class="article-head">
+			<div class="post-card__meta">
+				<span class="pill">Legal</span>
+				<span>&middot;</span>
+				<span>Last updated: December 2026</span>
+			</div>
+			<h1 class="article-title">Terms of Use</h1>
+			<p class="article-subtitle">
+				Conditions governing access to articles, architecture guides, and code snippets published on{' '}
+				<code>netdan.dev</code>.
+			</p>
+		</header>
+
+		<div class="prose">
+			<h2>1. Acceptance of Terms</h2>
+			<p>
+				By accessing or reading <strong>{SITE_TITLE}</strong> (<code>https://netdan.dev</code>), you
+				agree to these Terms of Use and our <a href="/privacy">Privacy Policy</a>. If you do not
+				agree with these terms, please refrain from using this site.
+			</p>
+
+			<h2>2. Intellectual Property &amp; Code Examples</h2>
+			<p>
+				All original articles, diagrams, and editorial content published on {SITE_TITLE} are owned by
+				the author unless otherwise stated. You may link to articles or quote short excerpts with
+				proper attribution to <code>netdan.dev</code>. Full reproduction or automated scraping without
+				written permission is prohibited. Unless a specific open-source license is noted, code
+				snippets are provided for educational reference and may be adapted in your own projects at
+				your own discretion.
+			</p>
+
+			<h2>3. Technical Disclaimer</h2>
+			<p>
+				All guides, commands, YAML manifests, and security notes are provided strictly{' '}
+				<em>&ldquo;as is&rdquo;</em> for informational and educational purposes. Infrastructure and
+				security configurations depend heavily on your specific environment; always test changes in a
+				non-production environment before applying them to live systems. {SITE_TITLE} makes no
+				warranties regarding completeness or suitability and is not liable for any downtime, data
+				loss, or damages arising from using information published on this site.
+			</p>
+
+			<h2>4. Advertising &amp; Voluntary Support</h2>
+			<p>
+				Public pages on this site may display third-party advertisements served by{' '}
+				<strong>Google AdSense</strong> and include voluntary support links to{' '}
+				<strong>Ko-fi</strong>. Advertising partners operate under their own privacy policies and
+				terms.
+			</p>
+
+			<h2>5. External Links</h2>
+			<p>
+				Articles may link to external documentation, GitHub repositories, or third-party services. We
+				do not control and are not responsible for the content or practices of third-party websites.
+			</p>
+
+			<h2>6. Changes to These Terms</h2>
+			<p>
+				We may update these terms periodically to reflect changes to the publication or applicable
+				regulations. Continued use of the site after updates constitutes acceptance of the revised
+				terms. Questions can be directed via our <a href="/contact">Contact</a> page.
+			</p>
+		</div>
+	</article>
+</BaseLayout>

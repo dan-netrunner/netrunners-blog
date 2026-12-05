@@ -1,0 +1,112 @@
+---
+import { getBuildSiteSettings } from '../lib/build-settings';
+
+interface Props {
+	source?: string;
+	compact?: boolean;
+}
+
+const { source = 'blog', compact = false } = Astro.props;
+const settings = await getBuildSiteSettings();
+---
+
+<section
+	class:list={['newsletter-card', { 'newsletter-card--compact': compact }]}
+	data-newsletter-box
+	hidden={!settings.newsletterEnabled}
+	aria-label="Email newsletter subscription"
+>
+	<div class="newsletter-card__copy">
+		<p class="newsletter-card__kicker" data-i18n="newsletter.kicker">NEWSLETTER // DISPATCH</p>
+		<h2 class="newsletter-card__title" data-site-newsletter-heading>
+			{settings.newsletterHeading}
+		</h2>
+		<p class="newsletter-card__desc" data-site-newsletter-desc>
+			{settings.newsletterDescription}
+		</p>
+	</div>
+
+	<form class="newsletter-form" data-newsletter-form data-source={source} novalidate>
+		<div class="newsletter-form__row">
+			<label class="sr-only" for={`newsletter-email-${source}`}>Email address</label>
+			<input
+				id={`newsletter-email-${source}`}
+				class="newsletter-form__input"
+				name="email"
+				type="email"
+				required
+				maxlength="254"
+				autocomplete="email"
+				placeholder="you@domain.com"
+				data-i18n-placeholder="newsletter.placeholder"
+			/>
+			<!-- Honeypot anti-spam field (visually hidden from humans) -->
+			<div class="hp-field" aria-hidden="true">
+				<label for={`newsletter-website-${source}`}>Website</label>
+				<input
+					id={`newsletter-website-${source}`}
+					name="website"
+					type="text"
+					tabindex="-1"
+					autocomplete="off"
+				/>
+			</div>
+			<button type="submit" class="btn btn-primary newsletter-form__btn" data-i18n="newsletter.subscribe">Subscribe</button>
+		</div>
+		<p class="newsletter-form__status" data-newsletter-status role="status" aria-live="polite" hidden></p>
+	</form>
+</section>
+
+<script>
+	import { ApiError, subscribeNewsletter } from '../lib/api';
+
+	for (const form of document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]')) {
+		if (form.dataset.bound === '1') continue;
+		form.dataset.bound = '1';
+
+		const input = form.querySelector<HTMLInputElement>('input[name="email"]');
+		const hp = form.querySelector<HTMLInputElement>('input[name="website"]');
+		const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+		const status = form.querySelector<HTMLElement>('[data-newsletter-status]');
+		const source = form.dataset.source || 'blog';
+
+		const setMsg = (text: string, isError = false) => {
+			if (!status) return;
+			status.textContent = text;
+			status.classList.toggle('newsletter-form__status--error', isError);
+			status.hidden = !text;
+		};
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (!input || !btn) return;
+			const email = input.value.trim();
+			if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+				setMsg('Please enter a valid email address.', true);
+				input.focus();
+				return;
+			}
+
+			btn.disabled = true;
+			btn.textContent = 'Subscribing...';
+			setMsg('');
+
+			try {
+				await subscribeNewsletter(email, hp?.value || '', source);
+				input.value = '';
+				setMsg('Subscribed. Thanks for following along!');
+			} catch (err) {
+				if (err instanceof ApiError && err.status === 429) {
+					setMsg('Too many attempts. Please try again in a minute.', true);
+				} else if (err instanceof ApiError && err.message) {
+					setMsg(err.message, true);
+				} else {
+					setMsg('Unable to subscribe right now. Please try again later.', true);
+				}
+			} finally {
+				btn.disabled = false;
+				btn.textContent = 'Subscribe';
+			}
+		});
+	}
+</script>

@@ -1,0 +1,88 @@
+---
+import PostList from '../../components/PostList.astro';
+import { SECTIONS } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getBuildPosts } from '../../lib/build-posts';
+import { getBuildSiteSettings } from '../../lib/build-settings';
+
+const [posts, settings] = await Promise.all([getBuildPosts(), getBuildSiteSettings()]);
+const tagCounts = new Map<string, number>();
+for (const p of posts) {
+	for (const t of p.tags ?? []) {
+		const clean = t.trim().toLowerCase();
+		if (clean) tagCounts.set(clean, (tagCounts.get(clean) ?? 0) + 1);
+	}
+}
+const sortedTags = Array.from(tagCounts.entries())
+	.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+	.map(([tag]) => tag);
+---
+
+<BaseLayout title={`Archive — ${settings.siteTitle}`} description={settings.siteDescription}>
+	<div class="wrap" data-static-total={posts.length}>
+		<header class="page-head">
+			<h1 class="page-head__title" data-i18n="archive.title">Archive</h1>
+			<p class="page-head__desc" data-site-description>{settings.siteDescription}</p>
+		</header>
+
+		<div class="archive-controls">
+			<div class="filter-tabs" role="navigation" aria-label="Filter by section">
+				<a class="filter-tab" href="/blog" aria-current="page">
+					<span data-i18n="archive.all">All</span> <span data-count-all>{posts.length}</span>
+				</a>
+				{
+					SECTIONS.map((s) => {
+						const count = posts.filter((p) => p.section === s.name).length;
+						return (
+							<a class="filter-tab" href={`/sections/${s.slug}/`}>
+								{s.name}
+								<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
+									{count}
+								</span>
+							</a>
+						);
+					})
+				}
+			</div>
+
+			<div class="archive-right-controls">
+				<div class="lang-filter-bar" id="archive-lang-bar" role="group" aria-label="Filter by language">
+					<button type="button" class="tag-filter-pill" data-lang-filter="" aria-pressed="true" data-i18n="archive.all">All</button>
+					<button type="button" class="tag-filter-pill" data-lang-filter="en" aria-pressed="false">EN</button>
+					<button type="button" class="tag-filter-pill" data-lang-filter="es" aria-pressed="false">ES</button>
+				</div>
+				<label class="archive-search">
+					<span class="sr-only">Search posts</span>
+					<input
+						id="archive-search-input"
+						type="search"
+						placeholder="Filter by keyword or tag..."
+						data-i18n-placeholder="archive.filterPlaceholder"
+						autocomplete="off"
+					/>
+				</label>
+			</div>
+		</div>
+
+		<div id="archive-tag-bar" class="tag-filter-bar" aria-label="Filter by tag" hidden={sortedTags.length === 0}>
+			<button type="button" class="tag-filter-pill" aria-pressed="true" data-i18n="archive.allTags">All tags</button>
+			{sortedTags.map((tag) => (
+				<button type="button" class="tag-filter-pill" aria-pressed="false">#{tag}</button>
+			))}
+		</div>
+
+		<div id="archive-active-tag" class="active-tag-banner" hidden>
+			<span><span data-i18n="archive.filteringTag">Filtering by tag</span> <strong id="archive-active-tag-label"></strong></span>
+			<button id="archive-clear-tag" type="button" class="btn btn-ghost btn-sm" data-i18n="archive.clearFilter">Clear filter &times;</button>
+		</div>
+
+		<PostList posts={posts} layout="grid" />
+
+		<div id="archive-no-match" class="empty-box" hidden>
+			<p class="empty-box__title" data-i18n="archive.noMatchTitle">No matching posts</p>
+			<p class="empty-box__desc" data-i18n="archive.noMatchDesc">Try another keyword, language, or clear the active tag filter.</p>
+		</div>
+	</div>
+</BaseLayout>
+
+<script is:inline defer src="/archive-search.js"></script>

@@ -1,0 +1,316 @@
+---
+---
+
+<dialog id="cmdk-dialog" class="cmdk-dialog" aria-label="Quick search">
+	<div class="cmdk-panel">
+		<div class="cmdk-head">
+			<svg
+				class="cmdk-head__icon"
+				width="17"
+				height="17"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<circle cx="11" cy="11" r="8"></circle>
+				<path d="m21 21-4.3-4.3"></path>
+			</svg>
+			<input
+				id="cmdk-input"
+				class="cmdk-input"
+				type="search"
+				placeholder="Search posts, tags, projects..."
+				data-i18n-placeholder="cmdk.placeholder"
+				autocomplete="off"
+				spellcheck="false"
+				aria-label="Search posts, tags, and projects"
+			/>
+			<button type="button" id="cmdk-close" class="cmdk-kbd" aria-label="Close search">ESC</button>
+		</div>
+
+		<div id="cmdk-results" class="cmdk-results" role="listbox" aria-label="Search results"></div>
+
+		<div class="cmdk-foot">
+			<span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Navigate</span>
+			<span><kbd>&crarr;</kbd> Open</span>
+			<span><kbd>ESC</kbd> Close</span>
+		</div>
+	</div>
+</dialog>
+
+<script>
+	import {
+		fetchPublishedPosts,
+		fetchSiteSettings,
+		type BlogPostSummary,
+		type ProjectItem,
+	} from '../lib/api';
+	import { hydrateSiteSettings } from '../lib/hydrate-settings';
+	import { initI18n } from '../lib/i18n';
+	import { isSafeExternalUrl } from '../lib/markdown';
+
+	// Hydrate live Site Settings & initialize EN/ES UI toggle on every page
+	initI18n();
+	void hydrateSiteSettings();
+
+	interface SearchEntry {
+		kind: 'Post' | 'Project' | 'Page';
+		title: string;
+		subtitle: string;
+		href: string;
+		external?: boolean;
+		haystack: string;
+	}
+
+	const STATIC_PAGES: SearchEntry[] = [
+		{
+			kind: 'Page',
+			title: 'Archive',
+			subtitle: 'Browse all technical posts and filter by tags',
+			href: '/blog',
+			haystack: 'archive blog posts articles tags search',
+		},
+		{
+			kind: 'Page',
+			title: 'DevOps & Cloud',
+			subtitle: 'Kubernetes, GitOps, Cilium, CI/CD, Linux, and Vault',
+			href: '/sections/devops-and-cloud/',
+			haystack: 'devops cloud kubernetes gitops cilium cicd vault linux',
+		},
+		{
+			kind: 'Page',
+			title: 'Systems Lab',
+			subtitle: 'Homelab builds, Talos Linux, Rook-Ceph, and mesh networking',
+			href: '/sections/systems-lab/',
+			haystack: 'systems lab homelab talos ceph mesh networking',
+		},
+		{
+			kind: 'Page',
+			title: 'Projects & Lab',
+			subtitle: 'Production infrastructure, Go services, and open-source tools',
+			href: '/projects',
+			haystack: 'projects lab stack homelab repositories open source',
+		},
+		{
+			kind: 'Page',
+			title: 'About',
+			subtitle: 'About Netrunner Dan, stack, and supporters',
+			href: '/about',
+			haystack: 'about author bio netrunner dan supporters kofi',
+		},
+		{
+			kind: 'Page',
+			title: 'Contact',
+			subtitle: 'Reach out via GitHub, LinkedIn, or Ko-fi',
+			href: '/contact',
+			haystack: 'contact github linkedin kofi consulting',
+		},
+	];
+
+	const dialog = document.getElementById('cmdk-dialog') as HTMLDialogElement | null;
+	const input = document.getElementById('cmdk-input') as HTMLInputElement | null;
+	const resultsEl = document.getElementById('cmdk-results');
+	const closeBtn = document.getElementById('cmdk-close');
+
+	if (dialog && input && resultsEl) {
+		let loaded = false;
+		let loading = false;
+		let allEntries: SearchEntry[] = [...STATIC_PAGES];
+		let activeIndex = 0;
+		let renderedLinks: HTMLAnchorElement[] = [];
+
+		function toPostEntries(posts: BlogPostSummary[]): SearchEntry[] {
+			const feed = document.querySelector<HTMLElement>('[data-blog-api-feed]');
+			let preRendered = new Set<string>();
+			try {
+				preRendered = new Set<string>(JSON.parse(feed?.dataset.staticSlugs || '[]'));
+			} catch {}
+
+			return posts.map((p) => {
+				const href =
+					preRendered.size === 0 || preRendered.has(p.slug)
+						? `/blog/${encodeURIComponent(p.slug)}/`
+						: `/post/?slug=${encodeURIComponent(p.slug)}`;
+				const tagsStr = (p.tags || []).map((t) => `#${t}`).join(' ');
+				return {
+					kind: 'Post',
+					title: p.title,
+					subtitle: p.description || `${p.section}${tagsStr ? ` · ${tagsStr}` : ''}`,
+					href,
+					haystack: `${p.title} ${p.description || ''} ${p.section} ${(p.tags || []).join(' ')} ${p.slug}`.toLowerCase(),
+				};
+			});
+		}
+
+		function toProjectEntries(projects: ProjectItem[]): SearchEntry[] {
+			return projects.map((proj) => {
+				const hasUrl = Boolean(proj.url && isSafeExternalUrl(proj.url));
+				return {
+					kind: 'Project',
+					title: proj.name,
+					subtitle: `${proj.status || 'Active'} · ${(proj.tech || []).join(', ')}`,
+					href: hasUrl ? proj.url : '/projects',
+					external: hasUrl,
+					haystack: `${proj.name} ${proj.description || ''} ${proj.status || ''} ${(proj.tech || []).join(' ')}`.toLowerCase(),
+				};
+			});
+		}
+
+		async function ensureLoaded() {
+			if (loaded || loading) return;
+			loading = true;
+			renderResults();
+			try {
+				const [postsRes, settingsRes] = await Promise.allSettled([
+					fetchPublishedPosts(),
+					fetchSiteSettings(),
+				]);
+				const postEntries =
+					postsRes.status === 'fulfilled' ? toPostEntries(postsRes.value.posts || []) : [];
+				const projectEntries =
+					settingsRes.status === 'fulfilled'
+						? toProjectEntries(settingsRes.value.projects || [])
+						: [];
+				allEntries = [...postEntries, ...projectEntries, ...STATIC_PAGES];
+				loaded = true;
+			} finally {
+				loading = false;
+				renderResults();
+			}
+		}
+
+		function setActive(idx: number) {
+			if (renderedLinks.length === 0) return;
+			activeIndex = (idx + renderedLinks.length) % renderedLinks.length;
+			for (let i = 0; i < renderedLinks.length; i++) {
+				const isCurrent = i === activeIndex;
+				renderedLinks[i].classList.toggle('is-active', isCurrent);
+				renderedLinks[i].setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+				if (isCurrent) {
+					renderedLinks[i].scrollIntoView({ block: 'nearest' });
+				}
+			}
+		}
+
+		function renderResults() {
+			if (!resultsEl || !input) return;
+			const q = input.value.trim().toLowerCase();
+			const terms = q.split(/\s+/).filter(Boolean);
+			const matched =
+				terms.length === 0
+					? allEntries.slice(0, 10)
+					: allEntries
+							.filter((entry) => terms.every((t) => entry.haystack.includes(t)))
+							.slice(0, 14);
+
+			resultsEl.innerHTML = '';
+			renderedLinks = [];
+			activeIndex = 0;
+
+			if (loading && allEntries.length === STATIC_PAGES.length) {
+				const hint = document.createElement('p');
+				hint.className = 'cmdk-empty';
+				hint.textContent = 'Indexing posts and projects...';
+				resultsEl.appendChild(hint);
+			}
+
+			if (matched.length === 0) {
+				const empty = document.createElement('p');
+				empty.className = 'cmdk-empty';
+				empty.textContent = `No matches for "${input.value.trim()}".`;
+				resultsEl.appendChild(empty);
+				return;
+			}
+
+			const frag = document.createDocumentFragment();
+			for (const item of matched) {
+				const a = document.createElement('a');
+				a.className = 'cmdk-item';
+				a.setAttribute('role', 'option');
+				a.href = item.href;
+				if (item.external) {
+					a.target = '_blank';
+					a.rel = 'noopener noreferrer';
+				}
+
+				const top = document.createElement('div');
+				top.className = 'cmdk-item__top';
+
+				const title = document.createElement('span');
+				title.className = 'cmdk-item__title';
+				title.textContent = item.title;
+
+				const badge = document.createElement('span');
+				badge.className =
+					item.kind === 'Post'
+						? 'pill pill--mono pill--accent'
+						: 'pill pill--mono';
+				badge.textContent = item.external ? `${item.kind} ↗` : item.kind;
+
+				top.append(title, badge);
+
+				const sub = document.createElement('span');
+				sub.className = 'cmdk-item__sub';
+				sub.textContent = item.subtitle;
+
+				a.append(top, sub);
+				a.addEventListener('click', () => dialog?.close());
+				renderedLinks.push(a);
+				frag.appendChild(a);
+			}
+			resultsEl.appendChild(frag);
+			if (renderedLinks.length > 0) setActive(0);
+		}
+
+		function openSearch() {
+			if (!dialog || !input) return;
+			if (!dialog.open) {
+				dialog.showModal();
+			}
+			input.value = '';
+			renderResults();
+			input.focus();
+			void ensureLoaded();
+		}
+
+		for (const trigger of document.querySelectorAll<HTMLElement>('[data-cmdk-trigger]')) {
+			trigger.addEventListener('click', openSearch);
+		}
+
+		closeBtn?.addEventListener('click', () => dialog.close());
+
+		dialog.addEventListener('click', (e) => {
+			if (e.target === dialog) dialog.close();
+		});
+
+		input.addEventListener('input', renderResults);
+
+		input.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowDown') {
+				e.preventDefault();
+				setActive(activeIndex + 1);
+			} else if (e.key === 'ArrowUp') {
+				e.preventDefault();
+				setActive(activeIndex - 1);
+			} else if (e.key === 'Enter' && renderedLinks[activeIndex]) {
+				e.preventDefault();
+				renderedLinks[activeIndex].click();
+			}
+		});
+
+		document.addEventListener('keydown', (e) => {
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+				e.preventDefault();
+				if (dialog.open) {
+					dialog.close();
+				} else {
+					openSearch();
+				}
+			}
+		});
+	}
+</script>

@@ -1,0 +1,111 @@
+---
+import { SECTIONS } from '../consts';
+import { getBuildSiteSettings } from '../lib/build-settings';
+import SearchModal from './SearchModal.astro';
+
+const settings = await getBuildSiteSettings();
+const { pathname } = Astro.url;
+const links = [
+	{ href: '/', label: 'Home', i18nKey: 'nav.home', active: (p: string) => p === '/' },
+	{ href: '/blog', label: 'Archive', i18nKey: 'nav.archive', active: (p: string) => p === '/blog' || p === '/blog/' || p.startsWith('/blog/') },
+	...SECTIONS.map((s) => ({
+		href: `/sections/${s.slug}/`,
+		label: s.name,
+		i18nKey: undefined as string | undefined,
+		active: (p: string) => p.startsWith(`/sections/${s.slug}`),
+	})),
+	{ href: '/projects', label: 'Projects', i18nKey: 'nav.projects', active: (p: string) => p.startsWith('/projects') },
+	{ href: '/about', label: 'About', i18nKey: 'nav.about', active: (p: string) => p.startsWith('/about') },
+];
+---
+
+<header class="site-header">
+	<div class="wrap header-top">
+		<a href="/" class="brand-icon" aria-label={settings.siteTitle}>
+			<img src="/favicon.svg" alt="" width="36" height="36" />
+		</a>
+		<a href="/" class="brand-title" data-site-title>{settings.siteTitle}</a>
+		<div class="header-actions">
+			<button
+				type="button"
+				class="btn btn-outline cmdk-trigger"
+				data-cmdk-trigger
+				aria-label="Search posts and projects (Ctrl+K or Command+K)"
+			>
+				<svg
+					width="15"
+					height="15"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<circle cx="11" cy="11" r="8"></circle>
+					<path d="m21 21-4.3-4.3"></path>
+				</svg>
+				<span class="cmdk-trigger__label" data-i18n="action.search">Search</span>
+				<kbd class="cmdk-kbd">⌘K</kbd>
+			</button>
+			<button
+				type="button"
+				class="btn btn-outline lang-toggle"
+				id="lang-toggle"
+				data-lang="en"
+				aria-label="Switch site interface to Spanish"
+			>
+				<span class="lang-toggle__chip is-active" data-lang-chip="en">EN</span>
+				<span class="lang-toggle__sep" aria-hidden="true">/</span>
+				<span class="lang-toggle__chip" data-lang-chip="es">ES</span>
+			</button>
+			<button type="button" class="btn btn-outline theme-toggle" id="theme-toggle">
+				<span class="theme-toggle__to-dark">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+					</svg>
+					<span class="sr-only">Switch to dark theme</span>
+				</span>
+				<span class="theme-toggle__to-light">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="4"></circle>
+						<path d="M12 2v2"></path>
+						<path d="M12 20v2"></path>
+						<path d="m4.93 4.93 1.41 1.41"></path>
+						<path d="m17.66 17.66 1.41 1.41"></path>
+						<path d="M2 12h2"></path>
+						<path d="M20 12h2"></path>
+						<path d="m6.34 17.66-1.41 1.41"></path>
+						<path d="m19.07 4.93-1.41 1.41"></path>
+					</svg>
+					<span class="sr-only">Switch to light theme</span>
+				</span>
+			</button>
+			<a class="btn btn-outline" href="/rss.xml">RSS</a>
+		</div>
+	</div>
+
+	<nav class="header-nav" aria-label="Primary">
+		<div class="wrap">
+			<ul class="nav-list">
+				{
+					links.map((l) => (
+						<li>
+							<a
+								href={l.href}
+								aria-current={l.active(pathname) ? 'page' : undefined}
+								data-i18n={l.i18nKey}
+							>
+								{l.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</nav>
+</header>
+
+<SearchModal />
+<script is:inline defer src="/theme-toggle.js"></script>

@@ -1,0 +1,21 @@
+---
+import { SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title={`Page Not Found — ${SITE_TITLE}`}
+	description="The page you are looking for could not be found."
+	noindex={true}
+	disableAds={true}
+>
+	<div class="wrap">
+		<div class="empty-box" style="margin-top: 2rem;">
+			<p class="empty-box__title">404 — Page not found</p>
+			<p class="empty-box__desc">
+				The article or route you requested does not exist. Explore the{' '}
+				<a href="/blog">full archive</a> or return <a href="/">home</a>.
+			</p>
+		</div>
+	</div>
+</BaseLayout>

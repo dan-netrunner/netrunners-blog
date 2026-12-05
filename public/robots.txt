@@ -1,0 +1,11 @@
+User-agent: Mediapartners-Google
+Allow: /
+Disallow: /admin
+Disallow: /post/
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /post/
+
+Sitemap: https://netdan.dev/sitemap-index.xml

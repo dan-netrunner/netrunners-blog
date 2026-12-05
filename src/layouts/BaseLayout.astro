@@ -1,0 +1,50 @@
+---
+import type { ImageMetadata } from 'astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	image?: ImageMetadata;
+	noindex?: boolean;
+	disableAds?: boolean;
+	lang?: 'en' | 'es';
+	alternateUrl?: { lang: 'en' | 'es'; href: string };
+}
+
+const {
+	title,
+	description,
+	image,
+	noindex = false,
+	disableAds = false,
+	lang = 'en',
+	alternateUrl,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} translate="yes">
+	<head>
+		<BaseHead
+			title={title}
+			description={description}
+			image={image}
+			noindex={noindex}
+			disableAds={disableAds}
+			lang={lang}
+			alternateUrl={alternateUrl}
+		/>
+		<slot name="head" />
+	</head>
+	<body class="site-shell">
+		<a class="skip-link" href="#main">Skip to content</a>
+		<Header />
+		<main id="main" class="site-main">
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>

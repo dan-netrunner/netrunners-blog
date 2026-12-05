@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#070A12" />
+    </linearGradient>
+    <linearGradient id="cyan" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0EA5E9" />
+    </linearGradient>
+  </defs>
+  <polygon points="18,4 104,4 124,24 124,110 110,124 24,124 4,104 4,18" fill="url(#bg)" stroke="#1E293B" stroke-width="4" />
+  <polygon points="86,4 104,4 124,24 124,40 94,10 86,10" fill="#FF2A54" />
+  <path d="M22 94 V34 H36 L55 68 V34 H67 V94 H53 L34 60 V94 Z" fill="#F8FAFC" />
+  <path d="M73 34 H95 L108 47 V81 L95 94 H73 V34 Z M85 46 V82 H91 L96 77 V51 L91 46 H85 Z" fill="url(#cyan)" fill-rule="evenodd" />
+  <circle cx="24" cy="108" r="5" fill="#39FF88" />
+</svg>

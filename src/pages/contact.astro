@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBuildSiteSettings } from '../lib/build-settings';
+
+const settings = await getBuildSiteSettings();
+---
+
+<BaseLayout
+	title={`Contact — ${settings.siteTitle}`}
+	description={`How to reach ${settings.siteTitle} for DevOps consulting, technical collaborations, or site inquiries.`}
+>
+	<article class="article-wrap">
+		<header class="article-head">
+			<div class="post-card__meta">
+				<span class="pill pill--mono">Contact</span>
+				<span>&middot;</span>
+				<span>netdan.dev</span>
+			</div>
+			<h1 class="article-title">Contact</h1>
+			<p class="article-subtitle">
+				Questions about an article, architecture review requests, corrections, or collaboration
+				inquiries.
+			</p>
+		</header>
+
+		<div class="prose">
+			<h2>Get in Touch</h2>
+			<p>
+				<span data-site-title>{settings.siteTitle}</span> is authored and maintained by{' '}
+				<strong data-site-author-name>{settings.authorName}</strong> (
+				<code data-site-author-handle>{settings.authorHandle}</code>). Whether you spotted a
+				technical typo, want to discuss a Kubernetes / Cloud architecture, or have a legal or
+				privacy inquiry about <code>netdan.dev</code>, you can reach out through any of the
+				official channels below:
+			</p>
+
+			<ul>
+				<li>
+					<strong>GitHub:</strong>{' '}
+					<a
+						href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+						data-site-github
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						github.com/dan-netrunner
+					</a>{' '}
+					(open-source repositories, issues, and technical discussions)
+				</li>
+				<li>
+					<strong>LinkedIn:</strong>{' '}
+					<a
+						href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+						data-site-linkedin
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						linkedin.com/in/danmarqz
+					</a>{' '}
+					(professional inquiries, DevOps consulting, and engineering collaborations)
+				</li>
+				<li>
+					<strong>Ko-fi:</strong>{' '}
+					<a
+						href={settings.kofiUrl || 'https://ko-fi.com/netdan'}
+						data-site-kofi
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						ko-fi.com/netdan
+					</a>{' '}
+					(direct supporter messages and community feedback)
+				</li>
+				<li>
+					<strong>RSS Feed:</strong> <a href="/rss.xml">netdan.dev/rss.xml</a> (subscribe for every
+					new technical deep dive)
+				</li>
+			</ul>
+
+			<h2>Topics &amp; Collaboration</h2>
+			<p>
+				We welcome technical feedback, guest architecture reviews, and open-source collaborations
+				focused on Kubernetes, GitOps, Go microservices, cloud security, and homelab engineering.
+				Please note that we do not accept paid link insertions, unsolicited guest posts with
+				promotional backlinks, or sponsored content that does not match our engineering standards.
+			</p>
+
+			<h2>Privacy &amp; Legal Inquiries</h2>
+			<p>
+				For questions related to cookies, Google AdSense, newsletter email storage, or data
+				practices, please review our <a href="/privacy">Privacy Policy</a> and{' '}
+				<a href="/terms">Terms of Use</a>.
+			</p>
+		</div>
+	</article>
+</BaseLayout>

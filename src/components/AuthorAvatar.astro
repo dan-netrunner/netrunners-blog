@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import { AUTHOR_AVATAR, AUTHOR_NAME, HAS_CUSTOM_PROFILE_PIC } from '../lib/author';
+import { getBuildSiteSettings } from '../lib/build-settings';
+import { isSafeExternalUrl } from '../lib/markdown';
+
+interface Props {
+	size?: number;
+	class?: string;
+	alt?: string;
+	loading?: 'eager' | 'lazy';
+}
+
+const settings = await getBuildSiteSettings();
+const {
+	size = 48,
+	class: className = 'author-avatar',
+	alt = `${settings.authorName || AUTHOR_NAME} profile picture`,
+	loading = 'eager',
+} = Astro.props;
+
+const remoteAvatar =
+	!HAS_CUSTOM_PROFILE_PIC && settings.avatarUrl && isSafeExternalUrl(settings.avatarUrl)
+		? settings.avatarUrl
+		: '';
+---
+
+{
+	remoteAvatar ? (
+		<img
+			src={remoteAvatar}
+			alt={alt}
+			width={size}
+			height={size}
+			style={`width:${size}px;height:${size}px;`}
+			class={className}
+			loading={loading}
+			decoding="async"
+			data-site-avatar
+		/>
+	) : (
+		<Image
+			src={AUTHOR_AVATAR}
+			alt={alt}
+			width={size * 2}
+			height={size * 2}
+			style={`width:${size}px;height:${size}px;`}
+			class={className}
+			loading={loading}
+			data-site-avatar
+			data-local-avatar={HAS_CUSTOM_PROFILE_PIC ? 'true' : 'false'}
+		/>
+	)
+}

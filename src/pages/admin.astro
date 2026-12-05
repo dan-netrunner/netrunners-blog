@@ -1,0 +1,2056 @@
+---
+import AuthorAvatar from '../components/AuthorAvatar.astro';
+import { SECTIONS } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR_NAME } from '../lib/author';
+---
+
+<BaseLayout
+	title="Sign in"
+	description="Restricted area"
+	noindex={true}
+	disableAds={true}
+>
+	<div class="wrap admin-shell">
+		<!-- Checking session -->
+		<section id="admin-checking" class="admin-card admin-center" hidden>
+			<p class="admin-muted">Loading...</p>
+		</section>
+
+		<!-- Generic minimal sign-in screen (zero stack/architecture disclosure) -->
+		<section id="admin-login" class="admin-card admin-login">
+			<h1>Sign in</h1>
+			<button id="btn-google" type="button" class="btn btn-primary btn-block">
+				Sign in
+			</button>
+			<p id="login-error" class="admin-error" role="alert" hidden></p>
+		</section>
+
+		<!-- Generic unauthorized screen -->
+		<section id="admin-denied" class="admin-card" hidden>
+			<h1>Access denied</h1>
+			<p id="denied-msg" class="admin-muted">You do not have permission to access this area.</p>
+			<div class="admin-denied__actions">
+				<button id="btn-retry-login" type="button" class="btn btn-outline">Sign in</button>
+				<a href="/" class="btn btn-ghost">&larr; Home</a>
+			</div>
+		</section>
+
+		<!-- Authenticated Editorial CMS -->
+		<section id="admin-app" hidden>
+			<header class="admin-header-bar">
+				<div class="admin-brand-bar">
+					<AuthorAvatar size={36} class="author-avatar author-avatar--round" />
+					<div>
+						<p class="admin-brand-bar__title">{AUTHOR_NAME}</p>
+						<p class="admin-brand-bar__sub">
+							<span class="status-dot status-dot--live" aria-hidden="true"></span>
+							<span id="admin-user-email"></span>
+						</p>
+					</div>
+				</div>
+
+				<div class="admin-user-bar">
+					<div class="admin-nav-tabs" role="tablist" aria-label="Workspace">
+						<button id="nav-posts" type="button" class="filter-tab" aria-current="page">Posts</button>
+						<button id="nav-settings" type="button" class="filter-tab">Site Settings</button>
+						<button id="nav-newsletter" type="button" class="filter-tab">Newsletter</button>
+						<button id="nav-supporters" type="button" class="filter-tab">Supporters</button>
+					</div>
+					<span class="pill pill--accent">Admin</span>
+					<a href="/blog" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+						View blog &#8599;
+					</a>
+					<button id="btn-signout" type="button" class="btn btn-ghost">Sign out</button>
+				</div>
+			</header>
+
+			<!-- Site Settings & Frontend Customization -->
+			<div id="view-settings" class="admin-settings-panel" hidden>
+				<div class="admin-supporters-head">
+					<div>
+						<h2>Frontend &amp; Site Settings</h2>
+						<p class="admin-muted">
+							Update site title, description, author bio, social links, newsletter copy, and Projects
+							cards. Saved changes go live immediately via API hydration.
+						</p>
+					</div>
+					<div class="editor-actions">
+						<button id="btn-reload-settings" type="button" class="btn btn-outline">Reload</button>
+						<button id="btn-save-settings" type="button" class="btn btn-primary">Save settings</button>
+					</div>
+				</div>
+
+				<form id="settings-form" class="admin-settings-grid" novalidate>
+					<section class="admin-settings-card">
+						<h3 class="admin-settings-card__title">Site Identity</h3>
+						<div class="editor-meta-grid">
+							<label class="admin-field">
+								<span>Site Title</span>
+								<input id="set-site-title" type="text" maxlength="80" required />
+							</label>
+							<label class="admin-field">
+								<span>Tagline</span>
+								<input id="set-site-tagline" type="text" maxlength="140" />
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Site Description (Archive intro &amp; SEO meta)</span>
+								<textarea id="set-site-desc" rows="3" maxlength="400"></textarea>
+							</label>
+						</div>
+					</section>
+
+					<section class="admin-settings-card">
+						<h3 class="admin-settings-card__title">Author Profile</h3>
+						<div class="editor-meta-grid">
+							<label class="admin-field">
+								<span>Author Name</span>
+								<input id="set-author-name" type="text" maxlength="80" required />
+							</label>
+							<label class="admin-field">
+								<span>Handle</span>
+								<input id="set-author-handle" type="text" maxlength="40" placeholder="@netrunnerdan" />
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Role / Headline</span>
+								<input id="set-author-role" type="text" maxlength="80" placeholder="DevOps & Systems Engineer" />
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Author Bio (Home hero &amp; article bio card)</span>
+								<textarea id="set-author-bio" rows="3" maxlength="500"></textarea>
+							</label>
+						</div>
+					</section>
+
+					<section class="admin-settings-card">
+						<h3 class="admin-settings-card__title">Social &amp; Support Links</h3>
+						<div class="editor-meta-grid">
+							<label class="admin-field">
+								<span>GitHub URL (https://)</span>
+								<input id="set-github-url" type="url" maxlength="500" placeholder="https://github.com/dan-netrunner" />
+							</label>
+							<label class="admin-field">
+								<span>LinkedIn URL (https://)</span>
+								<input id="set-linkedin-url" type="url" maxlength="500" placeholder="https://www.linkedin.com/in/danmarqz/" />
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Ko-fi URL (https://)</span>
+								<input id="set-kofi-url" type="url" maxlength="500" placeholder="https://ko-fi.com/netdan" />
+							</label>
+						</div>
+					</section>
+
+					<section class="admin-settings-card">
+						<h3 class="admin-settings-card__title">Newsletter Widget</h3>
+						<div class="editor-meta-grid">
+							<label class="admin-checkbox editor-meta-wide">
+								<input id="set-newsletter-enabled" type="checkbox" />
+								<span>Enable public newsletter signup box on Home, Projects &amp; Articles</span>
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Newsletter Heading</span>
+								<input id="set-newsletter-heading" type="text" maxlength="100" />
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Newsletter Description</span>
+								<textarea id="set-newsletter-desc" rows="2" maxlength="300"></textarea>
+							</label>
+						</div>
+					</section>
+
+					<section class="admin-settings-card admin-settings-card--wide">
+						<div>
+							<h3 class="admin-settings-card__title">Brand &amp; Media Assets (Cloud Storage)</h3>
+							<p class="admin-muted">
+								Upload PNG, JPEG, WebP, or AVIF images (max 1.75 MB) directly to Cloud Storage or paste
+								any public https:// URL. Private originals stay out of the public Git repo.
+							</p>
+						</div>
+						<div class="editor-meta-grid">
+							<div class="admin-field">
+								<span>Author Avatar URL</span>
+								<div class="admin-media-row">
+									<input id="set-avatar-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/avatar.png" />
+									<button id="btn-upload-avatar" type="button" class="btn btn-outline btn-sm">Upload</button>
+									<input id="file-upload-avatar" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+								</div>
+								<img id="preview-set-avatar" class="admin-media-thumb admin-media-thumb--avatar" alt="Avatar preview" hidden />
+							</div>
+
+							<div class="admin-field">
+								<span>Social / Open Graph Image URL</span>
+								<div class="admin-media-row">
+									<input id="set-og-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/og-default.png" />
+									<button id="btn-upload-og" type="button" class="btn btn-outline btn-sm">Upload</button>
+									<input id="file-upload-og" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+								</div>
+								<img id="preview-set-og" class="admin-media-thumb" alt="Open Graph preview" hidden />
+							</div>
+
+							<div class="admin-field editor-meta-wide">
+								<span>Brand Banner Image URL</span>
+								<div class="admin-media-row">
+									<input id="set-banner-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/banner-social.png" />
+									<button id="btn-upload-banner" type="button" class="btn btn-outline btn-sm">Upload</button>
+									<input id="file-upload-banner" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+								</div>
+								<img id="preview-set-banner" class="admin-media-thumb" alt="Banner preview" hidden />
+							</div>
+						</div>
+					</section>
+
+					<section class="admin-settings-card admin-settings-card--wide">
+						<div class="admin-supporters-head">
+							<div>
+								<h3 class="admin-settings-card__title">Projects &amp; Systems Lab Cards</h3>
+								<p class="admin-muted">Displayed on Home (top 4) and the dedicated /projects page (max 12).</p>
+							</div>
+							<button id="btn-add-project" type="button" class="btn btn-outline">+ Add project</button>
+						</div>
+						<div id="settings-projects-list" class="admin-projects-list"></div>
+					</section>
+				</form>
+			</div>
+
+			<!-- Newsletter Subscribers -->
+			<div id="view-newsletter" class="admin-supporters-panel" hidden>
+				<div class="admin-supporters-head">
+					<div>
+						<h2>Newsletter Subscribers</h2>
+						<p class="admin-muted">Private list of opted-in email subscribers from netdan.dev.</p>
+					</div>
+					<div class="editor-actions">
+						<button id="btn-export-newsletter" type="button" class="btn btn-outline">Export CSV</button>
+						<button id="btn-refresh-newsletter" type="button" class="btn btn-outline">Refresh</button>
+					</div>
+				</div>
+				<div id="newsletter-totals" class="admin-supporters-totals"></div>
+				<div id="admin-newsletter-list" class="admin-supporters-list"></div>
+			</div>
+
+			<div id="view-supporters" class="admin-supporters-panel" hidden>
+				<div class="admin-supporters-head">
+					<div>
+						<h2>Ko-fi Supporters</h2>
+						<p class="admin-muted">Donations, memberships, and shop orders recorded via webhook.</p>
+					</div>
+					<button id="btn-refresh-supporters" type="button" class="btn btn-outline">Refresh</button>
+				</div>
+				<div id="supporters-totals" class="admin-supporters-totals"></div>
+				<div id="admin-supporters-list" class="admin-supporters-list"></div>
+			</div>
+
+			<div id="view-posts" class="admin-workspace">
+				<!-- Posts Sidebar -->
+				<aside class="admin-sidebar" aria-label="Posts navigation">
+					<div class="admin-sidebar__top">
+						<button id="btn-new-post" type="button" class="btn btn-primary btn-block">
+							+ New post
+						</button>
+
+						<label class="admin-search">
+							<span class="sr-only">Filter posts</span>
+							<input
+								id="admin-search-input"
+								type="search"
+								placeholder="Search posts..."
+								autocomplete="off"
+							/>
+						</label>
+
+						<div class="admin-filter-pills" role="tablist" aria-label="Filter by status">
+							<button type="button" class="admin-filter-pill" data-status-filter="all" aria-current="page">
+								All <span id="count-all">0</span>
+							</button>
+							<button type="button" class="admin-filter-pill" data-status-filter="published">
+								Live <span id="count-pub">0</span>
+							</button>
+							<button type="button" class="admin-filter-pill" data-status-filter="draft">
+								Drafts <span id="count-draft">0</span>
+							</button>
+						</div>
+					</div>
+
+					<div id="admin-post-list" class="admin-post-list" aria-label="Post list"></div>
+				</aside>
+
+				<!-- Editorial Canvas -->
+				<div class="admin-editor" id="admin-editor">
+					<div class="editor-topbar">
+						<div class="editor-mode-tabs" role="tablist" aria-label="Editor view mode">
+							<button id="tab-write" type="button" class="filter-tab" aria-current="page">Write</button>
+							<button id="tab-preview" type="button" class="filter-tab">Preview</button>
+							<button id="tab-split" type="button" class="filter-tab editor-split-btn">Split</button>
+						</div>
+
+						<div class="editor-actions">
+							<span id="editor-status" class="admin-muted" aria-live="polite"></span>
+							<a id="btn-view-live" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" hidden>
+								View live &#8599;
+							</a>
+							<button id="btn-delete" type="button" class="btn btn-danger-ghost" hidden>Delete</button>
+							<button id="btn-save-draft" type="button" class="btn btn-outline">Save draft</button>
+							<button id="btn-publish" type="button" class="btn btn-primary">Publish</button>
+						</div>
+					</div>
+
+					<!-- Autosave Recovery Banner -->
+					<div id="autosave-banner" class="autosave-banner" hidden>
+						<span>Found an unsaved local draft from your browser.</span>
+						<div class="autosave-banner__actions">
+							<button id="btn-restore-autosave" type="button" class="btn btn-outline">Restore</button>
+							<button id="btn-discard-autosave" type="button" class="btn btn-ghost">Discard</button>
+						</div>
+					</div>
+
+					<div id="editor-surface" class="editor-surface">
+						<!-- Write Pane -->
+						<div id="pane-write" class="editor-pane">
+							<!-- Bilingual EN / ES Article Tabs -->
+							<div class="editor-lang-bar">
+								<div class="editor-lang-tabs" role="tablist" aria-label="Post language version">
+									<button id="lang-tab-en" type="button" class="filter-tab" aria-current="page">
+										English (EN) <span id="lang-dot-en" class="lang-tab-dot" aria-hidden="true"></span>
+									</button>
+									<button id="lang-tab-es" type="button" class="filter-tab">
+										Español (ES) <span id="lang-dot-es" class="lang-tab-dot" aria-hidden="true"></span>
+									</button>
+								</div>
+								<span id="editor-lang-hint" class="admin-muted">
+									Write EN &amp; ES inside the same post; both save together.
+								</span>
+							</div>
+
+							<input
+								id="post-title"
+								type="text"
+								class="editor-title-input"
+								placeholder="Post title (English)..."
+								maxlength="200"
+								autocomplete="off"
+							/>
+							<input
+								id="post-desc"
+								type="text"
+								class="editor-subtitle-input"
+								placeholder="Add a crisp subtitle or summary (English)..."
+								maxlength="400"
+								autocomplete="off"
+							/>
+
+							<details class="editor-meta-panel" open>
+								<summary class="editor-meta-panel__summary">Post settings &amp; metadata</summary>
+								<div class="editor-meta-grid">
+									<label class="admin-field">
+										<span>Slug (URL)</span>
+										<input
+											id="post-slug"
+											type="text"
+											placeholder="auto-generated-from-title"
+											maxlength="120"
+											autocomplete="off"
+										/>
+									</label>
+
+									<label class="admin-field">
+										<span>Section</span>
+										<select id="post-section">
+											{SECTIONS.map((s) => <option value={s.name}>{s.name}</option>)}
+											<option value="General">General</option>
+										</select>
+									</label>
+
+									<label class="admin-field">
+										<span>Tags (comma-separated, max 10)</span>
+										<input
+											id="post-tags"
+											type="text"
+											placeholder="kubernetes, gitops, golang"
+											autocomplete="off"
+										/>
+									</label>
+
+									<label class="admin-field">
+										<span>Publish date</span>
+										<input id="post-date" type="date" />
+									</label>
+
+									<label class="admin-field">
+										<span>Language</span>
+										<select id="post-lang">
+											<option value="en">English (en)</option>
+											<option value="es">Español (es)</option>
+										</select>
+									</label>
+
+									<label class="admin-field">
+										<span>Translation slug (optional, links EN ↔ ES sibling post)</span>
+										<input
+											id="post-translation-slug"
+											type="text"
+											placeholder="bienvenido-viviendo-entre-sistemas"
+											maxlength="120"
+											autocomplete="off"
+										/>
+									</label>
+
+									<div class="admin-field editor-meta-wide">
+										<span>Cover image URL (optional, https:// or upload to Cloud Storage)</span>
+										<div class="admin-media-row">
+											<input
+												id="post-cover"
+												type="url"
+												placeholder="https://storage.googleapis.com/netdan-blog-media/uploads/..."
+												maxlength="1000"
+												autocomplete="off"
+											/>
+											<button id="btn-upload-cover" type="button" class="btn btn-outline btn-sm">
+												Upload cover
+											</button>
+											<input id="file-upload-cover" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+										</div>
+										<span id="cover-error" class="admin-error" hidden></span>
+									</div>
+
+									<label class="admin-checkbox editor-meta-wide">
+										<input id="post-featured" type="checkbox" />
+										<span>Pin as Featured post on Home page</span>
+									</label>
+								</div>
+
+								<div id="cover-preview-wrap" class="editor-cover-preview" hidden>
+									<img id="cover-preview-img" alt="Cover preview" />
+								</div>
+							</details>
+
+							<!-- Markdown Formatting Toolbar -->
+							<div class="editor-toolbar" role="toolbar" aria-label="Markdown formatting">
+								<button type="button" data-md="h2" title="Heading 2">H2</button>
+								<button type="button" data-md="h3" title="Heading 3">H3</button>
+								<button type="button" data-md="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
+								<button type="button" data-md="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+								<button type="button" data-md="code" title="Inline code">&lt;/&gt;</button>
+								<button type="button" data-md="codeblock" title="Code block">Code Block</button>
+								<button type="button" data-md="quote" title="Quote">&ldquo; Quote</button>
+								<button type="button" data-md="list" title="Bullet list">&bull; List</button>
+								<button type="button" data-md="link" title="Link">Link</button>
+								<button type="button" data-md="image" title="Image URL">Image</button>
+								<button type="button" id="btn-upload-inline-img" title="Upload image to Cloud Storage and insert">
+									+ Upload Img
+								</button>
+								<input id="file-upload-inline-img" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+							</div>
+
+							<textarea
+								id="post-content"
+								class="editor-textarea"
+								placeholder="Write your article in Markdown..."
+								maxlength="200000"
+							></textarea>
+
+							<div class="editor-footer-stats">
+								<span id="editor-word-count">0 words &middot; 1 min read</span>
+								<span class="admin-muted">Shortcuts: Ctrl/Cmd+S save draft &middot; Ctrl/Cmd+B bold &middot; Ctrl/Cmd+I italic</span>
+							</div>
+						</div>
+
+						<!-- Live Preview Pane -->
+						<div id="pane-preview" class="editor-preview-pane" hidden>
+							<article class="editor-preview-article">
+								<div class="post-card__meta">
+									<span id="preview-section" class="pill pill--accent"></span>
+									<span>&middot;</span>
+									<span id="preview-date"></span>
+									<span>&middot;</span>
+									<span id="preview-read-time"></span>
+								</div>
+								<h1 id="preview-title" class="article-title">Untitled post</h1>
+								<p id="preview-desc" class="article-subtitle"></p>
+								<figure id="preview-cover-wrap" class="article-hero" hidden>
+									<img id="preview-cover-img" alt="" />
+								</figure>
+								<div id="preview-body" class="prose"></div>
+							</article>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<div id="admin-toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+</BaseLayout>
+
+<script>
+	import { onAuthStateChanged, signInWithPopup, signOut, type User } from '@firebase/auth';
+	import type { SectionName } from '../consts';
+	import {
+		ApiError,
+		createAdminPost,
+		deleteAdminNewsletter,
+		deleteAdminPost,
+		fetchAdminMe,
+		fetchAdminNewsletter,
+		fetchAdminPostBySlug,
+		fetchAdminPosts,
+		fetchAdminSettings,
+		fetchAdminSupporters,
+		updateAdminPost,
+		updateAdminSettings,
+		uploadAdminMedia,
+		type AdminSupporter,
+		type BlogPostDetail,
+		type BlogPostSummary,
+		type NewsletterSubscriber,
+		type ProjectItem,
+		type SiteSettings,
+		type UpsertPostPayload,
+	} from '../lib/api';
+	import {
+		auth,
+		googleProvider,
+		hasVerifiedEmail,
+		isFirebaseConfigured,
+	} from '../lib/firebase';
+	import {
+		countWords,
+		estimateReadingMinutes,
+		isSafeCoverImageUrl,
+		isSafeExternalUrl,
+		isValidSlug,
+		renderMarkdownSafe,
+		slugify,
+	} from '../lib/markdown';
+
+	const AUTOSAVE_PREFIX = 'netdan_cms_draft_v1:';
+	const SESSION_EXP_KEY = 'netdan_admin_session_exp';
+	const SESSION_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours max session lifetime
+
+	function getSessionExpiry(): number | null {
+		try {
+			const raw = sessionStorage.getItem(SESSION_EXP_KEY);
+			if (!raw) return null;
+			const ts = Number(raw);
+			return Number.isFinite(ts) ? ts : null;
+		} catch {
+			return null;
+		}
+	}
+
+	function setSessionExpiry(expMs: number) {
+		try {
+			sessionStorage.setItem(SESSION_EXP_KEY, String(expMs));
+		} catch {}
+	}
+
+	function clearSessionExpiry() {
+		try {
+			sessionStorage.removeItem(SESSION_EXP_KEY);
+		} catch {}
+	}
+
+	function isSessionExpired(): boolean {
+		const exp = getSessionExpiry();
+		return exp !== null && Date.now() > exp;
+	}
+
+	const secChecking = document.getElementById('admin-checking')!;
+	const secLogin = document.getElementById('admin-login')!;
+	const secDenied = document.getElementById('admin-denied')!;
+	const secApp = document.getElementById('admin-app')!;
+
+	const elLoginError = document.getElementById('login-error')!;
+	const elDeniedMsg = document.getElementById('denied-msg')!;
+	const elUserEmail = document.getElementById('admin-user-email')!;
+	const elPostList = document.getElementById('admin-post-list')!;
+	const elStatus = document.getElementById('editor-status')!;
+	const elToast = document.getElementById('admin-toast')!;
+
+	const inpSearch = document.getElementById('admin-search-input') as HTMLInputElement;
+	const inpTitle = document.getElementById('post-title') as HTMLInputElement;
+	const inpDesc = document.getElementById('post-desc') as HTMLInputElement;
+	const inpSlug = document.getElementById('post-slug') as HTMLInputElement;
+	const inpSection = document.getElementById('post-section') as HTMLSelectElement;
+	const inpLang = document.getElementById('post-lang') as HTMLSelectElement;
+	const inpTranslationSlug = document.getElementById('post-translation-slug') as HTMLInputElement;
+	const inpTags = document.getElementById('post-tags') as HTMLInputElement;
+	const inpDate = document.getElementById('post-date') as HTMLInputElement;
+	const inpCover = document.getElementById('post-cover') as HTMLInputElement;
+	const inpFeatured = document.getElementById('post-featured') as HTMLInputElement;
+	const inpContent = document.getElementById('post-content') as HTMLTextAreaElement;
+
+	const elCoverErr = document.getElementById('cover-error')!;
+	const elCoverPreviewWrap = document.getElementById('cover-preview-wrap')!;
+	const elCoverPreviewImg = document.getElementById('cover-preview-img') as HTMLImageElement;
+	const elWordCount = document.getElementById('editor-word-count')!;
+
+	const elAutosaveBanner = document.getElementById('autosave-banner')!;
+	const elEditorSurface = document.getElementById('editor-surface')!;
+	const paneWrite = document.getElementById('pane-write')!;
+	const panePreview = document.getElementById('pane-preview')!;
+
+	const tabWrite = document.getElementById('tab-write')!;
+	const tabPreview = document.getElementById('tab-preview')!;
+	const tabSplit = document.getElementById('tab-split')!;
+	const langTabEn = document.getElementById('lang-tab-en')!;
+	const langTabEs = document.getElementById('lang-tab-es')!;
+	const langDotEn = document.getElementById('lang-dot-en')!;
+	const langDotEs = document.getElementById('lang-dot-es')!;
+
+	const navPosts = document.getElementById('nav-posts')!;
+	const navSettings = document.getElementById('nav-settings')!;
+	const navNewsletter = document.getElementById('nav-newsletter')!;
+	const navSupporters = document.getElementById('nav-supporters')!;
+	const viewPosts = document.getElementById('view-posts')!;
+	const viewSettings = document.getElementById('view-settings')!;
+	const viewNewsletter = document.getElementById('view-newsletter')!;
+	const viewSupporters = document.getElementById('view-supporters')!;
+	const elSupportersTotals = document.getElementById('supporters-totals')!;
+	const elSupportersList = document.getElementById('admin-supporters-list')!;
+	const elNewsletterTotals = document.getElementById('newsletter-totals')!;
+	const elNewsletterList = document.getElementById('admin-newsletter-list')!;
+
+	// Site Settings form inputs
+	const setSiteTitle = document.getElementById('set-site-title') as HTMLInputElement;
+	const setSiteTagline = document.getElementById('set-site-tagline') as HTMLInputElement;
+	const setSiteDesc = document.getElementById('set-site-desc') as HTMLTextAreaElement;
+	const setAuthorName = document.getElementById('set-author-name') as HTMLInputElement;
+	const setAuthorHandle = document.getElementById('set-author-handle') as HTMLInputElement;
+	const setAuthorRole = document.getElementById('set-author-role') as HTMLInputElement;
+	const setAuthorBio = document.getElementById('set-author-bio') as HTMLTextAreaElement;
+	const setAvatarUrl = document.getElementById('set-avatar-url') as HTMLInputElement;
+	const setOgUrl = document.getElementById('set-og-url') as HTMLInputElement;
+	const setBannerUrl = document.getElementById('set-banner-url') as HTMLInputElement;
+	const previewSetAvatar = document.getElementById('preview-set-avatar') as HTMLImageElement;
+	const previewSetOg = document.getElementById('preview-set-og') as HTMLImageElement;
+	const previewSetBanner = document.getElementById('preview-set-banner') as HTMLImageElement;
+	const setGithubUrl = document.getElementById('set-github-url') as HTMLInputElement;
+	const setLinkedinUrl = document.getElementById('set-linkedin-url') as HTMLInputElement;
+	const setKofiUrl = document.getElementById('set-kofi-url') as HTMLInputElement;
+	const setNewsletterEnabled = document.getElementById('set-newsletter-enabled') as HTMLInputElement;
+	const setNewsletterHeading = document.getElementById('set-newsletter-heading') as HTMLInputElement;
+	const setNewsletterDesc = document.getElementById('set-newsletter-desc') as HTMLTextAreaElement;
+	const elProjectsList = document.getElementById('settings-projects-list')!;
+	const btnSaveSettings = document.getElementById('btn-save-settings') as HTMLButtonElement;
+
+	let editableProjects: ProjectItem[] = [];
+	let loadedSubscribers: NewsletterSubscriber[] = [];
+
+	const btnDelete = document.getElementById('btn-delete') as HTMLButtonElement;
+	const btnSaveDraft = document.getElementById('btn-save-draft') as HTMLButtonElement;
+	const btnPublish = document.getElementById('btn-publish') as HTMLButtonElement;
+	const btnViewLive = document.getElementById('btn-view-live') as HTMLAnchorElement;
+
+	let currentUser: User | null = null;
+	let allPosts: BlogPostSummary[] = [];
+	let statusFilter: 'all' | 'published' | 'draft' = 'all';
+	let activeSlug: string | null = null; // null => creating new post
+	let activePublished = false;
+	let slugManuallyEdited = false;
+	let dirty = false;
+	let editorMode: 'write' | 'preview' | 'split' = 'write';
+	let activeEditorLang: 'en' | 'es' = 'en';
+	let enDraft = { title: '', description: '', content: '' };
+	let esDraft = { title: '', description: '', content: '' };
+	let toastTimer: number | undefined;
+	let autosaveTimer: number | undefined;
+
+	function syncActiveBufferFromInputs() {
+		const target = activeEditorLang === 'es' ? esDraft : enDraft;
+		target.title = inpTitle.value;
+		target.description = inpDesc.value;
+		target.content = inpContent.value;
+		updateLangTabDots();
+	}
+
+	function loadInputsFromActiveBuffer() {
+		const source = activeEditorLang === 'es' ? esDraft : enDraft;
+		inpTitle.value = source.title;
+		inpDesc.value = source.description;
+		inpContent.value = source.content;
+		inpTitle.placeholder =
+			activeEditorLang === 'es' ? 'Título del artículo (Español)...' : 'Post title (English)...';
+		inpDesc.placeholder =
+			activeEditorLang === 'es'
+				? 'Resumen corto o subtítulo (Español)...'
+				: 'Add a crisp subtitle or summary (English)...';
+		inpContent.placeholder =
+			activeEditorLang === 'es'
+				? 'Escribe la versión en español en Markdown...'
+				: 'Write your article in Markdown...';
+		updateWordCount();
+		updateLangTabDots();
+	}
+
+	function updateLangTabDots() {
+		const hasEn = Boolean(enDraft.title.trim() || enDraft.content.trim());
+		const hasEs = Boolean(esDraft.title.trim() || esDraft.content.trim());
+		langDotEn.classList.toggle('is-filled', hasEn);
+		langDotEs.classList.toggle('is-filled', hasEs);
+	}
+
+	function switchEditorLang(next: 'en' | 'es') {
+		if (next === activeEditorLang) return;
+		syncActiveBufferFromInputs();
+		activeEditorLang = next;
+		if (next === 'en') {
+			langTabEn.setAttribute('aria-current', 'page');
+			langTabEs.removeAttribute('aria-current');
+		} else {
+			langTabEs.setAttribute('aria-current', 'page');
+			langTabEn.removeAttribute('aria-current');
+		}
+		loadInputsFromActiveBuffer();
+		if (editorMode !== 'write') renderPreview();
+	}
+
+	function showOnly(target: HTMLElement) {
+		for (const el of [secChecking, secLogin, secDenied, secApp]) {
+			el.hidden = el !== target;
+		}
+	}
+
+	function showToast(msg: string, isError = false) {
+		elToast.textContent = msg;
+		elToast.classList.toggle('admin-toast--error', isError);
+		elToast.hidden = false;
+		if (toastTimer) window.clearTimeout(toastTimer);
+		toastTimer = window.setTimeout(() => {
+			elToast.hidden = true;
+		}, 3500);
+	}
+
+	function setStatus(text: string) {
+		elStatus.textContent = text;
+	}
+
+	async function getFreshToken(): Promise<string> {
+		if (!currentUser) throw new Error('Not signed in.');
+		if (isSessionExpired()) {
+			await expireSession();
+			throw new Error('Session expired.');
+		}
+		return currentUser.getIdToken();
+	}
+
+	async function expireSession() {
+		currentUser = null;
+		clearSessionExpiry();
+		clearAllAutosaves();
+		if (auth) {
+			try {
+				await signOut(auth);
+			} catch {}
+		}
+		showOnly(secLogin);
+	}
+
+	function todayYmd(): string {
+		const d = new Date();
+		const yyyy = d.getFullYear();
+		const mm = String(d.getMonth() + 1).padStart(2, '0');
+		const dd = String(d.getDate()).padStart(2, '0');
+		return `${yyyy}-${mm}-${dd}`;
+	}
+
+	function autosaveKey(slug: string | null): string {
+		return AUTOSAVE_PREFIX + (slug || '__new__');
+	}
+
+	interface LocalBackup {
+		title: string;
+		description: string;
+		titleEs?: string;
+		descriptionEs?: string;
+		slug: string;
+		section: SectionName;
+		language?: 'en' | 'es';
+		translationSlug?: string;
+		tags: string;
+		pubDate: string;
+		coverImage: string;
+		featured: boolean;
+		content: string;
+		contentEs?: string;
+		savedAt: number;
+	}
+
+	function scheduleAutosave() {
+		syncActiveBufferFromInputs();
+		dirty = true;
+		setStatus('Unsaved changes');
+		if (autosaveTimer) window.clearTimeout(autosaveTimer);
+		autosaveTimer = window.setTimeout(() => {
+			try {
+				syncActiveBufferFromInputs();
+				const backup: LocalBackup = {
+					title: enDraft.title,
+					description: enDraft.description,
+					titleEs: esDraft.title,
+					descriptionEs: esDraft.description,
+					slug: inpSlug.value,
+					section: inpSection.value as SectionName,
+					language: inpLang.value === 'es' ? 'es' : 'en',
+					translationSlug: inpTranslationSlug.value,
+					tags: inpTags.value,
+					pubDate: inpDate.value,
+					coverImage: inpCover.value,
+					featured: inpFeatured.checked,
+					content: enDraft.content,
+					contentEs: esDraft.content,
+					savedAt: Date.now(),
+				};
+				localStorage.setItem(autosaveKey(activeSlug), JSON.stringify(backup));
+				setStatus('Autosaved locally');
+			} catch {
+				// Ignore storage errors
+			}
+		}, 700);
+	}
+
+	function clearAutosave(slug: string | null) {
+		try {
+			localStorage.removeItem(autosaveKey(slug));
+		} catch {}
+		elAutosaveBanner.hidden = true;
+	}
+
+	function checkAutosaveBanner(slug: string | null) {
+		try {
+			const raw = localStorage.getItem(autosaveKey(slug));
+			elAutosaveBanner.hidden = !raw;
+		} catch {
+			elAutosaveBanner.hidden = true;
+		}
+	}
+
+	function updateWordCount() {
+		const words = countWords(inpContent.value);
+		const mins = estimateReadingMinutes(inpContent.value);
+		elWordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${mins} min read`;
+	}
+
+	function updateCoverPreview() {
+		const val = inpCover.value.trim();
+		if (!val) {
+			elCoverErr.hidden = true;
+			elCoverPreviewWrap.hidden = true;
+			return;
+		}
+		if (!isSafeCoverImageUrl(val)) {
+			elCoverErr.textContent = 'Use a valid public https:// URL or /relative-asset-path.';
+			elCoverErr.hidden = false;
+			elCoverPreviewWrap.hidden = true;
+			return;
+		}
+		elCoverErr.hidden = true;
+		elCoverPreviewImg.src = val;
+		elCoverPreviewWrap.hidden = false;
+	}
+
+	function renderPreview() {
+		document.getElementById('preview-section')!.textContent = inpSection.value;
+		document.getElementById('preview-date')!.textContent = inpDate.value || todayYmd();
+		document.getElementById('preview-read-time')!.textContent =
+			`${estimateReadingMinutes(inpContent.value)} min read`;
+		document.getElementById('preview-title')!.textContent = inpTitle.value.trim() || 'Untitled post';
+		const descEl = document.getElementById('preview-desc')!;
+		descEl.textContent = inpDesc.value.trim();
+		descEl.hidden = !inpDesc.value.trim();
+
+		const pCoverWrap = document.getElementById('preview-cover-wrap')!;
+		const pCoverImg = document.getElementById('preview-cover-img') as HTMLImageElement;
+		const cover = inpCover.value.trim();
+		if (cover && isSafeCoverImageUrl(cover)) {
+			pCoverImg.src = cover;
+			pCoverWrap.hidden = false;
+		} else {
+			pCoverWrap.hidden = true;
+		}
+
+		document.getElementById('preview-body')!.innerHTML = renderMarkdownSafe(inpContent.value);
+	}
+
+	function setEditorMode(mode: 'write' | 'preview' | 'split') {
+		editorMode = mode;
+		tabWrite.removeAttribute('aria-current');
+		tabPreview.removeAttribute('aria-current');
+		tabSplit.removeAttribute('aria-current');
+
+		if (mode === 'write') {
+			tabWrite.setAttribute('aria-current', 'page');
+			paneWrite.hidden = false;
+			panePreview.hidden = true;
+			elEditorSurface.classList.remove('editor-surface--split');
+		} else if (mode === 'preview') {
+			tabPreview.setAttribute('aria-current', 'page');
+			paneWrite.hidden = true;
+			panePreview.hidden = false;
+			elEditorSurface.classList.remove('editor-surface--split');
+			renderPreview();
+		} else {
+			tabSplit.setAttribute('aria-current', 'page');
+			paneWrite.hidden = false;
+			panePreview.hidden = false;
+			elEditorSurface.classList.add('editor-surface--split');
+			renderPreview();
+		}
+	}
+
+	function syncActionButtons() {
+		const isExisting = Boolean(activeSlug);
+		btnDelete.hidden = !isExisting;
+		inpSlug.readOnly = isExisting;
+		inpSlug.title = isExisting ? 'Slug is locked once created to keep URLs stable' : '';
+
+		if (isExisting && activePublished) {
+			btnSaveDraft.textContent = 'Unpublish';
+			btnPublish.textContent = 'Update live';
+			btnViewLive.href = `/post/?slug=${encodeURIComponent(activeSlug!)}`;
+			btnViewLive.hidden = false;
+		} else {
+			btnSaveDraft.textContent = 'Save draft';
+			btnPublish.textContent = 'Publish';
+			btnViewLive.hidden = true;
+		}
+	}
+
+	function resetEditorToNew() {
+		activeSlug = null;
+		activePublished = false;
+		slugManuallyEdited = false;
+		dirty = false;
+		activeEditorLang = 'en';
+		langTabEn.setAttribute('aria-current', 'page');
+		langTabEs.removeAttribute('aria-current');
+		enDraft = { title: '', description: '', content: '' };
+		esDraft = { title: '', description: '', content: '' };
+		loadInputsFromActiveBuffer();
+		inpSlug.value = '';
+		inpSection.value = 'DevOps & Cloud';
+		inpLang.value = 'en';
+		inpTranslationSlug.value = '';
+		inpTags.value = '';
+		inpDate.value = todayYmd();
+		inpCover.value = '';
+		inpFeatured.checked = false;
+		updateWordCount();
+		updateCoverPreview();
+		syncActionButtons();
+		setStatus('New draft');
+		checkAutosaveBanner(null);
+		renderPostList();
+		if (editorMode !== 'write') renderPreview();
+		inpTitle.focus();
+	}
+
+	function populateEditor(post: BlogPostDetail) {
+		activeSlug = post.slug;
+		activePublished = Boolean(post.published);
+		slugManuallyEdited = true;
+		dirty = false;
+		activeEditorLang = 'en';
+		langTabEn.setAttribute('aria-current', 'page');
+		langTabEs.removeAttribute('aria-current');
+		enDraft = {
+			title: post.title || '',
+			description: post.description || '',
+			content: post.content || '',
+		};
+		esDraft = {
+			title: post.titleEs || '',
+			description: post.descriptionEs || '',
+			content: post.contentEs || '',
+		};
+		loadInputsFromActiveBuffer();
+		inpSlug.value = post.slug;
+		inpSection.value = post.section || 'General';
+		inpLang.value = post.language === 'es' ? 'es' : 'en';
+		inpTranslationSlug.value = post.translationSlug || '';
+		inpTags.value = (post.tags || []).join(', ');
+		inpDate.value = post.pubDate ? post.pubDate.slice(0, 10) : todayYmd();
+		inpCover.value = post.coverImage || '';
+		inpFeatured.checked = Boolean(post.featured);
+		updateWordCount();
+		updateCoverPreview();
+		syncActionButtons();
+		setStatus(post.published ? 'Published' : 'Draft');
+		checkAutosaveBanner(post.slug);
+		renderPostList();
+		if (editorMode !== 'write') renderPreview();
+	}
+
+	function renderPostList() {
+		const q = (inpSearch.value || '').trim().toLowerCase();
+		const filtered = allPosts.filter((p) => {
+			if (statusFilter === 'published' && !p.published) return false;
+			if (statusFilter === 'draft' && p.published) return false;
+			if (q) {
+				const hay = `${p.title} ${p.slug} ${p.section} ${(p.tags || []).join(' ')}`.toLowerCase();
+				if (!hay.includes(q)) return false;
+			}
+			return true;
+		});
+
+		elPostList.innerHTML = '';
+		if (filtered.length === 0) {
+			const empty = document.createElement('p');
+			empty.className = 'admin-list-empty';
+			empty.textContent = allPosts.length === 0 ? 'No posts yet. Click "+ New post" to start.' : 'No matching posts.';
+			elPostList.appendChild(empty);
+			return;
+		}
+
+		for (const post of filtered) {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'admin-post-item';
+			if (post.slug === activeSlug) btn.classList.add('is-active');
+
+			const top = document.createElement('div');
+			top.className = 'admin-post-item__top';
+
+			const title = document.createElement('strong');
+			title.className = 'admin-post-item__title';
+			title.textContent = post.title;
+
+			const badge = document.createElement('span');
+			badge.className = post.published ? 'status-badge status-badge--live' : 'status-badge';
+			badge.textContent = post.published ? 'Live' : 'Draft';
+
+			top.append(title, badge);
+
+			const meta = document.createElement('span');
+			meta.className = 'admin-post-item__meta';
+			const dateStr = (post.updatedAt || post.pubDate || '').slice(0, 10);
+			const star = post.featured ? '★ ' : '';
+			const langTag = post.hasEs ? 'EN · ES' : post.language === 'es' ? 'ES' : 'EN';
+			meta.textContent = `${star}[${langTag}] ${post.section} · ${dateStr}`;
+
+			btn.append(top, meta);
+			btn.addEventListener('click', () => void openPost(post.slug));
+			elPostList.appendChild(btn);
+		}
+	}
+
+	async function loadAdminPosts(selectSlug?: string | null) {
+		try {
+			const token = await getFreshToken();
+			const res = await fetchAdminPosts(token);
+			allPosts = res.posts || [];
+			document.getElementById('count-all')!.textContent = String(res.total);
+			document.getElementById('count-pub')!.textContent = String(res.publishedCount);
+			document.getElementById('count-draft')!.textContent = String(res.draftCount);
+			renderPostList();
+
+			if (selectSlug) {
+				await openPost(selectSlug);
+			}
+		} catch (err) {
+			if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+				await rejectSession('Session expired or unauthorized.');
+				return;
+			}
+			showToast(err instanceof Error ? err.message : 'Failed to load posts', true);
+		}
+	}
+
+	async function openPost(slug: string) {
+		if (dirty && slug !== activeSlug) {
+			if (!window.confirm('You have unsaved changes. Switch posts anyway?')) return;
+		}
+		setStatus('Loading...');
+		try {
+			const token = await getFreshToken();
+			const detail = await fetchAdminPostBySlug(token, slug);
+			populateEditor(detail);
+		} catch (err) {
+			setStatus('');
+			showToast(err instanceof Error ? err.message : 'Failed to load post', true);
+		}
+	}
+
+	async function savePost(published: boolean) {
+		syncActiveBufferFromInputs();
+		const title = enDraft.title.trim();
+		if (!title) {
+			if (activeEditorLang !== 'en') switchEditorLang('en');
+			showToast('Please enter the primary English (EN) title first.', true);
+			inpTitle.focus();
+			return;
+		}
+
+		const desiredSlug = activeSlug || slugify(inpSlug.value.trim() || title);
+		if (!isValidSlug(desiredSlug)) {
+			showToast('Slug must use lowercase letters, numbers, and hyphens (non-reserved).', true);
+			inpSlug.focus();
+			return;
+		}
+
+		const cover = inpCover.value.trim();
+		if (cover && !isSafeCoverImageUrl(cover)) {
+			showToast('Cover image must be a valid public https:// URL or /relative path.', true);
+			inpCover.focus();
+			return;
+		}
+
+		const tags = inpTags.value
+			.split(',')
+			.map((t) => t.trim().toLowerCase())
+			.filter(Boolean)
+			.slice(0, 10);
+
+		const translationSlug = inpTranslationSlug.value.trim().toLowerCase();
+		if (translationSlug) {
+			if (!isValidSlug(translationSlug)) {
+				showToast('Translation slug must use lowercase letters, numbers, and hyphens.', true);
+				inpTranslationSlug.focus();
+				return;
+			}
+			if (translationSlug === desiredSlug) {
+				showToast('Translation slug cannot match the current post slug.', true);
+				inpTranslationSlug.focus();
+				return;
+			}
+		}
+
+		const payload: UpsertPostPayload = {
+			slug: desiredSlug,
+			title,
+			description: enDraft.description.trim(),
+			titleEs: esDraft.title.trim(),
+			descriptionEs: esDraft.description.trim(),
+			section: inpSection.value as SectionName,
+			language: inpLang.value === 'es' ? 'es' : 'en',
+			translationSlug,
+			tags,
+			coverImage: cover,
+			content: enDraft.content,
+			contentEs: esDraft.content,
+			published,
+			featured: inpFeatured.checked,
+			pubDate: inpDate.value || todayYmd(),
+		};
+
+		btnSaveDraft.disabled = true;
+		btnPublish.disabled = true;
+		setStatus(published ? 'Publishing...' : 'Saving draft...');
+
+		try {
+			const token = await getFreshToken();
+			let saved: BlogPostDetail;
+			if (activeSlug) {
+				saved = await updateAdminPost(token, activeSlug, payload);
+			} else {
+				saved = await createAdminPost(token, payload);
+			}
+			clearAutosave(activeSlug);
+			clearAutosave(saved.slug);
+			populateEditor(saved);
+			await loadAdminPosts();
+			showToast(published ? 'Post published live!' : 'Draft saved.');
+		} catch (err) {
+			setStatus('Save failed');
+			showToast(err instanceof Error ? err.message : 'Failed to save post', true);
+		} finally {
+			btnSaveDraft.disabled = false;
+			btnPublish.disabled = false;
+		}
+	}
+
+	async function handleDelete() {
+		if (!activeSlug) return;
+		if (!window.confirm(`Permanently delete "${inpTitle.value.trim() || activeSlug}"?`)) return;
+
+		btnDelete.disabled = true;
+		setStatus('Deleting...');
+		try {
+			const token = await getFreshToken();
+			await deleteAdminPost(token, activeSlug);
+			clearAutosave(activeSlug);
+			showToast('Post deleted.');
+			await loadAdminPosts();
+			resetEditorToNew();
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : 'Failed to delete post', true);
+		} finally {
+			btnDelete.disabled = false;
+		}
+	}
+
+	function insertMarkdown(kind: string) {
+		const start = inpContent.selectionStart;
+		const end = inpContent.selectionEnd;
+		const selected = inpContent.value.slice(start, end);
+
+		let replacement = selected;
+		let cursorOffset = 0;
+
+		switch (kind) {
+			case 'h2':
+				replacement = `\n## ${selected || 'Heading'}\n`;
+				break;
+			case 'h3':
+				replacement = `\n### ${selected || 'Subheading'}\n`;
+				break;
+			case 'bold':
+				replacement = `**${selected || 'bold text'}**`;
+				cursorOffset = selected ? 0 : -2;
+				break;
+			case 'italic':
+				replacement = `*${selected || 'italic text'}*`;
+				cursorOffset = selected ? 0 : -1;
+				break;
+			case 'code':
+				replacement = `\`${selected || 'code'}\``;
+				cursorOffset = selected ? 0 : -1;
+				break;
+			case 'codeblock':
+				replacement = `\n\`\`\`bash\n${selected || '# command here'}\n\`\`\`\n`;
+				break;
+			case 'quote':
+				replacement = `\n> ${selected || 'Quoted insight'}\n`;
+				break;
+			case 'list':
+				replacement = `\n- ${selected || 'List item'}\n`;
+				break;
+			case 'link':
+				replacement = `[${selected || 'link text'}](https://)`;
+				cursorOffset = -1;
+				break;
+			case 'image':
+				replacement = `![${selected || 'alt description'}](https://)`;
+				cursorOffset = -1;
+				break;
+		}
+
+		inpContent.setRangeText(replacement, start, end, 'end');
+		if (cursorOffset < 0) {
+			const pos = inpContent.selectionEnd + cursorOffset;
+			inpContent.setSelectionRange(pos, pos);
+		}
+		inpContent.focus();
+		updateWordCount();
+		scheduleAutosave();
+		if (editorMode === 'split') renderPreview();
+	}
+
+	function clearAllAutosaves() {
+		try {
+			const keys: string[] = [];
+			for (let i = 0; i < localStorage.length; i++) {
+				const k = localStorage.key(i);
+				if (k && k.startsWith(AUTOSAVE_PREFIX)) keys.push(k);
+			}
+			for (const k of keys) localStorage.removeItem(k);
+		} catch {}
+		elAutosaveBanner.hidden = true;
+	}
+
+	async function rejectSession(reason: string) {
+		currentUser = null;
+		clearSessionExpiry();
+		clearAllAutosaves();
+		if (auth) {
+			try {
+				await signOut(auth);
+			} catch {}
+		}
+		elDeniedMsg.textContent = reason;
+		showOnly(secDenied);
+	}
+
+	async function loadAdminSupporters() {
+		elSupportersList.textContent = 'Loading...';
+		try {
+			const token = await getFreshToken();
+			const res = await fetchAdminSupporters(token);
+			elSupportersTotals.innerHTML = '';
+
+			const countCard = document.createElement('div');
+			countCard.className = 'supporter-stat';
+			const countVal = document.createElement('strong');
+			countVal.textContent = String(res.total);
+			const countLbl = document.createElement('span');
+			countLbl.textContent = `Total events (${res.publicCount} public)`;
+			countCard.append(countVal, countLbl);
+			elSupportersTotals.appendChild(countCard);
+
+			for (const [currency, sum] of Object.entries(res.totalsByCurrency || {})) {
+				const stat = document.createElement('div');
+				stat.className = 'supporter-stat';
+				const val = document.createElement('strong');
+				val.textContent = `${sum.toFixed(2)} ${currency}`;
+				const lbl = document.createElement('span');
+				lbl.textContent = `Total (${currency})`;
+				stat.append(val, lbl);
+				elSupportersTotals.appendChild(stat);
+			}
+
+			elSupportersList.innerHTML = '';
+			const items: AdminSupporter[] = res.supporters || [];
+			if (items.length === 0) {
+				const empty = document.createElement('p');
+				empty.className = 'admin-muted';
+				empty.textContent = 'No Ko-fi events recorded yet.';
+				elSupportersList.appendChild(empty);
+				return;
+			}
+
+			for (const s of items) {
+				const row = document.createElement('article');
+				row.className = 'admin-supporter-row';
+
+				const top = document.createElement('div');
+				top.className = 'admin-supporter-row__top';
+				const who = document.createElement('strong');
+				who.textContent = s.fromName || 'Anonymous';
+				const amount = document.createElement('span');
+				amount.className = 'pill pill--accent';
+				amount.textContent = `${s.amount} ${s.currency}`;
+				const kind = document.createElement('span');
+				kind.className = 'pill';
+				kind.textContent = s.tierName ? `${s.type} · ${s.tierName}` : s.type;
+				const vis = document.createElement('span');
+				vis.className = s.isPublic ? 'status-badge status-badge--live' : 'status-badge';
+				vis.textContent = s.isPublic ? 'Public' : 'Private';
+				top.append(who, amount, kind, vis);
+				row.appendChild(top);
+
+				if (s.message) {
+					const msg = document.createElement('p');
+					msg.className = 'admin-supporter-row__msg';
+					msg.textContent = s.message;
+					row.appendChild(msg);
+				}
+
+				const meta = document.createElement('p');
+				meta.className = 'admin-post-item__meta';
+				meta.textContent = `${(s.timestamp || '').slice(0, 16).replace('T', ' ')} UTC`;
+				row.appendChild(meta);
+
+				elSupportersList.appendChild(row);
+			}
+		} catch (err) {
+			elSupportersList.textContent = '';
+			showToast(err instanceof Error ? err.message : 'Failed to load supporters', true);
+		}
+	}
+
+	function switchAdminTab(tab: 'posts' | 'settings' | 'newsletter' | 'supporters') {
+		const map = [
+			{ key: 'posts', btn: navPosts, view: viewPosts },
+			{ key: 'settings', btn: navSettings, view: viewSettings },
+			{ key: 'newsletter', btn: navNewsletter, view: viewNewsletter },
+			{ key: 'supporters', btn: navSupporters, view: viewSupporters },
+		] as const;
+		for (const item of map) {
+			const active = item.key === tab;
+			item.view.hidden = !active;
+			if (active) {
+				item.btn.setAttribute('aria-current', 'page');
+			} else {
+				item.btn.removeAttribute('aria-current');
+			}
+		}
+	}
+
+	const PROJECT_STATUSES = ['Production', 'Active', 'Lab', 'Open Source', 'Archived'] as const;
+
+	function renderProjectsEditor() {
+		elProjectsList.innerHTML = '';
+		if (editableProjects.length === 0) {
+			const empty = document.createElement('p');
+			empty.className = 'admin-muted';
+			empty.textContent = 'No projects configured yet. Click "+ Add project" to add one.';
+			elProjectsList.appendChild(empty);
+			return;
+		}
+
+		editableProjects.forEach((proj, idx) => {
+			const card = document.createElement('div');
+			card.className = 'admin-project-item';
+
+			const header = document.createElement('div');
+			header.className = 'admin-project-item__head';
+			const heading = document.createElement('strong');
+			heading.textContent = `Project #${idx + 1}`;
+
+			const controls = document.createElement('div');
+			controls.className = 'admin-project-item__controls';
+
+			const btnUp = document.createElement('button');
+			btnUp.type = 'button';
+			btnUp.className = 'btn btn-ghost btn-sm';
+			btnUp.textContent = '↑';
+			btnUp.title = 'Move up';
+			btnUp.disabled = idx === 0;
+			btnUp.addEventListener('click', () => {
+				if (idx === 0) return;
+				const [moved] = editableProjects.splice(idx, 1);
+				editableProjects.splice(idx - 1, 0, moved);
+				renderProjectsEditor();
+			});
+
+			const btnDown = document.createElement('button');
+			btnDown.type = 'button';
+			btnDown.className = 'btn btn-ghost btn-sm';
+			btnDown.textContent = '↓';
+			btnDown.title = 'Move down';
+			btnDown.disabled = idx === editableProjects.length - 1;
+			btnDown.addEventListener('click', () => {
+				if (idx >= editableProjects.length - 1) return;
+				const [moved] = editableProjects.splice(idx, 1);
+				editableProjects.splice(idx + 1, 0, moved);
+				renderProjectsEditor();
+			});
+
+			const btnRemove = document.createElement('button');
+			btnRemove.type = 'button';
+			btnRemove.className = 'btn btn-danger-ghost btn-sm';
+			btnRemove.textContent = 'Remove';
+			btnRemove.addEventListener('click', () => {
+				editableProjects.splice(idx, 1);
+				renderProjectsEditor();
+			});
+
+			controls.append(btnUp, btnDown, btnRemove);
+			header.append(heading, controls);
+
+			const grid = document.createElement('div');
+			grid.className = 'editor-meta-grid';
+
+			const mkField = (label: string, el: HTMLElement, wide = false) => {
+				const wrap = document.createElement('label');
+				wrap.className = wide ? 'admin-field editor-meta-wide' : 'admin-field';
+				const span = document.createElement('span');
+				span.textContent = label;
+				wrap.append(span, el);
+				return wrap;
+			};
+
+			const nameInp = document.createElement('input');
+			nameInp.type = 'text';
+			nameInp.maxLength = 80;
+			nameInp.value = proj.name;
+			nameInp.placeholder = 'Project name';
+			nameInp.addEventListener('input', () => {
+				proj.name = nameInp.value;
+			});
+
+			const statusSel = document.createElement('select');
+			for (const st of PROJECT_STATUSES) {
+				const opt = document.createElement('option');
+				opt.value = st;
+				opt.textContent = st;
+				if (proj.status === st) opt.selected = true;
+				statusSel.appendChild(opt);
+			}
+			statusSel.addEventListener('change', () => {
+				proj.status = statusSel.value;
+			});
+
+			const urlInp = document.createElement('input');
+			urlInp.type = 'url';
+			urlInp.maxLength = 500;
+			urlInp.value = proj.url;
+			urlInp.placeholder = 'https://github.com/dan-netrunner/...';
+			urlInp.addEventListener('input', () => {
+				proj.url = urlInp.value;
+			});
+
+			const techInp = document.createElement('input');
+			techInp.type = 'text';
+			techInp.value = (proj.tech || []).join(', ');
+			techInp.placeholder = 'Go, Kubernetes, Cloud Run';
+			techInp.addEventListener('input', () => {
+				proj.tech = techInp.value
+					.split(',')
+					.map((t) => t.trim())
+					.filter(Boolean)
+					.slice(0, 8);
+			});
+
+			const descInp = document.createElement('textarea');
+			descInp.rows = 2;
+			descInp.maxLength = 300;
+			descInp.value = proj.description;
+			descInp.placeholder = 'Short technical summary of the project...';
+			descInp.addEventListener('input', () => {
+				proj.description = descInp.value;
+			});
+
+			grid.append(
+				mkField('Name', nameInp),
+				mkField('Status', statusSel),
+				mkField('URL (https://, optional)', urlInp),
+				mkField('Tech stack (comma-separated, max 8)', techInp),
+				mkField('Description', descInp, true),
+			);
+
+			card.append(header, grid);
+			elProjectsList.appendChild(card);
+		});
+	}
+
+	function syncMediaThumb(input: HTMLInputElement, img: HTMLImageElement) {
+		const val = input.value.trim();
+		if (val && isSafeExternalUrl(val)) {
+			img.src = val;
+			img.hidden = false;
+		} else {
+			img.hidden = true;
+		}
+	}
+
+	function populateSettingsForm(s: SiteSettings) {
+		setSiteTitle.value = s.siteTitle || '';
+		setSiteTagline.value = s.siteTagline || '';
+		setSiteDesc.value = s.siteDescription || '';
+		setAuthorName.value = s.authorName || '';
+		setAuthorHandle.value = s.authorHandle || '';
+		setAuthorRole.value = s.authorRole || '';
+		setAuthorBio.value = s.authorBio || '';
+		setAvatarUrl.value = s.avatarUrl || '';
+		setOgUrl.value = s.ogImageUrl || '';
+		setBannerUrl.value = s.bannerUrl || '';
+		syncMediaThumb(setAvatarUrl, previewSetAvatar);
+		syncMediaThumb(setOgUrl, previewSetOg);
+		syncMediaThumb(setBannerUrl, previewSetBanner);
+		setGithubUrl.value = s.githubUrl || '';
+		setLinkedinUrl.value = s.linkedinUrl || '';
+		setKofiUrl.value = s.kofiUrl || '';
+		setNewsletterEnabled.checked = Boolean(s.newsletterEnabled);
+		setNewsletterHeading.value = s.newsletterHeading || '';
+		setNewsletterDesc.value = s.newsletterDescription || '';
+		editableProjects = (s.projects || []).map((p) => ({
+			name: p.name || '',
+			description: p.description || '',
+			url: p.url || '',
+			tech: Array.isArray(p.tech) ? [...p.tech] : [],
+			status: p.status || 'Active',
+		}));
+		renderProjectsEditor();
+	}
+
+	async function loadAdminSettings() {
+		try {
+			const token = await getFreshToken();
+			const settings = await fetchAdminSettings(token);
+			populateSettingsForm(settings);
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : 'Failed to load site settings', true);
+		}
+	}
+
+	async function saveAdminSettings() {
+		const siteTitle = setSiteTitle.value.trim();
+		const siteDescription = setSiteDesc.value.trim();
+		const authorName = setAuthorName.value.trim();
+		if (!siteTitle || !siteDescription || !authorName) {
+			showToast('Site Title, Site Description, and Author Name are required.', true);
+			return;
+		}
+
+		for (const [label, val] of [
+			['Avatar URL', setAvatarUrl.value.trim()],
+			['Open Graph Image URL', setOgUrl.value.trim()],
+			['Banner URL', setBannerUrl.value.trim()],
+			['GitHub URL', setGithubUrl.value.trim()],
+			['LinkedIn URL', setLinkedinUrl.value.trim()],
+			['Ko-fi URL', setKofiUrl.value.trim()],
+		] as const) {
+			if (val && !isSafeExternalUrl(val)) {
+				showToast(`${label} must be a valid public https:// URL.`, true);
+				return;
+			}
+		}
+
+		const cleanProjects: ProjectItem[] = [];
+		for (let i = 0; i < editableProjects.length; i++) {
+			const p = editableProjects[i];
+			const name = p.name.trim();
+			if (!name) {
+				showToast(`Project #${i + 1} needs a name (or remove it).`, true);
+				return;
+			}
+			const url = p.url.trim();
+			if (url && !isSafeExternalUrl(url)) {
+				showToast(`Project "${name}" URL must be a valid public https:// URL.`, true);
+				return;
+			}
+			cleanProjects.push({
+				name,
+				description: p.description.trim(),
+				url,
+				tech: (p.tech || []).map((t) => t.trim()).filter(Boolean).slice(0, 8),
+				status: p.status || 'Active',
+			});
+		}
+
+		btnSaveSettings.disabled = true;
+		btnSaveSettings.textContent = 'Saving...';
+		try {
+			const token = await getFreshToken();
+			const saved = await updateAdminSettings(token, {
+				siteTitle,
+				siteTagline: setSiteTagline.value.trim(),
+				siteDescription,
+				authorName,
+				authorHandle: setAuthorHandle.value.trim(),
+				authorRole: setAuthorRole.value.trim(),
+				authorBio: setAuthorBio.value.trim(),
+				avatarUrl: setAvatarUrl.value.trim(),
+				ogImageUrl: setOgUrl.value.trim(),
+				bannerUrl: setBannerUrl.value.trim(),
+				githubUrl: setGithubUrl.value.trim(),
+				linkedinUrl: setLinkedinUrl.value.trim(),
+				kofiUrl: setKofiUrl.value.trim(),
+				newsletterEnabled: setNewsletterEnabled.checked,
+				newsletterHeading: setNewsletterHeading.value.trim(),
+				newsletterDescription: setNewsletterDesc.value.trim(),
+				projects: cleanProjects,
+			});
+			populateSettingsForm(saved);
+			showToast('Site settings saved live!');
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : 'Failed to save site settings', true);
+		} finally {
+			btnSaveSettings.disabled = false;
+			btnSaveSettings.textContent = 'Save settings';
+		}
+	}
+
+	async function loadAdminNewsletter() {
+		elNewsletterList.textContent = 'Loading...';
+		try {
+			const token = await getFreshToken();
+			const res = await fetchAdminNewsletter(token);
+			loadedSubscribers = res.subscribers || [];
+
+			elNewsletterTotals.innerHTML = '';
+			const stat = document.createElement('div');
+			stat.className = 'supporter-stat';
+			const val = document.createElement('strong');
+			val.textContent = String(res.total);
+			const lbl = document.createElement('span');
+			lbl.textContent = res.total === 1 ? 'Active subscriber' : 'Active subscribers';
+			stat.append(val, lbl);
+			elNewsletterTotals.appendChild(stat);
+
+			elNewsletterList.innerHTML = '';
+			if (loadedSubscribers.length === 0) {
+				const empty = document.createElement('p');
+				empty.className = 'admin-muted';
+				empty.textContent = 'No newsletter subscribers yet.';
+				elNewsletterList.appendChild(empty);
+				return;
+			}
+
+			for (const sub of loadedSubscribers) {
+				const row = document.createElement('article');
+				row.className = 'admin-newsletter-row';
+
+				const info = document.createElement('div');
+				const emailEl = document.createElement('strong');
+				emailEl.textContent = sub.email;
+				const meta = document.createElement('p');
+				meta.className = 'admin-post-item__meta';
+				meta.textContent = `${(sub.subscribedAt || '').slice(0, 16).replace('T', ' ')} UTC · source: ${sub.source || 'blog'}`;
+				info.append(emailEl, meta);
+
+				const delBtn = document.createElement('button');
+				delBtn.type = 'button';
+				delBtn.className = 'btn btn-danger-ghost btn-sm';
+				delBtn.textContent = 'Remove';
+				delBtn.addEventListener('click', async () => {
+					if (!window.confirm(`Remove subscriber "${sub.email}"?`)) return;
+					delBtn.disabled = true;
+					try {
+						const tk = await getFreshToken();
+						await deleteAdminNewsletter(tk, sub.id);
+						showToast('Subscriber removed.');
+						await loadAdminNewsletter();
+					} catch (e) {
+						delBtn.disabled = false;
+						showToast(e instanceof Error ? e.message : 'Failed to remove subscriber', true);
+					}
+				});
+
+				row.append(info, delBtn);
+				elNewsletterList.appendChild(row);
+			}
+		} catch (err) {
+			elNewsletterList.textContent = '';
+			showToast(err instanceof Error ? err.message : 'Failed to load subscribers', true);
+		}
+	}
+
+	function exportNewsletterCsv() {
+		if (loadedSubscribers.length === 0) {
+			showToast('No subscribers to export.', true);
+			return;
+		}
+		const csvCell = (raw: string) => {
+			const clean = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+			return `"${clean.replace(/"/g, '""')}"`;
+		};
+		const lines = ['email,subscribed_at,source'];
+		for (const s of loadedSubscribers) {
+			lines.push(
+				[csvCell(s.email), csvCell(s.subscribedAt || ''), csvCell(s.source || 'blog')].join(','),
+			);
+		}
+		const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = `netdan-newsletter-${todayYmd()}.csv`;
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		URL.revokeObjectURL(url);
+	}
+
+	navPosts.addEventListener('click', () => switchAdminTab('posts'));
+
+	navSettings.addEventListener('click', () => {
+		switchAdminTab('settings');
+		void loadAdminSettings();
+	});
+
+	navNewsletter.addEventListener('click', () => {
+		switchAdminTab('newsletter');
+		void loadAdminNewsletter();
+	});
+
+	navSupporters.addEventListener('click', () => {
+		switchAdminTab('supporters');
+		void loadAdminSupporters();
+	});
+
+	document.getElementById('btn-reload-settings')!.addEventListener('click', () => {
+		void loadAdminSettings();
+	});
+	btnSaveSettings.addEventListener('click', () => {
+		void saveAdminSettings();
+	});
+	document.getElementById('btn-add-project')!.addEventListener('click', () => {
+		if (editableProjects.length >= 12) {
+			showToast('Maximum of 12 projects allowed.', true);
+			return;
+		}
+		editableProjects.push({
+			name: '',
+			description: '',
+			url: '',
+			tech: [],
+			status: 'Active',
+		});
+		renderProjectsEditor();
+	});
+
+	document.getElementById('btn-refresh-newsletter')!.addEventListener('click', () => {
+		void loadAdminNewsletter();
+	});
+	document.getElementById('btn-export-newsletter')!.addEventListener('click', exportNewsletterCsv);
+
+	document.getElementById('btn-refresh-supporters')!.addEventListener('click', () => {
+		void loadAdminSupporters();
+	});
+
+	// Event listeners
+	tabWrite.addEventListener('click', () => setEditorMode('write'));
+	tabPreview.addEventListener('click', () => setEditorMode('preview'));
+	tabSplit.addEventListener('click', () => setEditorMode('split'));
+	langTabEn.addEventListener('click', () => switchEditorLang('en'));
+	langTabEs.addEventListener('click', () => switchEditorLang('es'));
+
+	async function handleImageUpload(
+		file: File,
+		kind: 'avatar' | 'cover' | 'og' | 'banner' | 'post',
+		btn: HTMLButtonElement,
+		onDone: (url: string) => void,
+	) {
+		if (file.size > 1_800_000) {
+			showToast('Image must be smaller than 1.75 MB.', true);
+			return;
+		}
+		const prevText = btn.textContent || 'Upload';
+		btn.disabled = true;
+		btn.textContent = 'Uploading...';
+		try {
+			const token = await getFreshToken();
+			const res = await uploadAdminMedia(token, file, kind);
+			onDone(res.url);
+			showToast('Image uploaded to Cloud Storage!');
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : 'Upload failed', true);
+		} finally {
+			btn.disabled = false;
+			btn.textContent = prevText;
+		}
+	}
+
+	function bindUploadTrigger(
+		btnId: string,
+		fileId: string,
+		kind: 'avatar' | 'cover' | 'og' | 'banner' | 'post',
+		onDone: (url: string) => void,
+	) {
+		const btn = document.getElementById(btnId) as HTMLButtonElement | null;
+		const fileInput = document.getElementById(fileId) as HTMLInputElement | null;
+		if (!btn || !fileInput) return;
+		btn.addEventListener('click', () => fileInput.click());
+		fileInput.addEventListener('change', () => {
+			const file = fileInput.files?.[0];
+			fileInput.value = '';
+			if (!file) return;
+			void handleImageUpload(file, kind, btn, onDone);
+		});
+	}
+
+	bindUploadTrigger('btn-upload-avatar', 'file-upload-avatar', 'avatar', (url) => {
+		setAvatarUrl.value = url;
+		syncMediaThumb(setAvatarUrl, previewSetAvatar);
+	});
+	bindUploadTrigger('btn-upload-og', 'file-upload-og', 'og', (url) => {
+		setOgUrl.value = url;
+		syncMediaThumb(setOgUrl, previewSetOg);
+	});
+	bindUploadTrigger('btn-upload-banner', 'file-upload-banner', 'banner', (url) => {
+		setBannerUrl.value = url;
+		syncMediaThumb(setBannerUrl, previewSetBanner);
+	});
+	bindUploadTrigger('btn-upload-cover', 'file-upload-cover', 'cover', (url) => {
+		inpCover.value = url;
+		updateCoverPreview();
+		scheduleAutosave();
+		if (editorMode === 'split') renderPreview();
+	});
+	bindUploadTrigger('btn-upload-inline-img', 'file-upload-inline-img', 'post', (url) => {
+		const s = inpContent.selectionStart;
+		const end = inpContent.selectionEnd;
+		inpContent.setRangeText(`\n![image](${url})\n`, s, end, 'end');
+		inpContent.focus();
+		updateWordCount();
+		scheduleAutosave();
+		if (editorMode === 'split') renderPreview();
+	});
+
+	setAvatarUrl.addEventListener('input', () => syncMediaThumb(setAvatarUrl, previewSetAvatar));
+	setOgUrl.addEventListener('input', () => syncMediaThumb(setOgUrl, previewSetOg));
+	setBannerUrl.addEventListener('input', () => syncMediaThumb(setBannerUrl, previewSetBanner));
+
+	document.getElementById('btn-new-post')!.addEventListener('click', () => {
+		if (dirty && !window.confirm('Discard unsaved changes and start a new post?')) return;
+		resetEditorToNew();
+	});
+
+	btnSaveDraft.addEventListener('click', () => void savePost(false));
+	btnPublish.addEventListener('click', () => void savePost(true));
+	btnDelete.addEventListener('click', () => void handleDelete());
+
+	inpSearch.addEventListener('input', renderPostList);
+
+	for (const pill of document.querySelectorAll<HTMLButtonElement>('[data-status-filter]')) {
+		pill.addEventListener('click', () => {
+			statusFilter = (pill.dataset.statusFilter as 'all' | 'published' | 'draft') || 'all';
+			for (const b of document.querySelectorAll<HTMLButtonElement>('[data-status-filter]')) {
+				b.removeAttribute('aria-current');
+			}
+			pill.setAttribute('aria-current', 'page');
+			renderPostList();
+		});
+	}
+
+	inpTitle.addEventListener('input', () => {
+		if (!activeSlug && !slugManuallyEdited && activeEditorLang === 'en') {
+			inpSlug.value = slugify(inpTitle.value);
+		}
+		scheduleAutosave();
+		if (editorMode === 'split') renderPreview();
+	});
+
+	inpSlug.addEventListener('input', () => {
+		slugManuallyEdited = inpSlug.value.trim().length > 0;
+		scheduleAutosave();
+	});
+
+	for (const el of [inpDesc, inpSection, inpLang, inpTranslationSlug, inpTags, inpDate, inpFeatured]) {
+		el.addEventListener('input', () => {
+			scheduleAutosave();
+			if (editorMode === 'split') renderPreview();
+		});
+	}
+
+	inpCover.addEventListener('input', () => {
+		updateCoverPreview();
+		scheduleAutosave();
+		if (editorMode === 'split') renderPreview();
+	});
+
+	inpContent.addEventListener('input', () => {
+		updateWordCount();
+		scheduleAutosave();
+		if (editorMode === 'split') renderPreview();
+	});
+
+	inpContent.addEventListener('keydown', (e) => {
+		if (e.key === 'Tab') {
+			e.preventDefault();
+			const s = inpContent.selectionStart;
+			const end = inpContent.selectionEnd;
+			inpContent.setRangeText('  ', s, end, 'end');
+			scheduleAutosave();
+			return;
+		}
+		if (e.metaKey || e.ctrlKey) {
+			const k = e.key.toLowerCase();
+			if (k === 'b') {
+				e.preventDefault();
+				insertMarkdown('bold');
+			} else if (k === 'i') {
+				e.preventDefault();
+				insertMarkdown('italic');
+			} else if (k === 's') {
+				e.preventDefault();
+				void savePost(activePublished);
+			}
+		}
+	});
+
+	for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-md]')) {
+		btn.addEventListener('click', () => insertMarkdown(btn.dataset.md || ''));
+	}
+
+	document.getElementById('btn-restore-autosave')!.addEventListener('click', () => {
+		try {
+			const raw = localStorage.getItem(autosaveKey(activeSlug));
+			if (!raw) return;
+			const b = JSON.parse(raw) as LocalBackup;
+			enDraft = {
+				title: b.title || '',
+				description: b.description || '',
+				content: b.content || '',
+			};
+			esDraft = {
+				title: b.titleEs || '',
+				description: b.descriptionEs || '',
+				content: b.contentEs || '',
+			};
+			loadInputsFromActiveBuffer();
+			if (!activeSlug) inpSlug.value = b.slug || '';
+			inpSection.value = b.section || 'DevOps & Cloud';
+			inpLang.value = b.language === 'es' ? 'es' : 'en';
+			inpTranslationSlug.value = b.translationSlug || '';
+			inpTags.value = b.tags || '';
+			inpDate.value = b.pubDate || todayYmd();
+			inpCover.value = b.coverImage || '';
+			inpFeatured.checked = Boolean(b.featured);
+			updateWordCount();
+			updateCoverPreview();
+			if (editorMode !== 'write') renderPreview();
+			elAutosaveBanner.hidden = true;
+			dirty = true;
+			showToast('Local draft restored.');
+		} catch {
+			clearAutosave(activeSlug);
+		}
+	});
+
+	document.getElementById('btn-discard-autosave')!.addEventListener('click', () => {
+		clearAutosave(activeSlug);
+		showToast('Local autosave discarded.');
+	});
+
+	document.getElementById('btn-google')!.addEventListener('click', async () => {
+		if (!auth) return;
+		elLoginError.hidden = true;
+		try {
+			await signInWithPopup(auth, googleProvider);
+			setSessionExpiry(Date.now() + SESSION_TTL_MS);
+		} catch {
+			elLoginError.textContent = 'Sign-in could not be completed.';
+			elLoginError.hidden = false;
+		}
+	});
+
+	document.getElementById('btn-retry-login')!.addEventListener('click', () => {
+		showOnly(secLogin);
+	});
+
+	document.getElementById('btn-signout')!.addEventListener('click', async () => {
+		if (!auth) return;
+		if (dirty && !window.confirm('You have unsaved changes. Sign out anyway?')) return;
+		currentUser = null;
+		clearSessionExpiry();
+		clearAllAutosaves();
+		await signOut(auth);
+		showOnly(secLogin);
+	});
+
+	// Enforce 8-hour absolute session timeout even if tab stays open
+	window.setInterval(() => {
+		if (currentUser && isSessionExpired()) {
+			void expireSession();
+		}
+	}, 60_000);
+
+	window.addEventListener('beforeunload', (e) => {
+		if (dirty && !secApp.hidden) {
+			e.preventDefault();
+		}
+	});
+
+	// Bootstrap Auth Gate (Fail-Closed: Client Check + Server /admin/me Check)
+	if (!isFirebaseConfigured || !auth) {
+		elDeniedMsg.textContent = 'Service unavailable.';
+		showOnly(secDenied);
+	} else {
+		if (getSessionExpiry() !== null && !isSessionExpired()) {
+			showOnly(secChecking);
+		}
+		onAuthStateChanged(auth, async (user) => {
+			if (!user) {
+				currentUser = null;
+				clearSessionExpiry();
+				showOnly(secLogin);
+				return;
+			}
+
+			// Enforce 8-hour session TTL across reloads
+			if (isSessionExpired()) {
+				await expireSession();
+				return;
+			}
+			if (getSessionExpiry() === null) {
+				setSessionExpiry(Date.now() + SESSION_TTL_MS);
+			}
+
+			// Layer 1: Require verified email client-side before contacting server
+			if (!hasVerifiedEmail(user)) {
+				await rejectSession('You do not have permission to access this area.');
+				return;
+			}
+
+			// Layer 2: Authoritative server check
+			showOnly(secChecking);
+			try {
+				const idToken = await user.getIdToken(true);
+				const me = await fetchAdminMe(idToken);
+				currentUser = user;
+				elUserEmail.textContent = me.email;
+				showOnly(secApp);
+				resetEditorToNew();
+				await loadAdminPosts();
+			} catch (err) {
+				if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+					await rejectSession('You do not have permission to access this area.');
+					return;
+				}
+				await rejectSession('Unable to verify session. Please try again.');
+			}
+		});
+	}
+</script>

@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "soul-cloud-tech"
+  },
+  "targets": {
+    "soul-cloud-tech": {
+      "hosting": {
+        "blog": [
+          "netdan-blog"
+        ]
+      }
+    }
+  }
+}

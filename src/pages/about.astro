@@ -1,0 +1,104 @@
+---
+import AuthorAvatar from '../components/AuthorAvatar.astro';
+import NewsletterBox from '../components/NewsletterBox.astro';
+import SupportCard from '../components/SupportCard.astro';
+import SupportersWall from '../components/SupportersWall.astro';
+import Layout from '../layouts/BlogPost.astro';
+import { getBuildSiteSettings } from '../lib/build-settings';
+
+const settings = await getBuildSiteSettings();
+---
+
+<Layout
+	title={`About ${settings.siteTitle}`}
+	description={settings.siteDescription}
+	pubDate={new Date('Dec 02 2026')}
+	section="General"
+>
+	<div class="author-card">
+		<AuthorAvatar size={84} class="author-card__avatar" />
+		<div class="author-card__info">
+			<p class="author-card__name" data-site-author-name>{settings.authorName}</p>
+			<p class="author-card__meta">
+				<code data-site-author-handle>{settings.authorHandle}</code> &middot;{' '}
+				<span data-site-author-role>{settings.authorRole}</span> &middot;{' '}
+				<span data-site-tagline>{settings.siteTagline}</span>
+			</p>
+			<div class="author-card__links">
+				<a
+					class="social-chip"
+					href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+					data-site-github
+					hidden={!settings.githubUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					GitHub &#8599;
+				</a>
+				<a
+					class="social-chip"
+					href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+					data-site-linkedin
+					hidden={!settings.linkedinUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					LinkedIn &#8599;
+				</a>
+				<a class="social-chip" href="/projects">Projects &amp; Lab &rarr;</a>
+			</div>
+		</div>
+	</div>
+
+	<h2>Welcome to {settings.siteTitle}</h2>
+	<p data-site-author-bio>
+		{settings.authorBio}
+	</p>
+
+	<h2>What you’ll find here</h2>
+	<ul>
+		<li>
+			<strong><a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:</strong> Deep dives on
+			Kubernetes, GitOps (Flux CD), Cilium &amp; Gateway API, DevSecOps, HashiCorp Vault, External
+			Secrets, CI/CD, and observability.
+		</li>
+		<li>
+			<strong><a href="/sections/systems-lab/">Systems Lab</a>:</strong> Practical homelab builds,
+			Talos Linux, Rook-Ceph, NetBird/Tailscale mesh networking, architecture diagrams, and
+			open-source tooling like <a href="https://night-city-ui.netdan.dev/">Night City UI</a>.
+		</li>
+		<li>
+			<strong><a href="/projects">Projects &amp; Lab</a>:</strong> Production gateways, Go
+			microservices, and open-source utilities actively maintained on GitHub.
+		</li>
+	</ul>
+
+	<h2>Connect &amp; Support</h2>
+	<p>
+		Looking for DevOps / Kubernetes consulting, architecture reviews, or want to collaborate on an
+		article? Connect on{' '}
+		<a
+			href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+			data-site-github
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			GitHub
+		</a>{' '}
+		or{' '}
+		<a
+			href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+			data-site-linkedin
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			LinkedIn
+		</a>
+		, follow updates via <a href="/rss.xml">RSS</a>, or support my open-source work and technical
+		writing on Ko-fi.
+	</p>
+
+	<NewsletterBox source="about" compact={true} />
+	<SupportCard compact={true} />
+	<SupportersWall />
+</Layout>

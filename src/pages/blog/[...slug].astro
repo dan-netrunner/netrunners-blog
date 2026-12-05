@@ -1,0 +1,299 @@
+---
+import { getCollection, render } from 'astro:content';
+import AuthorBioCard from '../../components/AuthorBioCard.astro';
+import AuthorByline from '../../components/AuthorByline.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import NewsletterBox from '../../components/NewsletterBox.astro';
+import SupportCard from '../../components/SupportCard.astro';
+import { SECTIONS } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { type BuildPost, getBuildPostDetail, getBuildPosts } from '../../lib/build-posts';
+import { getBuildSiteSettings } from '../../lib/build-settings';
+
+export async function getStaticPaths() {
+	const posts = await getBuildPosts();
+	const localEntries = await getCollection('blog').catch(() => []);
+	const localBySlug = new Map(localEntries.map((e) => [e.id, e]));
+
+	const paths = [];
+	for (const summary of posts) {
+		if (summary.source === 'api') {
+			const detail = await getBuildPostDetail(summary.slug);
+			if (detail) {
+				paths.push({
+					params: { slug: detail.slug },
+					props: { post: detail, localEntry: undefined },
+				});
+				continue;
+			}
+		}
+		const local = localBySlug.get(summary.slug);
+		if (local) {
+			paths.push({
+				params: { slug: summary.slug },
+				props: { post: summary, localEntry: local },
+			});
+		}
+	}
+	return paths;
+}
+
+interface Props {
+	post: BuildPost;
+	localEntry?: Awaited<ReturnType<typeof getCollection<'blog'>>>[number];
+}
+
+const { post, localEntry } = Astro.props;
+const settings = await getBuildSiteSettings();
+const renderedLocal = localEntry ? await render(localEntry) : null;
+const LocalContent = renderedLocal?.Content;
+const matchedSection = SECTIONS.find((s) => s.name === post.section);
+const buildUpdatedIso = (post.updatedAt ?? post.pubDate).toISOString();
+const postLang: 'en' | 'es' = post.language === 'es' ? 'es' : 'en';
+const hasEs = Boolean(post.hasEs && (post.titleEs || post.htmlEs));
+const otherLang: 'en' | 'es' = postLang === 'es' ? 'en' : 'es';
+const alternateUrl = post.translationSlug
+	? { lang: otherLang, href: `/blog/${post.translationSlug}/` }
+	: undefined;
+---
+
+<BaseLayout
+	title={`${post.title} — ${settings.siteTitle}`}
+	description={post.description}
+	lang={postLang}
+	alternateUrl={alternateUrl}
+>
+	<article
+		class="article-wrap"
+		data-live-post-slug={post.slug}
+		data-build-updated={buildUpdatedIso}
+		data-bilingual-article="true"
+		data-has-es={hasEs ? 'true' : 'false'}
+	>
+		<header class="article-head">
+			<div class="post-card__meta">
+				{
+					matchedSection ? (
+						<a id="post-section-link" class="pill pill--accent" href={`/sections/${matchedSection.slug}/`}>
+							{matchedSection.name}
+						</a>
+					) : (
+						<span id="post-section-link" class="pill">{post.section}</span>
+					)
+				}
+				<span id="post-lang-badge" class="pill pill--mono pill--lang">
+					{hasEs ? 'EN · ES' : postLang.toUpperCase()}
+				</span>
+				<span>&middot;</span>
+				<span id="post-pubdate"><FormattedDate date={post.pubDate} /></span>
+				<span>&middot;</span>
+				<span id="post-read-time">{post.readingMinutes} min read</span>
+			</div>
+
+			<h1
+				id="post-title"
+				class="article-title"
+				data-article-title
+				data-title-en={post.title}
+				data-title-es={post.titleEs || ''}
+			>
+				{post.title}
+			</h1>
+			<p
+				id="post-desc"
+				class="article-subtitle"
+				data-article-desc
+				data-desc-en={post.description}
+				data-desc-es={post.descriptionEs || ''}
+			>
+				{post.description}
+			</p>
+
+			<AuthorByline authorName={post.authorName} authorHandle={post.authorHandle} />
+
+			{
+				post.tags.length > 0 && (
+					<div id="post-tags" class="tag-row" aria-label="Tags">
+						{post.tags.map((tag) => (
+							<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
+								#{tag}
+							</a>
+						))}
+					</div>
+				)
+			}
+
+			<!-- Inline EN / ES switcher when this post includes both versions -->
+			<div id="post-inline-bilingual" class="article-lang-switch" hidden={!hasEs}>
+				<span class="article-lang-switch__label" data-i18n="article.inlineSwitch">
+					Available in English &amp; Español:
+				</span>
+				<div class="article-lang-switch__btns" role="group" aria-label="Article language">
+					<button type="button" class="tag-filter-pill" data-article-lang-btn="en" aria-pressed="true">
+						English (EN)
+					</button>
+					<button type="button" class="tag-filter-pill" data-article-lang-btn="es" aria-pressed="false">
+						Español (ES)
+					</button>
+				</div>
+			</div>
+
+			<!-- Optional sibling-slug link when translation is a separate article -->
+			<div
+				id="post-translation-banner"
+				class="translation-banner"
+				hidden={!post.translationSlug || hasEs}
+			>
+				<span class="pill pill--mono pill--lang" id="post-translation-lang">
+					{otherLang.toUpperCase()}
+				</span>
+				<a
+					id="post-translation-link"
+					href={post.translationSlug ? `/blog/${post.translationSlug}/` : '#'}
+					data-i18n={otherLang === 'es' ? 'article.readInEs' : 'article.readInEn'}
+				>
+					{otherLang === 'es' ? 'Leer este artículo en Español →' : 'Read this article in English →'}
+				</a>
+			</div>
+
+			<!-- Shown ONLY for visitors whose browser locale is neither English nor Spanish -->
+			<div id="other-lang-banner" class="other-lang-banner" hidden>
+				<span>
+					Reading in <strong id="other-lang-name">another language</strong>?
+				</span>
+				<a
+					id="other-lang-translate-link"
+					href="#"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Translate this article &#8599;
+				</a>
+			</div>
+		</header>
+
+		{
+			post.coverImage && (
+				<figure id="post-cover-wrap" class="article-hero">
+					<img id="post-cover-img" src={post.coverImage} alt={post.title} loading="eager" />
+				</figure>
+			)
+		}
+
+		<div id="post-prose" class="prose" data-prose-lang="en">
+			{LocalContent ? <LocalContent /> : <Fragment set:html={post.html ?? ''} />}
+		</div>
+		<div id="post-prose-es" class="prose" data-prose-lang="es" hidden>
+			{post.htmlEs && <Fragment set:html={post.htmlEs} />}
+		</div>
+
+		<NewsletterBox source="article" compact={true} />
+		<SupportCard />
+		<AuthorBioCard />
+
+		<footer class="article-foot">
+			<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">&larr; Back to archive</a>
+			<a class="btn btn-ghost" href="#main" data-i18n="article.top">Top &uarr;</a>
+		</footer>
+	</article>
+</BaseLayout>
+
+<script>
+	import { SITE_TITLE } from '../../consts';
+	import { fetchPublishedPostBySlug } from '../../lib/api';
+	import { applyBilingualArticleState, getSavedLang } from '../../lib/i18n';
+	import {
+		estimateReadingMinutes,
+		isSafeCoverImageUrl,
+		renderMarkdownSafe,
+		sanitizeRenderedHtml,
+	} from '../../lib/markdown';
+
+	async function syncLiveEdits() {
+		const article = document.querySelector<HTMLElement>('[data-live-post-slug]');
+		if (!article) return;
+		const slug = article.dataset.livePostSlug || '';
+		const buildUpdated = Date.parse(article.dataset.buildUpdated || '');
+		if (!slug) return;
+
+		try {
+			const live = await fetchPublishedPostBySlug(slug);
+			if (!live || !live.published) return;
+			const liveUpdated = Date.parse(live.updatedAt || live.pubDate || '');
+			if (Number.isFinite(buildUpdated) && Number.isFinite(liveUpdated) && liveUpdated <= buildUpdated) {
+				return;
+			}
+
+			document.title = `${live.title} — ${SITE_TITLE}`;
+			const titleEl = document.getElementById('post-title');
+			if (titleEl) {
+				titleEl.dataset.titleEn = live.title;
+				titleEl.dataset.titleEs = live.titleEs || '';
+				titleEl.textContent = live.title;
+			}
+			const descEl = document.getElementById('post-desc');
+			if (descEl) {
+				descEl.dataset.descEn = live.description || '';
+				descEl.dataset.descEs = live.descriptionEs || '';
+				descEl.textContent = live.description || '';
+			}
+			const readEl = document.getElementById('post-read-time');
+			if (readEl) {
+				readEl.textContent = `${live.readingMinutes || estimateReadingMinutes(live.content)} min read`;
+			}
+			const liveHasEs = Boolean(live.hasEs || live.titleEs || live.contentEs || live.htmlEs);
+			article.dataset.hasEs = liveHasEs ? 'true' : 'false';
+
+			const langBadge = document.getElementById('post-lang-badge');
+			const liveLang = live.language === 'es' ? 'es' : 'en';
+			if (langBadge) langBadge.textContent = liveHasEs ? 'EN · ES' : liveLang.toUpperCase();
+
+			const inlineSwitch = document.getElementById('post-inline-bilingual');
+			if (inlineSwitch) inlineSwitch.hidden = !liveHasEs;
+
+			const trBanner = document.getElementById('post-translation-banner');
+			const trLang = document.getElementById('post-translation-lang');
+			const trLink = document.getElementById('post-translation-link') as HTMLAnchorElement | null;
+			if (trBanner && trLang && trLink) {
+				if (live.translationSlug && !liveHasEs) {
+					const targetLang = liveLang === 'es' ? 'en' : 'es';
+					trLang.textContent = targetLang.toUpperCase();
+					trLink.href = `/post/?slug=${encodeURIComponent(live.translationSlug)}`;
+					trLink.textContent =
+						targetLang === 'es'
+							? 'Leer este artículo en Español →'
+							: 'Read this article in English →';
+					trBanner.hidden = false;
+				} else {
+					trBanner.hidden = true;
+				}
+			}
+
+			const coverImg = document.getElementById('post-cover-img') as HTMLImageElement | null;
+			if (coverImg && live.coverImage && isSafeCoverImageUrl(live.coverImage)) {
+				coverImg.src = live.coverImage;
+				coverImg.alt = live.title;
+			}
+			const proseEl = document.getElementById('post-prose');
+			if (proseEl) {
+				proseEl.innerHTML = live.html
+					? sanitizeRenderedHtml(live.html)
+					: renderMarkdownSafe(live.content);
+			}
+			const proseEsEl = document.getElementById('post-prose-es');
+			if (proseEsEl) {
+				proseEsEl.innerHTML = live.htmlEs
+					? sanitizeRenderedHtml(live.htmlEs)
+					: live.contentEs
+						? renderMarkdownSafe(live.contentEs)
+						: '';
+			}
+
+			applyBilingualArticleState(getSavedLang());
+		} catch {
+			// Keep pre-rendered SEO content intact
+		}
+	}
+
+	void syncLiveEdits();
+</script>

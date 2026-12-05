@@ -1,0 +1,85 @@
+---
+import { SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title={`Privacy Policy — ${SITE_TITLE}`}
+	description={`Privacy Policy and advertising cookie disclosure for ${SITE_TITLE} (netdan.dev).`}
+>
+	<article class="article-wrap">
+		<header class="article-head">
+			<div class="post-card__meta">
+				<span class="pill">Legal</span>
+				<span>&middot;</span>
+				<span>Last updated: December 2026</span>
+			</div>
+			<h1 class="article-title">Privacy Policy</h1>
+			<p class="article-subtitle">
+				How {SITE_TITLE} (<code>netdan.dev</code>) handles visitor privacy, cookies, and third-party
+				advertising.
+			</p>
+		</header>
+
+		<div class="prose">
+			<h2>1. Information We Collect</h2>
+			<p>
+				{SITE_TITLE} is a public technical publication. Reading articles does not require creating an
+				account or submitting personal information. Standard web server logs (such as anonymized IP
+				addresses, user agent, and requested paths) may be processed temporarily by our infrastructure
+				providers (Google Cloud, Firebase Hosting, and Cloudflare) to protect the site against abuse
+				and maintain availability.
+			</p>
+			<p>
+				If you voluntarily subscribe to our email newsletter, we store only your email address and
+				subscription timestamp privately in our backend database solely to notify you about new
+				articles. We never sell, rent, or share subscriber emails with third parties, and you may
+				request removal at any time via the <a href="/contact">Contact</a> page.
+			</p>
+
+			<h2>2. Local Browser Storage</h2>
+			<p>
+				We store your light/dark theme preference (<code>color-scheme</code>) in browser
+				<code>localStorage</code> and cache public article listings briefly in <code>sessionStorage</code>
+				to speed up page navigation. Neither contains personal identifying information.
+			</p>
+
+			<h2>3. Google AdSense &amp; Third-Party Cookies</h2>
+			<p>
+				This site uses <strong>Google AdSense</strong> to display advertisements on public pages.
+				Google and its advertising partners may use cookies or web beacons to serve ads based on your
+				prior visits to this website or other websites on the internet.
+			</p>
+			<ul>
+				<li>
+					You may opt out of personalized advertising at any time by visiting
+					<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
+						Google Ads Settings
+					</a>.
+				</li>
+				<li>
+					Learn more about how Google uses data from partner sites at
+					<a
+						href="https://policies.google.com/technologies/partner-sites"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Google Privacy &amp; Terms
+					</a>.
+				</li>
+			</ul>
+
+			<h2>4. External Links</h2>
+			<p>
+				Articles may link to external documentation, GitHub repositories, or third-party tools. We are
+				not responsible for the privacy practices of external websites.
+			</p>
+
+			<h2>5. Contact</h2>
+			<p>
+				If you have questions about this privacy policy, you can reach the site author via the
+				<a href="/contact">Contact</a> page or review our <a href="/terms">Terms of Use</a>.
+			</p>
+		</div>
+	</article>
+</BaseLayout>

@@ -1,0 +1,222 @@
+---
+import AuthorBioCard from '../components/AuthorBioCard.astro';
+import AuthorByline from '../components/AuthorByline.astro';
+import NewsletterBox from '../components/NewsletterBox.astro';
+import SupportCard from '../components/SupportCard.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+	title={SITE_TITLE}
+	description={SITE_DESCRIPTION}
+	noindex={true}
+	disableAds={true}
+>
+	<article class="article-wrap" id="dyn-post-root" data-bilingual-article="true" data-has-es="false">
+		<div id="dyn-loading" class="post-loading-skeleton" aria-live="polite">
+			<p class="admin-muted">Loading post...</p>
+		</div>
+
+		<div id="dyn-not-found" class="empty-box" hidden>
+			<p class="empty-box__title">Post not found</p>
+			<p class="empty-box__desc">
+				This post does not exist or has not been published yet. <a href="/blog">Return to archive</a>.
+			</p>
+		</div>
+
+		<div id="dyn-article" hidden>
+			<header class="article-head">
+				<div class="post-card__meta">
+					<a id="dyn-section" class="pill pill--accent" href="/blog"></a>
+					<span id="dyn-lang" class="pill pill--mono pill--lang">EN</span>
+					<span>&middot;</span>
+					<time id="dyn-date"></time>
+					<span>&middot;</span>
+					<span id="dyn-read-time"></span>
+				</div>
+				<h1 id="dyn-title" class="article-title" data-article-title></h1>
+				<p id="dyn-desc" class="article-subtitle" data-article-desc></p>
+				<AuthorByline />
+				<div id="dyn-tags" class="tag-row" aria-label="Tags"></div>
+
+				<div id="dyn-inline-bilingual" class="article-lang-switch" hidden>
+					<span class="article-lang-switch__label" data-i18n="article.inlineSwitch">
+						Available in English &amp; Español:
+					</span>
+					<div class="article-lang-switch__btns" role="group" aria-label="Article language">
+						<button type="button" class="tag-filter-pill" data-article-lang-btn="en" aria-pressed="true">
+							English (EN)
+						</button>
+						<button type="button" class="tag-filter-pill" data-article-lang-btn="es" aria-pressed="false">
+							Español (ES)
+						</button>
+					</div>
+				</div>
+
+				<div id="dyn-translation-banner" class="translation-banner" hidden>
+					<span id="dyn-translation-lang" class="pill pill--mono pill--lang">ES</span>
+					<a id="dyn-translation-link" href="#">Leer este artículo en Español &rarr;</a>
+				</div>
+
+				<div id="other-lang-banner" class="other-lang-banner" hidden>
+					<span>
+						Reading in <strong id="other-lang-name">another language</strong>?
+					</span>
+					<a id="other-lang-translate-link" href="#" target="_blank" rel="noopener noreferrer">
+						Translate this article &#8599;
+					</a>
+				</div>
+			</header>
+
+			<figure id="dyn-cover-wrap" class="article-hero" hidden>
+				<img id="dyn-cover" alt="" loading="eager" />
+			</figure>
+
+			<div id="dyn-body" class="prose" data-prose-lang="en"></div>
+			<div id="dyn-body-es" class="prose" data-prose-lang="es" hidden></div>
+
+			<NewsletterBox source="article" compact={true} />
+			<SupportCard />
+			<AuthorBioCard />
+
+			<footer class="article-foot">
+				<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">&larr; Back to archive</a>
+				<a class="btn btn-ghost" href="#main" data-i18n="article.top">Top &uarr;</a>
+			</footer>
+		</div>
+	</article>
+</BaseLayout>
+
+<script>
+	import { SECTIONS, SITE_TITLE } from '../consts';
+	import { fetchPublishedPostBySlug } from '../lib/api';
+	import { applyBilingualArticleState, getSavedLang } from '../lib/i18n';
+	import {
+		estimateReadingMinutes,
+		isSafeCoverImageUrl,
+		renderMarkdownSafe,
+		sanitizeRenderedHtml,
+	} from '../lib/markdown';
+
+	const params = new URLSearchParams(window.location.search);
+	const slug = params.get('slug')?.trim() || '';
+
+	const elRoot = document.getElementById('dyn-post-root')!;
+	const elLoading = document.getElementById('dyn-loading')!;
+	const elNotFound = document.getElementById('dyn-not-found')!;
+	const elArticle = document.getElementById('dyn-article')!;
+
+	async function load() {
+		if (!slug) {
+			elLoading.hidden = true;
+			elNotFound.hidden = false;
+			return;
+		}
+		try {
+			const post = await fetchPublishedPostBySlug(slug);
+			elLoading.hidden = true;
+			if (!post || !post.published) {
+				elNotFound.hidden = false;
+				return;
+			}
+
+			document.title = `${post.title} — ${SITE_TITLE}`;
+			const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+			if (metaDesc && post.description) metaDesc.content = post.description;
+
+			const sectionLink = document.getElementById('dyn-section') as HTMLAnchorElement;
+			sectionLink.textContent = post.section;
+			const matched = SECTIONS.find((s) => s.name === post.section);
+			sectionLink.href = matched ? `/sections/${matched.slug}/` : '/blog';
+
+			const dt = new Date(post.pubDate);
+			const elDate = document.getElementById('dyn-date') as HTMLTimeElement;
+			if (!Number.isNaN(dt.getTime())) {
+				elDate.dateTime = dt.toISOString();
+				elDate.textContent = dt.toLocaleDateString('en-us', {
+					year: 'numeric',
+					month: 'short',
+					day: 'numeric',
+				});
+			}
+
+			const minutes = post.readingMinutes || estimateReadingMinutes(post.content);
+			document.getElementById('dyn-read-time')!.textContent = `${minutes} min read`;
+
+			const hasEs = Boolean(post.hasEs || post.titleEs || post.contentEs || post.htmlEs);
+			const postLang = post.language === 'es' ? 'es' : 'en';
+			elRoot.dataset.hasEs = hasEs ? 'true' : 'false';
+			document.getElementById('dyn-lang')!.textContent = hasEs ? 'EN · ES' : postLang.toUpperCase();
+			document.getElementById('dyn-inline-bilingual')!.hidden = !hasEs;
+
+			const trBanner = document.getElementById('dyn-translation-banner')!;
+			const trLang = document.getElementById('dyn-translation-lang')!;
+			const trLink = document.getElementById('dyn-translation-link') as HTMLAnchorElement;
+			if (post.translationSlug && !hasEs) {
+				const targetLang = postLang === 'es' ? 'en' : 'es';
+				trLang.textContent = targetLang.toUpperCase();
+				trLink.href = `/post/?slug=${encodeURIComponent(post.translationSlug)}`;
+				trLink.textContent =
+					targetLang === 'es'
+						? 'Leer este artículo en Español →'
+						: 'Read this article in English →';
+				trBanner.hidden = false;
+			} else {
+				trBanner.hidden = true;
+			}
+
+			const titleEl = document.getElementById('dyn-title')!;
+			titleEl.dataset.titleEn = post.title;
+			titleEl.dataset.titleEs = post.titleEs || '';
+			titleEl.textContent = post.title;
+
+			const descEl = document.getElementById('dyn-desc')!;
+			descEl.dataset.descEn = post.description || '';
+			descEl.dataset.descEs = post.descriptionEs || '';
+			descEl.textContent = post.description || '';
+			descEl.hidden = !post.description;
+
+			const tagsEl = document.getElementById('dyn-tags')!;
+			tagsEl.innerHTML = '';
+			for (const tag of post.tags || []) {
+				const link = document.createElement('a');
+				link.className = 'tag-pill';
+				link.href = `/blog?tag=${encodeURIComponent(tag)}`;
+				link.textContent = `#${tag}`;
+				tagsEl.appendChild(link);
+			}
+			tagsEl.hidden = (post.tags || []).length === 0;
+
+			const coverWrap = document.getElementById('dyn-cover-wrap')!;
+			const coverImg = document.getElementById('dyn-cover') as HTMLImageElement;
+			if (post.coverImage && isSafeCoverImageUrl(post.coverImage)) {
+				coverImg.src = post.coverImage;
+				coverImg.alt = post.title;
+				coverWrap.hidden = false;
+			} else {
+				coverWrap.hidden = true;
+			}
+
+			const safeHtml = post.html
+				? sanitizeRenderedHtml(post.html)
+				: renderMarkdownSafe(post.content);
+			document.getElementById('dyn-body')!.innerHTML = safeHtml;
+
+			const safeHtmlEs = post.htmlEs
+				? sanitizeRenderedHtml(post.htmlEs)
+				: post.contentEs
+					? renderMarkdownSafe(post.contentEs)
+					: '';
+			document.getElementById('dyn-body-es')!.innerHTML = safeHtmlEs;
+
+			applyBilingualArticleState(getSavedLang());
+			elArticle.hidden = false;
+		} catch {
+			elLoading.hidden = true;
+			elNotFound.hidden = false;
+		}
+	}
+
+	void load();
+</script>

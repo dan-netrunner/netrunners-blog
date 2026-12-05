@@ -1,0 +1,29 @@
+---
+import { AUTHOR_HANDLE, AUTHOR_NAME, AUTHOR_ROLE } from '../lib/author';
+import AuthorAvatar from './AuthorAvatar.astro';
+
+interface Props {
+	authorName?: string;
+	authorHandle?: string;
+	metaText?: string;
+}
+
+const {
+	authorName = AUTHOR_NAME,
+	authorHandle = AUTHOR_HANDLE,
+	metaText = AUTHOR_ROLE,
+} = Astro.props;
+---
+
+<div class="author-byline">
+	<a href="/about" class="author-byline__avatar-link" aria-label={`About ${authorName}`}>
+		<AuthorAvatar size={42} class="author-avatar author-avatar--round" />
+	</a>
+	<div class="author-byline__text">
+		<div class="author-byline__top">
+			<a href="/about" class="author-byline__name">{authorName}</a>
+			<span class="author-byline__handle">{authorHandle}</span>
+		</div>
+		<p class="author-byline__meta">{metaText}</p>
+	</div>
+</div>

@@ -1,0 +1,41 @@
+services:
+  blog-api:
+    build:
+      context: ../blog-api
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      PORT: "8080"
+      FIREBASE_PROJECT_ID: "soul-cloud-tech"
+      FIRESTORE_COLLECTION_PATH: "blog/data/posts"
+      STORAGE_BACKEND: "${BLOG_API_STORAGE_BACKEND:-memory}"
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
+      CORS_ORIGINS: "http://localhost:4321,http://127.0.0.1:4321"
+      SITE_URL: "http://localhost:4321"
+      CACHE_TTL_SECONDS: "60"
+    restart: unless-stopped
+
+  blog-web:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 4321"
+    ports:
+      - "127.0.0.1:4321:4321"
+    volumes:
+      - .:/app
+      - blog_node_modules:/app/node_modules
+    environment:
+      PUBLIC_API_BASE_URL: "http://localhost:8081"
+      PUBLIC_FIREBASE_API_KEY: "${PUBLIC_FIREBASE_API_KEY:-}"
+      PUBLIC_FIREBASE_AUTH_DOMAIN: "${PUBLIC_FIREBASE_AUTH_DOMAIN:-soul-cloud-tech.firebaseapp.com}"
+      PUBLIC_FIREBASE_PROJECT_ID: "${PUBLIC_FIREBASE_PROJECT_ID:-soul-cloud-tech}"
+      PUBLIC_FIREBASE_STORAGE_BUCKET: "${PUBLIC_FIREBASE_STORAGE_BUCKET:-soul-cloud-tech.firebasestorage.app}"
+      PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "${PUBLIC_FIREBASE_MESSAGING_SENDER_ID:-}"
+      PUBLIC_FIREBASE_APP_ID: "${PUBLIC_FIREBASE_APP_ID:-}"
+    depends_on:
+      - blog-api
+    restart: unless-stopped
+
+volumes:
+  blog_node_modules:

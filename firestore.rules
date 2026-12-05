@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// =============================================================================
+// Server-Only Backend Architecture — Firebase Project: soul-cloud-tech
+// =============================================================================
+//
+// This Cloud Firestore database is shared across multiple isolated services
+// under project `soul-cloud-tech`:
+//
+//   - Netrunner Dan Blog (`blog-api`, Go backend):
+//       /blog/data/posts/{slug}
+//       (isolated under the `blog/data/...` namespace)
+//
+//   - Daisy (`daisy-api`, Python backend):
+//       /daisy/data/...
+//       (isolated under the `daisy/data/...` namespace)
+//
+// Access Model:
+//   - ZERO browser or mobile clients (Astro blog frontend, Daisy Web, Daisy
+//     Android) access Cloud Firestore directly via Firebase Client SDKs.
+//   - All Firestore reads and writes are performed exclusively by authenticated
+//     server-side backends (`blog-api`, `daisy-api`, etc.) running behind the
+//     Ygdra API Gateway (https://api.netdan.dev) using Google Cloud / Firebase
+//     Admin SDK service accounts.
+//   - Server SDKs authenticate via Google Cloud IAM and bypass Firestore
+//     Security Rules; schema validation, input bounds, authentication, and
+//     authorization (RBAC) are enforced in the backend services and API Gateway.
+//
+// Security Posture:
+//   - Complete default-deny for all client SDK access across the entire
+//     database. This eliminates direct browser/mobile reads, writes, draft
+//     enumeration, cross-service data access, PII leaks, and client-initiated
+//     quota exhaustion attacks.
+//   - If a client-SDK feature is ever introduced in the future, add explicit,
+//     least-privilege, schema-validated match blocks scoped only to that
+//     service's namespace—never weaken the catch-all deny below.
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all direct client SDK reads and writes across all collections
+    // and subcollections. Server-side Admin SDK / Cloud Firestore clients
+    // bypass Security Rules via IAM.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

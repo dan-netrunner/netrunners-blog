@@ -1,0 +1,57 @@
+---
+import PostList from '../../components/PostList.astro';
+import { SECTIONS } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getBuildPosts } from '../../lib/build-posts';
+import { getBuildSiteSettings } from '../../lib/build-settings';
+
+export async function getStaticPaths() {
+	return SECTIONS.map((section) => ({
+		params: { section: section.slug },
+		props: { section },
+	}));
+}
+
+const { section } = Astro.props;
+const [allPosts, settings] = await Promise.all([getBuildPosts(), getBuildSiteSettings()]);
+const posts = allPosts.filter((post) => post.section === section.name);
+---
+
+<BaseLayout
+	title={`${section.name} — ${settings.siteTitle}`}
+	description={section.description}
+	disableAds={posts.length === 0}
+>
+	<div class="wrap" data-static-total={allPosts.length}>
+		<header class="page-head">
+			<p class="page-head__kicker">{section.code}</p>
+			<h1 class="page-head__title">{section.name}</h1>
+			<p class="page-head__desc">{section.description}</p>
+		</header>
+
+		<div class="filter-tabs" role="navigation" aria-label="Filter by section">
+			<a class="filter-tab" href="/blog">
+				All <span data-count-all>{allPosts.length}</span>
+			</a>
+			{
+				SECTIONS.map((s) => {
+					const count = allPosts.filter((p) => p.section === s.name).length;
+					return (
+						<a
+							class="filter-tab"
+							href={`/sections/${s.slug}/`}
+							aria-current={s.slug === section.slug ? 'page' : undefined}
+						>
+							{s.name}
+							<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
+								{count}
+							</span>
+						</a>
+					);
+				})
+			}
+		</div>
+
+		<PostList posts={posts} layout="grid" sectionFilter={section.name} />
+	</div>
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+import { KOFI_URL } from '../consts';
+---
+
+<section id="supporters-wall" class="supporters-wall" aria-label="Recent supporters" hidden>
+	<div class="supporters-wall__head">
+		<div>
+			<h2 class="supporters-wall__title">Recent Supporters</h2>
+			<p class="supporters-wall__sub">
+				Thank you to everyone backing this publication on <a href={KOFI_URL} target="_blank" rel="noopener noreferrer">Ko-fi</a>.
+			</p>
+		</div>
+		<span id="supporters-count" class="pill pill--accent"></span>
+	</div>
+	<ul id="supporters-list" class="supporters-list"></ul>
+</section>
+
+<script>
+	import { fetchPublicSupporters } from '../lib/api';
+
+	async function loadSupporters() {
+		const wall = document.getElementById('supporters-wall');
+		const list = document.getElementById('supporters-list');
+		const countEl = document.getElementById('supporters-count');
+		if (!wall || !list || !countEl) return;
+
+		try {
+			const data = await fetchPublicSupporters();
+			const items = data.supporters || [];
+			if (items.length === 0) return;
+
+			countEl.textContent = `${data.total} ${data.total === 1 ? 'supporter' : 'supporters'}`;
+			list.innerHTML = '';
+
+			for (const s of items) {
+				const li = document.createElement('li');
+				li.className = 'supporter-item';
+
+				const top = document.createElement('div');
+				top.className = 'supporter-item__top';
+
+				const name = document.createElement('strong');
+				name.textContent = s.fromName || 'Anonymous';
+
+				const badge = document.createElement('span');
+				badge.className = 'pill';
+				badge.textContent = s.tierName ? `${s.type} · ${s.tierName}` : s.type;
+
+				top.append(name, badge);
+				li.appendChild(top);
+
+				if (s.message) {
+					const msg = document.createElement('p');
+					msg.className = 'supporter-item__msg';
+					msg.textContent = s.message;
+					li.appendChild(msg);
+				}
+
+				if (s.timestamp) {
+					const dt = new Date(s.timestamp);
+					if (!Number.isNaN(dt.getTime())) {
+						const time = document.createElement('time');
+						time.className = 'supporter-item__date';
+						time.dateTime = dt.toISOString();
+						time.textContent = dt.toLocaleDateString('en-us', {
+							year: 'numeric',
+							month: 'short',
+							day: 'numeric',
+						});
+						li.appendChild(time);
+					}
+				}
+
+				list.appendChild(li);
+			}
+
+			wall.hidden = false;
+		} catch {
+			// Stay gracefully hidden if no supporters or API unreachable
+		}
+	}
+
+	void loadSupporters();
+</script>
