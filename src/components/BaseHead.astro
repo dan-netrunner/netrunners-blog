@@ -9,6 +9,14 @@ import type { ImageMetadata } from 'astro';
 import { getBuildSiteSettings } from '../lib/build-settings';
 import { isSafeExternalUrl } from '../lib/markdown';
 
+interface ArticleSchemaMeta {
+	headline: string;
+	datePublished: string;
+	dateModified?: string;
+	keywords?: string[];
+	section?: string;
+}
+
 interface Props {
 	title: string;
 	description: string;
@@ -20,6 +28,7 @@ interface Props {
 	disableAds?: boolean;
 	lang?: 'en' | 'es';
 	alternateUrl?: { lang: 'en' | 'es'; href: string };
+	articleMeta?: ArticleSchemaMeta;
 }
 
 function formatSocialDescription(text: string, maxLen = 124): string {
@@ -44,11 +53,13 @@ const {
 	disableAds = false,
 	lang = 'en',
 	alternateUrl,
+	articleMeta,
 } = Astro.props;
 const socialDescription = formatSocialDescription(ogDescription || description, 124);
 const settings = await getBuildSiteSettings();
 const customFavicon =
 	settings.faviconUrl && isSafeExternalUrl(settings.faviconUrl) ? settings.faviconUrl : '';
+const siteOrigin = (Astro.site ?? new URL('https://netdan.dev')).toString().replace(/\/$/, '');
 const ogImageURL =
 	typeof image === 'string' && image.trim()
 		? new URL(image.trim(), Astro.site ?? Astro.url)
@@ -57,6 +68,71 @@ const ogImageURL =
 			: settings.ogImageUrl && isSafeExternalUrl(settings.ogImageUrl)
 				? new URL(settings.ogImageUrl)
 				: new URL('/og/home.png', Astro.site ?? Astro.url);
+
+const sameAs = [settings.githubUrl, settings.linkedinUrl, settings.kofiUrl].filter((u) =>
+	Boolean(u && isSafeExternalUrl(u)),
+);
+const logoUrl = `${siteOrigin}/android-chrome-512x512.png`;
+const ldGraph: Record<string, unknown>[] = [
+	{
+		'@type': 'WebSite',
+		'@id': `${siteOrigin}/#website`,
+		url: `${siteOrigin}/`,
+		name: settings.siteTitle,
+		alternateName: ['netdan.dev', 'Netrunner Dan'],
+		description: settings.siteDescription,
+		inLanguage: ['en', 'es'],
+		publisher: { '@id': `${siteOrigin}/#person` },
+	},
+	{
+		'@type': 'Person',
+		'@id': `${siteOrigin}/#person`,
+		name: settings.authorName,
+		alternateName: settings.authorHandle,
+		jobTitle: settings.authorRole,
+		description: settings.authorBio,
+		url: `${siteOrigin}/about`,
+		image: {
+			'@type': 'ImageObject',
+			url: logoUrl,
+			width: 512,
+			height: 512,
+		},
+		sameAs,
+	},
+];
+if (articleMeta) {
+	ldGraph.push({
+		'@type': 'BlogPosting',
+		'@id': `${canonicalURL.toString()}#article`,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalURL.toString() },
+		headline: articleMeta.headline,
+		description,
+		image: ogImageURL.toString(),
+		datePublished: articleMeta.datePublished,
+		dateModified: articleMeta.dateModified || articleMeta.datePublished,
+		inLanguage: lang,
+		articleSection: articleMeta.section || 'General',
+		keywords: articleMeta.keywords?.join(', ') || undefined,
+		author: { '@id': `${siteOrigin}/#person` },
+		publisher: {
+			'@type': 'Organization',
+			'@id': `${siteOrigin}/#organization`,
+			name: settings.siteTitle,
+			url: `${siteOrigin}/`,
+			logo: {
+				'@type': 'ImageObject',
+				url: logoUrl,
+				width: 512,
+				height: 512,
+			},
+		},
+	});
+}
+const ldJsonText = JSON.stringify({ '@context': 'https://schema.org', '@graph': ldGraph }).replace(
+	/</g,
+	'\\u003c',
+);
 ---
 
 <!-- Global Metadata -->
@@ -68,9 +144,14 @@ const ogImageURL =
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0B0C0F" media="(prefers-color-scheme: dark)" />
 <link rel="preconnect" href="https://api.netdan.dev" crossorigin />
-<link rel="icon" href={customFavicon || '/favicon.svg'} data-site-favicon-link />
-{!customFavicon && (
+{customFavicon ? (
+	<link rel="icon" href={customFavicon} data-site-favicon-link />
+) : (
 	<>
+		<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+		<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+		<link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" data-site-favicon-link />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 		<link rel="icon" href="/favicon.ico" sizes="any" />
@@ -131,6 +212,9 @@ const ogImageURL =
 <meta name="twitter:description" content={socialDescription} />
 <meta name="twitter:image" content={ogImageURL} />
 <meta name="twitter:image:alt" content={ogImageAlt || title} />
+
+<!-- Structured Data (JSON-LD: WebSite, Person & BlogPosting) -->
+{!noindex && <script type="application/ld+json" set:html={ldJsonText} />}
 
 <!-- Google Analytics 4 & AdSense (deferred until interaction/idle; disabled on admin/noindex) -->
 {!disableAds && !noindex && <script is:inline defer src="/analytics-init.js"></script>}

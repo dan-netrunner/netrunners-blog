@@ -87,6 +87,13 @@ const coverIsGcs =
 	ogImageAlt={post.coverAlt || post.title}
 	lang={postLang}
 	alternateUrl={alternateUrl}
+	articleMeta={{
+		headline: post.title,
+		datePublished: post.pubDate.toISOString(),
+		dateModified: buildUpdatedIso,
+		keywords: post.tags,
+		section: post.section,
+	}}
 >
 	<div class="reading-progress" aria-hidden="true">
 		<div class="reading-progress__fill" id="reading-progress-bar"></div>
