@@ -769,10 +769,16 @@ body {
 
 .toc-list {
 	border-left: 1px solid var(--line-strong);
+	gap: 0.25rem;
 }
 .toc-link {
+	display: flex;
+	align-items: center;
+	min-height: 28px;
+	padding-block: 0.28rem;
 	font-family: var(--font-sans);
 	font-weight: 600;
+	line-height: 1.35;
 }
 .toc-link.is-active {
 	color: var(--accent);
