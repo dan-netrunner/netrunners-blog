@@ -44,21 +44,21 @@
 	--ink-light: #0b0c0f;
 	--prose-light: #151b26;
 	--ink-dim-light: #3b495c;
-	--ink-muted-light: #64748b;
+	--ink-muted-light: #526277;
 	--line-light: #cdd7e3;
 	--line-subtle-light: #e2e8f0;
 	--line-strong-light: #8ea3bc;
-	--accent-light: #0d9483;
-	--accent-hover-light: #0a786a;
-	--accent-soft-light: rgb(13 148 131 / 0.11);
+	--accent-light: #006b5e;
+	--accent-hover-light: #00554a;
+	--accent-soft-light: rgb(0 107 94 / 0.1);
 	--accent-ink-light: #ffffff;
 	--accent2-light: #c81b5a;
 	--accent2-soft-light: rgb(200 27 90 / 0.11);
 	--kofi-bg-light: #c81b5a;
 	--kofi-bg-hover-light: #a8144a;
 	--kofi-ink-light: #ffffff;
-	--warn-light: #cf960a;
-	--live-light: #0d9483;
+	--warn-light: #9e6f00;
+	--live-light: #006b5e;
 	--danger-light: #e6266b;
 	--shadow-light: rgb(11 12 15 / 0.08);
 	--scrollbar-track-light: #e8eef4;
@@ -1028,6 +1028,9 @@ body {
 	}
 	.hero-card__cta {
 		width: 100%;
+	}
+	.hero-card__media {
+		aspect-ratio: 16 / 9;
 	}
 	.hero-card__media::after {
 		font-size: 0.6rem;
