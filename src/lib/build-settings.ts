@@ -54,15 +54,26 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 	authorRole: AUTHOR_ROLE,
 	authorBio: AUTHOR_BIO,
 	avatarUrl: 'https://storage.googleapis.com/netdan-blog-media/brand/avatar.png',
+	faviconUrl: '',
 	ogImageUrl: 'https://storage.googleapis.com/netdan-blog-media/brand/og-default.png',
 	bannerUrl: 'https://storage.googleapis.com/netdan-blog-media/brand/banner-social.png',
+	footerRights: 'Independent technical publication.',
+	footerDomain: 'netdan.dev',
 	githubUrl: GITHUB_URL,
 	linkedinUrl: LINKEDIN_URL,
 	kofiUrl: KOFI_URL,
 	newsletterEnabled: true,
+	newsletterKicker: 'NEWSLETTER // DISPATCH',
 	newsletterHeading: 'Stay in the loop',
 	newsletterDescription:
 		'New deep dives on Kubernetes, GitOps, Go services, and homelab builds straight to your inbox. No spam, unsubscribe anytime.',
+	supportEnabled: true,
+	supportKicker: 'Independent technical writing',
+	supportHeading: `Support ${SITE_TITLE}`,
+	supportDescription:
+		'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.',
+	supportCtaLabel: 'Support on Ko-fi',
+	configYamlUrl: 'https://storage.googleapis.com/netdan-blog-media/config/site-config.yaml',
 	projects: DEFAULT_PROJECTS,
 };
 
@@ -104,8 +115,11 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 		authorRole: raw.authorRole?.trim() || DEFAULT_SITE_SETTINGS.authorRole,
 		authorBio: raw.authorBio?.trim() || DEFAULT_SITE_SETTINGS.authorBio,
 		avatarUrl: cleanUrl(raw.avatarUrl, DEFAULT_SITE_SETTINGS.avatarUrl || ''),
+		faviconUrl: cleanUrl(raw.faviconUrl, DEFAULT_SITE_SETTINGS.faviconUrl || ''),
 		ogImageUrl: cleanUrl(raw.ogImageUrl, DEFAULT_SITE_SETTINGS.ogImageUrl || ''),
 		bannerUrl: cleanUrl(raw.bannerUrl, DEFAULT_SITE_SETTINGS.bannerUrl || ''),
+		footerRights: raw.footerRights?.trim() || DEFAULT_SITE_SETTINGS.footerRights,
+		footerDomain: raw.footerDomain?.trim() || DEFAULT_SITE_SETTINGS.footerDomain,
 		githubUrl: cleanUrl(raw.githubUrl, DEFAULT_SITE_SETTINGS.githubUrl),
 		linkedinUrl: cleanUrl(raw.linkedinUrl, DEFAULT_SITE_SETTINGS.linkedinUrl),
 		kofiUrl: cleanUrl(raw.kofiUrl, DEFAULT_SITE_SETTINGS.kofiUrl),
@@ -113,10 +127,22 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 			typeof raw.newsletterEnabled === 'boolean'
 				? raw.newsletterEnabled
 				: DEFAULT_SITE_SETTINGS.newsletterEnabled,
+		newsletterKicker:
+			raw.newsletterKicker?.trim() || DEFAULT_SITE_SETTINGS.newsletterKicker,
 		newsletterHeading:
 			raw.newsletterHeading?.trim() || DEFAULT_SITE_SETTINGS.newsletterHeading,
 		newsletterDescription:
 			raw.newsletterDescription?.trim() || DEFAULT_SITE_SETTINGS.newsletterDescription,
+		supportEnabled:
+			typeof raw.supportEnabled === 'boolean'
+				? raw.supportEnabled
+				: DEFAULT_SITE_SETTINGS.supportEnabled,
+		supportKicker: raw.supportKicker?.trim() || DEFAULT_SITE_SETTINGS.supportKicker,
+		supportHeading: raw.supportHeading?.trim() || DEFAULT_SITE_SETTINGS.supportHeading,
+		supportDescription:
+			raw.supportDescription?.trim() || DEFAULT_SITE_SETTINGS.supportDescription,
+		supportCtaLabel: raw.supportCtaLabel?.trim() || DEFAULT_SITE_SETTINGS.supportCtaLabel,
+		configYamlUrl: cleanUrl(raw.configYamlUrl, DEFAULT_SITE_SETTINGS.configYamlUrl || ''),
 		projects,
 		updatedAt: raw.updatedAt,
 	};

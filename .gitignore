@@ -21,9 +21,10 @@ pnpm-debug.log*
 # firebase cli cache
 .firebase/
 
-# local architecture diagram scratch
+# local architecture diagram scratch & private deploy scripts
 diagrams/
 sessions/
+scripts/
 
 # personal photos, private brand originals & local uploads (keep public repo clean; served from Cloud Storage)
 src/assets/brand/

@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { AUTHOR_AVATAR, AUTHOR_NAME, HAS_CUSTOM_PROFILE_PIC } from '../lib/author';
+import { AUTHOR_AVATAR, AUTHOR_NAME } from '../lib/author';
 import { getBuildSiteSettings } from '../lib/build-settings';
 import { isSafeExternalUrl } from '../lib/markdown';
 
@@ -15,18 +15,32 @@ const settings = await getBuildSiteSettings();
 const {
 	size = 48,
 	class: className = 'author-avatar',
-	alt = `${settings.authorName || AUTHOR_NAME} profile picture`,
+	alt = settings.authorName || AUTHOR_NAME,
 	loading = 'eager',
 } = Astro.props;
 
 const remoteAvatar =
-	!HAS_CUSTOM_PROFILE_PIC && settings.avatarUrl && isSafeExternalUrl(settings.avatarUrl)
-		? settings.avatarUrl
-		: '';
+	settings.avatarUrl && isSafeExternalUrl(settings.avatarUrl) ? settings.avatarUrl : '';
+const isOptimizableGcs = remoteAvatar.startsWith('https://storage.googleapis.com/');
 ---
 
 {
-	remoteAvatar ? (
+	isOptimizableGcs ? (
+		<Image
+			src={remoteAvatar}
+			alt={alt}
+			width={size * 2}
+			height={size * 2}
+			format="webp"
+			quality={82}
+			style={`width:${size}px;height:${size}px;`}
+			class={className}
+			loading={loading}
+			decoding="async"
+			data-site-avatar
+			data-build-src={remoteAvatar}
+		/>
+	) : remoteAvatar ? (
 		<img
 			src={remoteAvatar}
 			alt={alt}
@@ -37,6 +51,7 @@ const remoteAvatar =
 			loading={loading}
 			decoding="async"
 			data-site-avatar
+			data-build-src={remoteAvatar}
 		/>
 	) : (
 		<Image
@@ -47,8 +62,8 @@ const remoteAvatar =
 			style={`width:${size}px;height:${size}px;`}
 			class={className}
 			loading={loading}
+			decoding="async"
 			data-site-avatar
-			data-local-avatar={HAS_CUSTOM_PROFILE_PIC ? 'true' : 'false'}
 		/>
 	)
 }

@@ -50,7 +50,7 @@ const existingSlugs = posts.map((p) => p.slug);
 				>
 					{post.coverImage && (
 						<div class="post-card__media">
-							<img src={post.coverImage} alt="" loading="lazy" decoding="async" />
+							<img src={post.coverImage} alt="" width="640" height="400" loading="lazy" decoding="async" />
 							<span class="post-card__media-pill pill pill--mono">{section}</span>
 						</div>
 					)}
@@ -95,7 +95,7 @@ const existingSlugs = posts.map((p) => p.slug);
 									))}
 								</div>
 							) : <span />}
-							<a class="post-card__more" href={postUrl} aria-label={`Read ${post.title}`} data-i18n="home.readPost">
+							<a class="post-card__more" href={postUrl} aria-label={`Read post: ${post.title}`} data-i18n="home.readPost">
 								Read post &rarr;
 							</a>
 						</div>
@@ -157,6 +157,8 @@ const existingSlugs = posts.map((p) => p.slug);
 			const img = document.createElement('img');
 			img.src = post.coverImage!;
 			img.alt = '';
+			img.width = 640;
+			img.height = 400;
 			img.loading = 'lazy';
 			img.decoding = 'async';
 			const mediaPill = document.createElement('span');
@@ -244,9 +246,14 @@ const existingSlugs = posts.map((p) => p.slug);
 		const more = document.createElement('a');
 		more.className = 'post-card__more';
 		more.href = postUrl;
-		more.setAttribute('aria-label', `Read ${post.title}`);
+		const isEsDoc = document.documentElement.lang === 'es';
+		const shownTitle = useEs && post.titleEs ? post.titleEs : post.title;
+		more.setAttribute(
+			'aria-label',
+			isEsDoc ? `Leer artículo: ${shownTitle}` : `Read post: ${shownTitle}`,
+		);
 		more.dataset.i18n = 'home.readPost';
-		more.textContent = document.documentElement.lang === 'es' ? 'Leer artículo →' : 'Read post →';
+		more.textContent = isEsDoc ? 'Leer artículo →' : 'Read post →';
 
 		footer.appendChild(more);
 		body.appendChild(footer);

@@ -76,6 +76,10 @@ import { AUTHOR_NAME } from '../lib/author';
 						</p>
 					</div>
 					<div class="editor-actions">
+						<a id="link-config-yaml" href="https://storage.googleapis.com/netdan-blog-media/config/site-config.yaml" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" hidden>
+							Storage YAML &#8599;
+						</a>
+						<button id="btn-export-yaml" type="button" class="btn btn-outline">Export YAML</button>
 						<button id="btn-reload-settings" type="button" class="btn btn-outline">Reload</button>
 						<button id="btn-save-settings" type="button" class="btn btn-primary">Save settings</button>
 					</div>
@@ -83,19 +87,27 @@ import { AUTHOR_NAME } from '../lib/author';
 
 				<form id="settings-form" class="admin-settings-grid" novalidate>
 					<section class="admin-settings-card">
-						<h3 class="admin-settings-card__title">Site Identity</h3>
+						<h3 class="admin-settings-card__title">Site Identity &amp; Footer</h3>
 						<div class="editor-meta-grid">
 							<label class="admin-field">
-								<span>Site Title</span>
+								<span>Site Title (Header &amp; Footer)</span>
 								<input id="set-site-title" type="text" maxlength="80" required />
 							</label>
 							<label class="admin-field">
-								<span>Tagline</span>
+								<span>Tagline (Header &amp; Footer)</span>
 								<input id="set-site-tagline" type="text" maxlength="140" />
 							</label>
 							<label class="admin-field editor-meta-wide">
-								<span>Site Description (Archive intro &amp; SEO meta)</span>
+								<span>Site Description (Footer, Archive intro &amp; SEO meta)</span>
 								<textarea id="set-site-desc" rows="3" maxlength="400"></textarea>
+							</label>
+							<label class="admin-field">
+								<span>Footer Copyright Subtitle</span>
+								<input id="set-footer-rights" type="text" maxlength="160" placeholder="Independent technical publication." />
+							</label>
+							<label class="admin-field">
+								<span>Footer Right Domain Label</span>
+								<input id="set-footer-domain" type="text" maxlength="80" placeholder="netdan.dev" />
 							</label>
 						</div>
 					</section>
@@ -141,19 +153,49 @@ import { AUTHOR_NAME } from '../lib/author';
 					</section>
 
 					<section class="admin-settings-card">
-						<h3 class="admin-settings-card__title">Newsletter Widget</h3>
+						<h3 class="admin-settings-card__title">Newsletter Widget (Posts &amp; Home)</h3>
 						<div class="editor-meta-grid">
 							<label class="admin-checkbox editor-meta-wide">
 								<input id="set-newsletter-enabled" type="checkbox" />
 								<span>Enable public newsletter signup box on Home, Projects &amp; Articles</span>
 							</label>
-							<label class="admin-field editor-meta-wide">
+							<label class="admin-field">
+								<span>Newsletter Kicker</span>
+								<input id="set-newsletter-kicker" type="text" maxlength="80" placeholder="NEWSLETTER // DISPATCH" />
+							</label>
+							<label class="admin-field">
 								<span>Newsletter Heading</span>
 								<input id="set-newsletter-heading" type="text" maxlength="100" />
 							</label>
 							<label class="admin-field editor-meta-wide">
 								<span>Newsletter Description</span>
 								<textarea id="set-newsletter-desc" rows="2" maxlength="300"></textarea>
+							</label>
+						</div>
+					</section>
+
+					<section class="admin-settings-card admin-settings-card--wide">
+						<h3 class="admin-settings-card__title">Support / Ko-fi Block (Posts &amp; About)</h3>
+						<div class="editor-meta-grid">
+							<label class="admin-checkbox editor-meta-wide">
+								<input id="set-support-enabled" type="checkbox" checked />
+								<span>Show Support / Ko-fi card at the bottom of articles and About page</span>
+							</label>
+							<label class="admin-field">
+								<span>Support Kicker</span>
+								<input id="set-support-kicker" type="text" maxlength="80" placeholder="Independent technical writing" />
+							</label>
+							<label class="admin-field">
+								<span>Support Heading</span>
+								<input id="set-support-heading" type="text" maxlength="100" placeholder="Support Netrunner Dan" />
+							</label>
+							<label class="admin-field">
+								<span>Support Button Label</span>
+								<input id="set-support-cta" type="text" maxlength="60" placeholder="Support on Ko-fi" />
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Support Description</span>
+								<textarea id="set-support-desc" rows="2" maxlength="300" placeholder="If these deep dives saved you hours of debugging, you can buy me a coffee on Ko-fi."></textarea>
 							</label>
 						</div>
 					</section>
@@ -168,13 +210,23 @@ import { AUTHOR_NAME } from '../lib/author';
 						</div>
 						<div class="editor-meta-grid">
 							<div class="admin-field">
-								<span>Author Avatar URL</span>
+								<span>Author Avatar / Profile Photo URL</span>
 								<div class="admin-media-row">
 									<input id="set-avatar-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/avatar.png" />
 									<button id="btn-upload-avatar" type="button" class="btn btn-outline btn-sm">Upload</button>
 									<input id="file-upload-avatar" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
 								</div>
 								<img id="preview-set-avatar" class="admin-media-thumb admin-media-thumb--avatar" alt="Avatar preview" hidden />
+							</div>
+
+							<div class="admin-field">
+								<span>Favicon &amp; Header Brand Logo URL</span>
+								<div class="admin-media-row">
+									<input id="set-favicon-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/..." />
+									<button id="btn-upload-favicon" type="button" class="btn btn-outline btn-sm">Upload</button>
+									<input id="file-upload-favicon" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+								</div>
+								<img id="preview-set-favicon" class="admin-media-thumb admin-media-thumb--avatar" alt="Favicon preview" hidden />
 							</div>
 
 							<div class="admin-field">
@@ -187,7 +239,7 @@ import { AUTHOR_NAME } from '../lib/author';
 								<img id="preview-set-og" class="admin-media-thumb" alt="Open Graph preview" hidden />
 							</div>
 
-							<div class="admin-field editor-meta-wide">
+							<div class="admin-field">
 								<span>Brand Banner Image URL</span>
 								<div class="admin-media-row">
 									<input id="set-banner-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/banner-social.png" />
@@ -548,6 +600,11 @@ import { AUTHOR_NAME } from '../lib/author';
 		isFirebaseConfigured,
 	} from '../lib/firebase';
 	import {
+		clearLocalSettingsOverride,
+		readLocalSettingsOverride,
+		writeLocalSettingsOverride,
+	} from '../lib/hydrate-settings';
+	import {
 		countWords,
 		estimateReadingMinutes,
 		isSafeCoverImageUrl,
@@ -655,22 +712,33 @@ import { AUTHOR_NAME } from '../lib/author';
 	const setSiteTitle = document.getElementById('set-site-title') as HTMLInputElement;
 	const setSiteTagline = document.getElementById('set-site-tagline') as HTMLInputElement;
 	const setSiteDesc = document.getElementById('set-site-desc') as HTMLTextAreaElement;
+	const setFooterRights = document.getElementById('set-footer-rights') as HTMLInputElement;
+	const setFooterDomain = document.getElementById('set-footer-domain') as HTMLInputElement;
 	const setAuthorName = document.getElementById('set-author-name') as HTMLInputElement;
 	const setAuthorHandle = document.getElementById('set-author-handle') as HTMLInputElement;
 	const setAuthorRole = document.getElementById('set-author-role') as HTMLInputElement;
 	const setAuthorBio = document.getElementById('set-author-bio') as HTMLTextAreaElement;
 	const setAvatarUrl = document.getElementById('set-avatar-url') as HTMLInputElement;
+	const setFaviconUrl = document.getElementById('set-favicon-url') as HTMLInputElement;
 	const setOgUrl = document.getElementById('set-og-url') as HTMLInputElement;
 	const setBannerUrl = document.getElementById('set-banner-url') as HTMLInputElement;
 	const previewSetAvatar = document.getElementById('preview-set-avatar') as HTMLImageElement;
+	const previewSetFavicon = document.getElementById('preview-set-favicon') as HTMLImageElement;
 	const previewSetOg = document.getElementById('preview-set-og') as HTMLImageElement;
 	const previewSetBanner = document.getElementById('preview-set-banner') as HTMLImageElement;
 	const setGithubUrl = document.getElementById('set-github-url') as HTMLInputElement;
 	const setLinkedinUrl = document.getElementById('set-linkedin-url') as HTMLInputElement;
 	const setKofiUrl = document.getElementById('set-kofi-url') as HTMLInputElement;
 	const setNewsletterEnabled = document.getElementById('set-newsletter-enabled') as HTMLInputElement;
+	const setNewsletterKicker = document.getElementById('set-newsletter-kicker') as HTMLInputElement;
 	const setNewsletterHeading = document.getElementById('set-newsletter-heading') as HTMLInputElement;
 	const setNewsletterDesc = document.getElementById('set-newsletter-desc') as HTMLTextAreaElement;
+	const setSupportEnabled = document.getElementById('set-support-enabled') as HTMLInputElement;
+	const setSupportKicker = document.getElementById('set-support-kicker') as HTMLInputElement;
+	const setSupportHeading = document.getElementById('set-support-heading') as HTMLInputElement;
+	const setSupportDesc = document.getElementById('set-support-desc') as HTMLTextAreaElement;
+	const setSupportCta = document.getElementById('set-support-cta') as HTMLInputElement;
+	const linkConfigYaml = document.getElementById('link-config-yaml') as HTMLAnchorElement;
 	const elProjectsList = document.getElementById('settings-projects-list')!;
 	const btnSaveSettings = document.getElementById('btn-save-settings') as HTMLButtonElement;
 
@@ -1864,22 +1932,40 @@ import { AUTHOR_NAME } from '../lib/author';
 		setSiteTitle.value = s.siteTitle || '';
 		setSiteTagline.value = s.siteTagline || '';
 		setSiteDesc.value = s.siteDescription || '';
+		setFooterRights.value = s.footerRights || 'Independent technical publication.';
+		setFooterDomain.value = s.footerDomain || 'netdan.dev';
 		setAuthorName.value = s.authorName || '';
 		setAuthorHandle.value = s.authorHandle || '';
 		setAuthorRole.value = s.authorRole || '';
 		setAuthorBio.value = s.authorBio || '';
 		setAvatarUrl.value = s.avatarUrl || '';
+		setFaviconUrl.value = s.faviconUrl || '';
 		setOgUrl.value = s.ogImageUrl || '';
 		setBannerUrl.value = s.bannerUrl || '';
 		syncMediaThumb(setAvatarUrl, previewSetAvatar);
+		syncMediaThumb(setFaviconUrl, previewSetFavicon);
 		syncMediaThumb(setOgUrl, previewSetOg);
 		syncMediaThumb(setBannerUrl, previewSetBanner);
 		setGithubUrl.value = s.githubUrl || '';
 		setLinkedinUrl.value = s.linkedinUrl || '';
 		setKofiUrl.value = s.kofiUrl || '';
 		setNewsletterEnabled.checked = Boolean(s.newsletterEnabled);
+		setNewsletterKicker.value = s.newsletterKicker || 'NEWSLETTER // DISPATCH';
 		setNewsletterHeading.value = s.newsletterHeading || '';
 		setNewsletterDesc.value = s.newsletterDescription || '';
+		setSupportEnabled.checked = s.supportEnabled !== false;
+		setSupportKicker.value = s.supportKicker || 'Independent technical writing';
+		setSupportHeading.value = s.supportHeading || `Support ${s.siteTitle || 'Netrunner Dan'}`;
+		setSupportDesc.value =
+			s.supportDescription ||
+			'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.';
+		setSupportCta.value = s.supportCtaLabel || 'Support on Ko-fi';
+		if (s.configYamlUrl && isSafeExternalUrl(s.configYamlUrl)) {
+			linkConfigYaml.href = s.configYamlUrl;
+			linkConfigYaml.hidden = false;
+		} else {
+			linkConfigYaml.hidden = true;
+		}
 		editableProjects = (s.projects || []).map((p) => ({
 			name: p.name || '',
 			description: p.description || '',
@@ -1894,10 +1980,62 @@ import { AUTHOR_NAME } from '../lib/author';
 		try {
 			const token = await getFreshToken();
 			const settings = await fetchAdminSettings(token);
-			populateSettingsForm(settings);
+			const localOverride = readLocalSettingsOverride();
+			populateSettingsForm(localOverride ? { ...settings, ...localOverride } : settings);
 		} catch (err) {
 			showToast(err instanceof Error ? err.message : 'Failed to load site settings', true);
 		}
+	}
+
+	function buildSettingsYamlFromForm(): string {
+		const q = (v: string) => JSON.stringify(v);
+		const lines = [
+			'# Netrunner Dan — Dynamic Site Configuration (managed via /admin)',
+			'site:',
+			`  title: ${q(setSiteTitle.value.trim())}`,
+			`  tagline: ${q(setSiteTagline.value.trim())}`,
+			`  description: ${q(setSiteDesc.value.trim())}`,
+			`  footerRights: ${q(setFooterRights.value.trim())}`,
+			`  footerDomain: ${q(setFooterDomain.value.trim())}`,
+			'author:',
+			`  name: ${q(setAuthorName.value.trim())}`,
+			`  handle: ${q(setAuthorHandle.value.trim())}`,
+			`  role: ${q(setAuthorRole.value.trim())}`,
+			`  bio: ${q(setAuthorBio.value.trim())}`,
+			'media:',
+			`  avatarUrl: ${q(setAvatarUrl.value.trim())}`,
+			`  faviconUrl: ${q(setFaviconUrl.value.trim())}`,
+			`  ogImageUrl: ${q(setOgUrl.value.trim())}`,
+			`  bannerUrl: ${q(setBannerUrl.value.trim())}`,
+			'links:',
+			`  githubUrl: ${q(setGithubUrl.value.trim())}`,
+			`  linkedinUrl: ${q(setLinkedinUrl.value.trim())}`,
+			`  kofiUrl: ${q(setKofiUrl.value.trim())}`,
+			'newsletter:',
+			`  enabled: ${setNewsletterEnabled.checked}`,
+			`  kicker: ${q(setNewsletterKicker.value.trim())}`,
+			`  heading: ${q(setNewsletterHeading.value.trim())}`,
+			`  description: ${q(setNewsletterDesc.value.trim())}`,
+			'support:',
+			`  enabled: ${setSupportEnabled.checked}`,
+			`  kicker: ${q(setSupportKicker.value.trim())}`,
+			`  heading: ${q(setSupportHeading.value.trim())}`,
+			`  description: ${q(setSupportDesc.value.trim())}`,
+			`  ctaLabel: ${q(setSupportCta.value.trim())}`,
+			'projects:',
+		];
+		if (editableProjects.length === 0) {
+			lines.push('  []');
+		} else {
+			for (const p of editableProjects) {
+				lines.push(`  - name: ${q(p.name.trim())}`);
+				lines.push(`    status: ${q(p.status || 'Active')}`);
+				lines.push(`    url: ${q(p.url.trim())}`);
+				lines.push(`    description: ${q(p.description.trim())}`);
+				lines.push(`    tech: [${(p.tech || []).map((t) => q(t.trim())).join(', ')}]`);
+			}
+		}
+		return lines.join('\n') + '\n';
 	}
 
 	async function saveAdminSettings() {
@@ -1911,6 +2049,7 @@ import { AUTHOR_NAME } from '../lib/author';
 
 		for (const [label, val] of [
 			['Avatar URL', setAvatarUrl.value.trim()],
+			['Favicon URL', setFaviconUrl.value.trim()],
 			['Open Graph Image URL', setOgUrl.value.trim()],
 			['Banner URL', setBannerUrl.value.trim()],
 			['GitHub URL', setGithubUrl.value.trim()],
@@ -1945,31 +2084,63 @@ import { AUTHOR_NAME } from '../lib/author';
 			});
 		}
 
+		const v1Payload: Omit<SiteSettings, 'updatedAt'> = {
+			siteTitle,
+			siteTagline: setSiteTagline.value.trim(),
+			siteDescription,
+			authorName,
+			authorHandle: setAuthorHandle.value.trim(),
+			authorRole: setAuthorRole.value.trim(),
+			authorBio: setAuthorBio.value.trim(),
+			avatarUrl: setAvatarUrl.value.trim(),
+			ogImageUrl: setOgUrl.value.trim(),
+			bannerUrl: setBannerUrl.value.trim(),
+			githubUrl: setGithubUrl.value.trim(),
+			linkedinUrl: setLinkedinUrl.value.trim(),
+			kofiUrl: setKofiUrl.value.trim(),
+			newsletterEnabled: setNewsletterEnabled.checked,
+			newsletterHeading: setNewsletterHeading.value.trim(),
+			newsletterDescription: setNewsletterDesc.value.trim(),
+			projects: cleanProjects,
+		};
+
+		const v2Extras: Partial<SiteSettings> = {
+			faviconUrl: setFaviconUrl.value.trim(),
+			footerRights: setFooterRights.value.trim(),
+			footerDomain: setFooterDomain.value.trim(),
+			newsletterKicker: setNewsletterKicker.value.trim(),
+			supportEnabled: setSupportEnabled.checked,
+			supportKicker: setSupportKicker.value.trim(),
+			supportHeading: setSupportHeading.value.trim(),
+			supportDescription: setSupportDesc.value.trim(),
+			supportCtaLabel: setSupportCta.value.trim(),
+		};
+
 		btnSaveSettings.disabled = true;
 		btnSaveSettings.textContent = 'Saving...';
 		try {
 			const token = await getFreshToken();
-			const saved = await updateAdminSettings(token, {
-				siteTitle,
-				siteTagline: setSiteTagline.value.trim(),
-				siteDescription,
-				authorName,
-				authorHandle: setAuthorHandle.value.trim(),
-				authorRole: setAuthorRole.value.trim(),
-				authorBio: setAuthorBio.value.trim(),
-				avatarUrl: setAvatarUrl.value.trim(),
-				ogImageUrl: setOgUrl.value.trim(),
-				bannerUrl: setBannerUrl.value.trim(),
-				githubUrl: setGithubUrl.value.trim(),
-				linkedinUrl: setLinkedinUrl.value.trim(),
-				kofiUrl: setKofiUrl.value.trim(),
-				newsletterEnabled: setNewsletterEnabled.checked,
-				newsletterHeading: setNewsletterHeading.value.trim(),
-				newsletterDescription: setNewsletterDesc.value.trim(),
-				projects: cleanProjects,
-			});
-			populateSettingsForm(saved);
-			showToast('Site settings saved live!');
+			try {
+				const saved = await updateAdminSettings(token, { ...v1Payload, ...v2Extras });
+				clearLocalSettingsOverride();
+				populateSettingsForm(saved);
+				showToast('Site settings saved live & mirrored to site-config.yaml!');
+			} catch (err) {
+				// Graceful local-dev fallback when testing v2 against v1 prod blog-api
+				if (
+					import.meta.env.DEV &&
+					err instanceof ApiError &&
+					err.status === 400 &&
+					/unknown field/i.test(err.message)
+				) {
+					const saved = await updateAdminSettings(token, v1Payload);
+					writeLocalSettingsOverride(v2Extras);
+					populateSettingsForm({ ...saved, ...v2Extras });
+					showToast('Core settings saved to API; v2 extras cached locally for preview.');
+				} else {
+					throw err;
+				}
+			}
 		} catch (err) {
 			showToast(err instanceof Error ? err.message : 'Failed to save site settings', true);
 		} finally {
@@ -2125,7 +2296,7 @@ import { AUTHOR_NAME } from '../lib/author';
 
 	async function handleImageUpload(
 		file: File,
-		kind: 'avatar' | 'cover' | 'og' | 'banner' | 'post',
+		kind: 'avatar' | 'favicon' | 'cover' | 'og' | 'banner' | 'post',
 		btn: HTMLButtonElement,
 		onDone: (url: string) => void,
 	) {
@@ -2138,7 +2309,16 @@ import { AUTHOR_NAME } from '../lib/author';
 		btn.textContent = 'Uploading...';
 		try {
 			const token = await getFreshToken();
-			const res = await uploadAdminMedia(token, file, kind);
+			let res;
+			try {
+				res = await uploadAdminMedia(token, file, kind);
+			} catch (err) {
+				if (kind === 'favicon' && err instanceof ApiError && err.status === 400) {
+					res = await uploadAdminMedia(token, file, 'avatar');
+				} else {
+					throw err;
+				}
+			}
 			onDone(res.url);
 			showToast('Image uploaded to Cloud Storage!');
 		} catch (err) {
@@ -2152,7 +2332,7 @@ import { AUTHOR_NAME } from '../lib/author';
 	function bindUploadTrigger(
 		btnId: string,
 		fileId: string,
-		kind: 'avatar' | 'cover' | 'og' | 'banner' | 'post',
+		kind: 'avatar' | 'favicon' | 'cover' | 'og' | 'banner' | 'post',
 		onDone: (url: string) => void,
 	) {
 		const btn = document.getElementById(btnId) as HTMLButtonElement | null;
@@ -2170,6 +2350,10 @@ import { AUTHOR_NAME } from '../lib/author';
 	bindUploadTrigger('btn-upload-avatar', 'file-upload-avatar', 'avatar', (url) => {
 		setAvatarUrl.value = url;
 		syncMediaThumb(setAvatarUrl, previewSetAvatar);
+	});
+	bindUploadTrigger('btn-upload-favicon', 'file-upload-favicon', 'favicon', (url) => {
+		setFaviconUrl.value = url;
+		syncMediaThumb(setFaviconUrl, previewSetFavicon);
 	});
 	bindUploadTrigger('btn-upload-og', 'file-upload-og', 'og', (url) => {
 		setOgUrl.value = url;
@@ -2200,8 +2384,21 @@ import { AUTHOR_NAME } from '../lib/author';
 	});
 
 	setAvatarUrl.addEventListener('input', () => syncMediaThumb(setAvatarUrl, previewSetAvatar));
+	setFaviconUrl.addEventListener('input', () => syncMediaThumb(setFaviconUrl, previewSetFavicon));
 	setOgUrl.addEventListener('input', () => syncMediaThumb(setOgUrl, previewSetOg));
 	setBannerUrl.addEventListener('input', () => syncMediaThumb(setBannerUrl, previewSetBanner));
+
+	document.getElementById('btn-export-yaml')!.addEventListener('click', () => {
+		const yaml = buildSettingsYamlFromForm();
+		const blob = new Blob([yaml], { type: 'application/yaml;charset=utf-8' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = 'site-config.yaml';
+		a.click();
+		URL.revokeObjectURL(url);
+		showToast('Exported site-config.yaml');
+	});
 
 	document.getElementById('btn-new-post')!.addEventListener('click', () => {
 		if (dirty && !window.confirm('Discard unsaved changes and start a new post?')) return;

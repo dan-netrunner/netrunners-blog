@@ -29,14 +29,37 @@
 				spellcheck="false"
 				aria-label="Search posts, tags, and projects"
 			/>
-			<button type="button" id="cmdk-close" class="cmdk-kbd" aria-label="Close search">ESC</button>
+			<button
+				type="button"
+				id="cmdk-close"
+				class="cmdk-close-btn"
+				aria-label="Close search"
+				title="Close (ESC)"
+			>
+				<svg
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d="M18 6 6 18"></path>
+					<path d="m6 6 12 12"></path>
+				</svg>
+			</button>
 		</div>
 
 		<div id="cmdk-results" class="cmdk-results" role="listbox" aria-label="Search results"></div>
 
 		<div class="cmdk-foot">
 			<span><kbd>&uarr;</kbd><kbd>&darr;</kbd> <span data-i18n="cmdk.nav">Navigate</span></span>
+			<span class="cmdk-foot__sep" aria-hidden="true">&middot;</span>
 			<span><kbd>&crarr;</kbd> <span data-i18n="cmdk.open">Open</span></span>
+			<span class="cmdk-foot__sep" aria-hidden="true">&middot;</span>
 			<span><kbd>ESC</kbd> <span data-i18n="cmdk.close">Close</span></span>
 		</div>
 	</div>
@@ -56,6 +79,34 @@
 	// Hydrate live Site Settings & initialize EN/ES UI toggle on every page
 	initI18n();
 	void hydrateSiteSettings();
+
+	// Accessible Header dropdown coordination (single open menu, click-outside & Esc close)
+	const navDropdowns = Array.from(
+		document.querySelectorAll<HTMLDetailsElement>('[data-nav-dropdown]'),
+	);
+	if (navDropdowns.length > 0) {
+		for (const dd of navDropdowns) {
+			dd.addEventListener('toggle', () => {
+				if (!dd.open) return;
+				for (const other of navDropdowns) {
+					if (other !== dd && other.open) other.open = false;
+				}
+			});
+		}
+		document.addEventListener('click', (e) => {
+			const target = e.target as Node | null;
+			for (const dd of navDropdowns) {
+				if (dd.open && target && !dd.contains(target)) {
+					dd.open = false;
+				}
+			}
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') {
+				for (const dd of navDropdowns) dd.open = false;
+			}
+		});
+	}
 
 	interface SearchEntry {
 		kind: 'Post' | 'Project' | 'Page';

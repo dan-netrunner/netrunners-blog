@@ -1,6 +1,33 @@
 import { fetchSiteSettings, type ProjectItem, type SiteSettings } from './api';
 import { isSafeExternalUrl } from './markdown';
 
+export const V2_LOCAL_SETTINGS_KEY = 'netdan_v2_settings_override';
+
+export function readLocalSettingsOverride(): Partial<SiteSettings> | null {
+	if (typeof window === 'undefined' || !import.meta.env.DEV) return null;
+	try {
+		const raw = localStorage.getItem(V2_LOCAL_SETTINGS_KEY);
+		if (!raw) return null;
+		return JSON.parse(raw) as Partial<SiteSettings>;
+	} catch {
+		return null;
+	}
+}
+
+export function writeLocalSettingsOverride(patch: Partial<SiteSettings>): void {
+	if (typeof window === 'undefined' || !import.meta.env.DEV) return;
+	try {
+		localStorage.setItem(V2_LOCAL_SETTINGS_KEY, JSON.stringify(patch));
+	} catch {}
+}
+
+export function clearLocalSettingsOverride(): void {
+	if (typeof window === 'undefined') return;
+	try {
+		localStorage.removeItem(V2_LOCAL_SETTINGS_KEY);
+	} catch {}
+}
+
 function setText(selector: string, value?: string): void {
 	if (!value) return;
 	for (const el of document.querySelectorAll<HTMLElement>(selector)) {
@@ -94,12 +121,19 @@ export function applySiteSettingsToDom(settings: SiteSettings): void {
 	setText('[data-site-title]', settings.siteTitle);
 	setText('[data-site-tagline]', settings.siteTagline);
 	setText('[data-site-description]', settings.siteDescription);
+	setText('[data-site-footer-rights]', settings.footerRights);
+	setText('[data-site-footer-domain]', settings.footerDomain);
 	setText('[data-site-author-name]', settings.authorName);
 	setText('[data-site-author-handle]', settings.authorHandle);
 	setText('[data-site-author-role]', settings.authorRole);
 	setText('[data-site-author-bio]', settings.authorBio);
+	setText('[data-site-newsletter-kicker]', settings.newsletterKicker);
 	setText('[data-site-newsletter-heading]', settings.newsletterHeading);
 	setText('[data-site-newsletter-desc]', settings.newsletterDescription);
+	setText('[data-site-support-kicker]', settings.supportKicker);
+	setText('[data-site-support-heading]', settings.supportHeading);
+	setText('[data-site-support-desc]', settings.supportDescription);
+	setText('[data-site-support-cta]', settings.supportCtaLabel);
 
 	setHref('[data-site-github]', settings.githubUrl);
 	setHref('[data-site-linkedin]', settings.linkedinUrl);
@@ -107,14 +141,29 @@ export function applySiteSettingsToDom(settings: SiteSettings): void {
 
 	if (settings.avatarUrl && isSafeExternalUrl(settings.avatarUrl)) {
 		for (const img of document.querySelectorAll<HTMLImageElement>('img[data-site-avatar]')) {
-			if (img.dataset.localAvatar !== 'true') {
+			// Preserve build-time optimized WebP unless admin uploaded a new avatar URL
+			if (img.dataset.buildSrc !== settings.avatarUrl) {
 				img.src = settings.avatarUrl;
+				img.dataset.buildSrc = settings.avatarUrl;
 			}
+		}
+	}
+
+	if (settings.faviconUrl && isSafeExternalUrl(settings.faviconUrl)) {
+		for (const link of document.querySelectorAll<HTMLLinkElement>('link[data-site-favicon-link]')) {
+			link.href = settings.faviconUrl;
+		}
+		for (const img of document.querySelectorAll<HTMLImageElement>('img[data-site-favicon]')) {
+			img.src = settings.faviconUrl;
 		}
 	}
 
 	for (const box of document.querySelectorAll<HTMLElement>('[data-newsletter-box]')) {
 		box.hidden = !settings.newsletterEnabled;
+	}
+
+	for (const box of document.querySelectorAll<HTMLElement>('[data-support-box]')) {
+		box.hidden = settings.supportEnabled === false;
 	}
 
 	// Update dynamic Projects grids if present on the page
@@ -143,9 +192,14 @@ export async function hydrateSiteSettings(): Promise<void> {
 	// Skip on /admin so admin view stays isolated and generic when unauthenticated
 	if (typeof window === 'undefined' || window.location.pathname.startsWith('/admin')) return;
 	try {
-		const settings = await fetchSiteSettings();
-		applySiteSettingsToDom(settings);
+		const remote = await fetchSiteSettings();
+		const localPatch = readLocalSettingsOverride();
+		const merged: SiteSettings = localPatch ? { ...remote, ...localPatch } : remote;
+		applySiteSettingsToDom(merged);
 	} catch {
-		// Keep build-time pre-rendered values if API is transiently unavailable
+		const localPatch = readLocalSettingsOverride();
+		if (localPatch) {
+			applySiteSettingsToDom(localPatch as SiteSettings);
+		}
 	}
 }

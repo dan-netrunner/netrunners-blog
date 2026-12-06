@@ -6,6 +6,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 	en: {
 		'skip.content': 'Skip to content',
 		'nav.home': 'Home',
+		'nav.sections': 'Sections',
 		'nav.archive': 'Archive',
 		'nav.projects': 'Projects',
 		'nav.about': 'About',
@@ -118,6 +119,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 	es: {
 		'skip.content': 'Ir al contenido',
 		'nav.home': 'Inicio',
+		'nav.sections': 'Secciones',
 		'nav.archive': 'Archivo',
 		'nav.projects': 'Proyectos',
 		'nav.about': 'Sobre mí',
@@ -234,19 +236,25 @@ const DICT: Record<SiteLang, Record<string, string>> = {
  * and default Projects cards. Custom user-authored text is preserved untouched.
  */
 const EN_COPY_TO_ES: Record<string, string> = {
-	'Living between systems': 'Viviendo entre sistemas',
 	'DevOps & Systems Engineer': 'Ingeniero DevOps y de Sistemas',
 	'Living between systems — hands-on DevOps, Kubernetes, cloud infrastructure, and homelab builds explained with real-world setups and clear architecture.':
-		'Viviendo entre sistemas — DevOps práctico, Kubernetes, infraestructura en la nube y proyectos de homelab explicados con entornos reales y arquitectura clara.',
+		'Living between systems — DevOps práctico, Kubernetes, infraestructura en la nube y proyectos de homelab explicados con entornos reales y arquitectura clara.',
 	'Living between systems. Hands-on DevOps, Kubernetes, cloud infrastructure, and homelab builds explained with real-world setups and clear architecture.':
-		'Viviendo entre sistemas. DevOps práctico, Kubernetes, infraestructura en la nube y proyectos de homelab explicados con entornos reales y arquitectura clara.',
+		'Living between systems. DevOps práctico, Kubernetes, infraestructura en la nube y proyectos de homelab explicados con entornos reales y arquitectura clara.',
 	'Living between systems — documenting practical Kubernetes, GitOps, Go services, cloud infrastructure, and homelab engineering.':
-		'Viviendo entre sistemas — documentando Kubernetes práctico, GitOps, servicios en Go, infraestructura en la nube e ingeniería de homelab.',
+		'Living between systems — documentando Kubernetes práctico, GitOps, servicios en Go, infraestructura en la nube e ingeniería de homelab.',
 	'Living between systems, documenting practical Kubernetes, GitOps, Go services, cloud infrastructure, and homelab engineering.':
-		'Viviendo entre sistemas, documentando Kubernetes práctico, GitOps, servicios en Go, infraestructura en la nube e ingeniería de homelab.',
+		'Living between systems, documentando Kubernetes práctico, GitOps, servicios en Go, infraestructura en la nube e ingeniería de homelab.',
 	'Stay in the loop': 'Mantente al día',
+	'NEWSLETTER // DISPATCH': 'NEWSLETTER // DESPACHO',
 	'New deep dives on Kubernetes, GitOps, Go services, and homelab builds straight to your inbox. No spam, unsubscribe anytime.':
 		'Nuevas guías sobre Kubernetes, GitOps, servicios en Go y proyectos de homelab directo a tu correo. Sin spam, puedes cancelar cuando quieras.',
+	'Independent technical publication.': 'Publicación técnica independiente.',
+	'Independent technical writing': 'Escritura técnica independiente',
+	'Support Netrunner Dan': 'Apoya a Netrunner Dan',
+	'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.':
+		'Si estas guías sobre Kubernetes, Go y sistemas de homelab te ahorraron horas de depuración, puedes invitarme un café en Ko-fi.',
+	'Support on Ko-fi': 'Apoyar en Ko-fi',
 	Production: 'Producción',
 	Active: 'Activo',
 	Lab: 'Laboratorio',
@@ -271,12 +279,17 @@ const EN_COPY_TO_ES: Record<string, string> = {
 };
 
 const AUTO_COPY_SELECTOR = [
-	'[data-site-tagline]',
 	'[data-site-description]',
+	'[data-site-footer-rights]',
 	'[data-site-author-role]',
 	'[data-site-author-bio]',
+	'[data-site-newsletter-kicker]',
 	'[data-site-newsletter-heading]',
 	'[data-site-newsletter-desc]',
+	'[data-site-support-kicker]',
+	'[data-site-support-heading]',
+	'[data-site-support-desc]',
+	'[data-site-support-cta]',
 	'[data-project-status]',
 	'[data-project-desc]',
 ].join(', ');
@@ -477,15 +490,24 @@ export function applyBilingualArticleState(lang: SiteLang): void {
 	for (const card of document.querySelectorAll<HTMLElement>('[data-bilingual-card]')) {
 		const titleEl = card.querySelector<HTMLElement>('[data-bilingual-title]');
 		const descEl = card.querySelector<HTMLElement>('[data-bilingual-desc]');
+		const moreEl = card.querySelector<HTMLAnchorElement>('[data-i18n="home.readPost"]');
+		let shownTitle = '';
 		if (titleEl) {
 			const enVal = titleEl.dataset.titleEn || titleEl.textContent || '';
 			const esVal = titleEl.dataset.titleEs || '';
-			titleEl.textContent = lang === 'es' && esVal ? esVal : enVal;
+			shownTitle = lang === 'es' && esVal ? esVal : enVal;
+			titleEl.textContent = shownTitle;
 		}
 		if (descEl) {
 			const enVal = descEl.dataset.descEn || descEl.textContent || '';
 			const esVal = descEl.dataset.descEs || '';
 			descEl.textContent = lang === 'es' && esVal ? esVal : enVal;
+		}
+		if (moreEl && shownTitle) {
+			moreEl.setAttribute(
+				'aria-label',
+				lang === 'es' ? `Leer artículo: ${shownTitle}` : `Read post: ${shownTitle}`,
+			);
 		}
 	}
 
@@ -554,7 +576,7 @@ export function applyLanguageToDom(lang: SiteLang): void {
 		toggle.dataset.lang = lang;
 		toggle.setAttribute(
 			'aria-label',
-			lang === 'en' ? 'Switch site interface to Spanish' : 'Cambiar interfaz del sitio a inglés',
+			lang === 'en' ? 'EN / ES — Switch language to Spanish' : 'EN / ES — Cambiar idioma a inglés',
 		);
 		const enChip = toggle.querySelector<HTMLElement>('[data-lang-chip="en"]');
 		const esChip = toggle.querySelector<HTMLElement>('[data-lang-chip="es"]');

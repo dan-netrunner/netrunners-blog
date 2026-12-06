@@ -1,9 +1,14 @@
 ---
 import { SECTIONS } from '../consts';
 import { getBuildSiteSettings } from '../lib/build-settings';
+import { isSafeExternalUrl } from '../lib/markdown';
 
 const settings = await getBuildSiteSettings();
 const today = new Date();
+const brandIconSrc =
+	settings.faviconUrl && isSafeExternalUrl(settings.faviconUrl)
+		? settings.faviconUrl
+		: '/favicon.svg';
 ---
 
 <footer class="site-footer">
@@ -12,7 +17,7 @@ const today = new Date();
 			<div class="footer-brand">
 				<div class="footer-brand__head">
 					<a href="/" class="brand-icon brand-icon--sm" aria-label={settings.siteTitle}>
-						<img src="/favicon.svg" alt="" width="30" height="30" />
+						<img src={brandIconSrc} alt="" width="30" height="30" loading="lazy" decoding="async" data-site-favicon />
 					</a>
 					<div>
 						<a href="/" class="footer-brand__title" data-site-title>{settings.siteTitle}</a>
@@ -88,9 +93,18 @@ const today = new Date();
 		<div class="footer-bottom">
 			<p class="footer-copy">
 				&copy; {today.getFullYear()} <span data-site-title>{settings.siteTitle}</span> &middot;{' '}
-				<span data-i18n="footer.rights">Independent technical publication.</span>
+				<span data-site-footer-rights>
+					{settings.footerRights || 'Independent technical publication.'}
+				</span>
 			</p>
-			<span class="footer-domain">netdan.dev</span>
+			<span class="footer-domain" data-site-footer-domain>
+				{settings.footerDomain || 'netdan.dev'}
+			</span>
 		</div>
+	</div>
+	<div class="cyber-status-bar" aria-hidden="true">
+		<span class="cyber-status-bar__stripes"></span>
+		<span class="cyber-status-bar__label">&gt; SYS // NETDAN.DEV  _</span>
+		<span class="cyber-status-bar__stripes cyber-status-bar__stripes--alt"></span>
 	</div>
 </footer>

@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import AuthorBioCard from '../../components/AuthorBioCard.astro';
 import AuthorByline from '../../components/AuthorByline.astro';
@@ -55,6 +56,9 @@ const otherLang: 'en' | 'es' = postLang === 'es' ? 'en' : 'es';
 const alternateUrl = post.translationSlug
 	? { lang: otherLang, href: `/blog/${post.translationSlug}/` }
 	: undefined;
+const coverIsGcs =
+	typeof post.coverImage === 'string' &&
+	post.coverImage.startsWith('https://storage.googleapis.com/');
 ---
 
 <BaseLayout
@@ -199,7 +203,31 @@ const alternateUrl = post.translationSlug
 		{
 			post.coverImage && (
 				<figure id="post-cover-wrap" class="article-hero">
-					<img id="post-cover-img" src={post.coverImage} alt={post.title} loading="eager" />
+					{coverIsGcs ? (
+						<Image
+							id="post-cover-img"
+							src={post.coverImage}
+							alt={post.title}
+							width={1040}
+							height={585}
+							format="webp"
+							quality={82}
+							loading="eager"
+							decoding="async"
+							fetchpriority="high"
+							data-build-src={post.coverImage}
+						/>
+					) : (
+						<img
+							id="post-cover-img"
+							src={post.coverImage}
+							alt={post.title}
+							loading="eager"
+							decoding="async"
+							fetchpriority="high"
+							data-build-src={post.coverImage}
+						/>
+					)}
 				</figure>
 			)
 		}
@@ -318,7 +346,10 @@ const alternateUrl = post.translationSlug
 
 			const coverImg = document.getElementById('post-cover-img') as HTMLImageElement | null;
 			if (coverImg && live.coverImage && isSafeCoverImageUrl(live.coverImage)) {
-				coverImg.src = live.coverImage;
+				if (live.coverImage !== coverImg.dataset.buildSrc) {
+					coverImg.src = live.coverImage;
+					coverImg.dataset.buildSrc = live.coverImage;
+				}
 				coverImg.alt = live.title;
 			}
 			const proseEl = document.getElementById('post-prose');
