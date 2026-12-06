@@ -100,14 +100,24 @@ export interface SiteSettings {
 	authorRole: string;
 	authorBio: string;
 	avatarUrl?: string;
+	faviconUrl?: string;
 	ogImageUrl?: string;
 	bannerUrl?: string;
+	footerRights?: string;
+	footerDomain?: string;
 	githubUrl: string;
 	linkedinUrl: string;
 	kofiUrl: string;
 	newsletterEnabled: boolean;
+	newsletterKicker?: string;
 	newsletterHeading: string;
 	newsletterDescription: string;
+	supportEnabled?: boolean;
+	supportKicker?: string;
+	supportHeading?: string;
+	supportDescription?: string;
+	supportCtaLabel?: string;
+	configYamlUrl?: string;
 	projects: ProjectItem[];
 	updatedAt?: string;
 }
@@ -459,7 +469,7 @@ export async function deleteAdminNewsletter(
 export async function uploadAdminMedia(
 	token: string,
 	file: File,
-	kind: 'avatar' | 'cover' | 'og' | 'banner' | 'post' = 'post',
+	kind: 'avatar' | 'favicon' | 'cover' | 'og' | 'banner' | 'post' = 'post',
 ): Promise<UploadMediaResponse> {
 	const form = new FormData();
 	form.append('kind', kind);

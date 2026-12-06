@@ -6,6 +6,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 	en: {
 		'skip.content': 'Skip to content',
 		'nav.home': 'Home',
+		'nav.sections': 'Sections',
 		'nav.archive': 'Archive',
 		'nav.projects': 'Projects',
 		'nav.about': 'About',
@@ -118,6 +119,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 	es: {
 		'skip.content': 'Ir al contenido',
 		'nav.home': 'Inicio',
+		'nav.sections': 'Secciones',
 		'nav.archive': 'Archivo',
 		'nav.projects': 'Proyectos',
 		'nav.about': 'Sobre mí',
@@ -245,8 +247,15 @@ const EN_COPY_TO_ES: Record<string, string> = {
 	'Living between systems, documenting practical Kubernetes, GitOps, Go services, cloud infrastructure, and homelab engineering.':
 		'Viviendo entre sistemas, documentando Kubernetes práctico, GitOps, servicios en Go, infraestructura en la nube e ingeniería de homelab.',
 	'Stay in the loop': 'Mantente al día',
+	'NEWSLETTER // DISPATCH': 'NEWSLETTER // DESPACHO',
 	'New deep dives on Kubernetes, GitOps, Go services, and homelab builds straight to your inbox. No spam, unsubscribe anytime.':
 		'Nuevas guías sobre Kubernetes, GitOps, servicios en Go y proyectos de homelab directo a tu correo. Sin spam, puedes cancelar cuando quieras.',
+	'Independent technical publication.': 'Publicación técnica independiente.',
+	'Independent technical writing': 'Escritura técnica independiente',
+	'Support Netrunner Dan': 'Apoya a Netrunner Dan',
+	'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.':
+		'Si estas guías sobre Kubernetes, Go y sistemas de homelab te ahorraron horas de depuración, puedes invitarme un café en Ko-fi.',
+	'Support on Ko-fi': 'Apoyar en Ko-fi',
 	Production: 'Producción',
 	Active: 'Activo',
 	Lab: 'Laboratorio',
@@ -273,10 +282,16 @@ const EN_COPY_TO_ES: Record<string, string> = {
 const AUTO_COPY_SELECTOR = [
 	'[data-site-tagline]',
 	'[data-site-description]',
+	'[data-site-footer-rights]',
 	'[data-site-author-role]',
 	'[data-site-author-bio]',
+	'[data-site-newsletter-kicker]',
 	'[data-site-newsletter-heading]',
 	'[data-site-newsletter-desc]',
+	'[data-site-support-kicker]',
+	'[data-site-support-heading]',
+	'[data-site-support-desc]',
+	'[data-site-support-cta]',
 	'[data-project-status]',
 	'[data-project-desc]',
 ].join(', ');

@@ -8,35 +8,26 @@ interface Props {
 }
 
 const settings = await getBuildSiteSettings();
-const hasCustomHeading = Astro.props.heading !== undefined;
-const hasCustomDesc = Astro.props.description !== undefined;
 const {
-	heading = `Support ${settings.siteTitle}`,
-	description = 'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.',
+	heading = settings.supportHeading || `Support ${settings.siteTitle}`,
+	description = settings.supportDescription ||
+		'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.',
 	compact = false,
 } = Astro.props;
+const kicker = settings.supportKicker || 'Independent technical writing';
+const ctaLabel = settings.supportCtaLabel || 'Support on Ko-fi';
 ---
 
-<aside class:list={['support-card', { 'support-card--compact': compact }]} aria-label="Support the author">
+<aside
+	class:list={['support-card', { 'support-card--compact': compact }]}
+	data-support-box
+	hidden={settings.supportEnabled === false}
+	aria-label="Support the author"
+>
 	<div class="support-card__body">
-		<p class="support-card__kicker" data-i18n="support.kicker">Independent technical writing</p>
-		<h2 class="support-card__title">
-			{hasCustomHeading ? (
-				heading
-			) : (
-				<>
-					<span data-lang-block="en">
-						Support <span data-site-title>{settings.siteTitle}</span>
-					</span>
-					<span data-lang-block="es" hidden>
-						Apoya a <span data-site-title>{settings.siteTitle}</span>
-					</span>
-				</>
-			)}
-		</h2>
-		<p class="support-card__desc" data-i18n={hasCustomDesc ? undefined : 'support.descDefault'}>
-			{description}
-		</p>
+		<p class="support-card__kicker" data-site-support-kicker>{kicker}</p>
+		<h2 class="support-card__title" data-site-support-heading>{heading}</h2>
+		<p class="support-card__desc" data-site-support-desc>{description}</p>
 	</div>
 	<a
 		class="btn btn-kofi"
@@ -52,6 +43,6 @@ const {
 			<line x1="10" x2="10" y1="2" y2="4"></line>
 			<line x1="14" x2="14" y1="2" y2="4"></line>
 		</svg>
-		<span data-i18n="support.cta">Support on Ko-fi</span>
+		<span data-site-support-cta>{ctaLabel}</span>
 	</a>
 </aside>

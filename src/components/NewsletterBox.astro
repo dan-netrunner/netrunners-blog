@@ -17,7 +17,9 @@ const settings = await getBuildSiteSettings();
 	aria-label="Email newsletter subscription"
 >
 	<div class="newsletter-card__copy">
-		<p class="newsletter-card__kicker" data-i18n="newsletter.kicker">NEWSLETTER // DISPATCH</p>
+		<p class="newsletter-card__kicker" data-site-newsletter-kicker>
+			{settings.newsletterKicker || 'NEWSLETTER // DISPATCH'}
+		</p>
 		<h2 class="newsletter-card__title" data-site-newsletter-heading>
 			{settings.newsletterHeading}
 		</h2>

@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { AUTHOR_AVATAR, AUTHOR_NAME, HAS_CUSTOM_PROFILE_PIC } from '../lib/author';
+import { AUTHOR_AVATAR, AUTHOR_NAME } from '../lib/author';
 import { getBuildSiteSettings } from '../lib/build-settings';
 import { isSafeExternalUrl } from '../lib/markdown';
 
@@ -20,9 +20,7 @@ const {
 } = Astro.props;
 
 const remoteAvatar =
-	!HAS_CUSTOM_PROFILE_PIC && settings.avatarUrl && isSafeExternalUrl(settings.avatarUrl)
-		? settings.avatarUrl
-		: '';
+	settings.avatarUrl && isSafeExternalUrl(settings.avatarUrl) ? settings.avatarUrl : '';
 ---
 
 {
@@ -48,7 +46,6 @@ const remoteAvatar =
 			class={className}
 			loading={loading}
 			data-site-avatar
-			data-local-avatar={HAS_CUSTOM_PROFILE_PIC ? 'true' : 'false'}
 		/>
 	)
 }
