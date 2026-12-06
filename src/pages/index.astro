@@ -32,6 +32,8 @@ const popularTags = Array.from(tagCounts.entries())
 	.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 	.slice(0, 12)
 	.map(([tag]) => tag);
+const showPopularTags = popularTags.length >= 3;
+const showRailSupport = posts.length >= 3;
 ---
 
 <BaseLayout title={settings.siteTitle} description={settings.siteDescription}>
@@ -145,15 +147,17 @@ const popularTags = Array.from(tagCounts.entries())
 		<!-- Band 2: Wide Bento Content Grid (Main Editorial Column + Sticky Utility Rail) -->
 		<div class="home-bento">
 			<div class="home-main">
-				<!-- Additional Latest posts (strictly excludes Hero post; hidden until 2+ posts exist) -->
+				<!-- Additional Latest posts (strictly excludes Hero post; header & block omitted until 2+ posts exist) -->
 				<section class="home-block home-latest" id="home-latest" data-hide-when-empty hidden={otherPosts.length === 0}>
-					<div class="section-header section-header--editorial">
-						<div>
-							<p class="section-kicker" data-i18n="home.latestKicker">02 // MORE ARTICLES</p>
-							<h2 class="section-heading" data-i18n="home.latest">Latest</h2>
+					{otherPosts.length > 0 && (
+						<div class="section-header section-header--editorial" data-home-latest-header>
+							<div>
+								<p class="section-kicker" data-i18n="home.latestKicker">02 // MORE ARTICLES</p>
+								<h2 class="section-heading" data-i18n="home.latest">Latest</h2>
+							</div>
+							<a class="section-link" href="/blog" data-i18n="home.allPosts">All posts &rarr;</a>
 						</div>
-						<a class="section-link" href="/blog" data-i18n="home.allPosts">All posts &rarr;</a>
-					</div>
+					)}
 					<PostList posts={otherPosts} layout="grid" excludeFeatured={true} showEmpty={false} />
 				</section>
 
@@ -223,35 +227,6 @@ const popularTags = Array.from(tagCounts.entries())
 
 			<!-- Right Sticky Utility Rail -->
 			<aside class="home-rail" aria-label="Publication sidebar">
-				<!-- Quick Search Widget -->
-				<div class="rail-widget rail-widget--search">
-					<button
-						type="button"
-						class="rail-search-btn"
-						data-cmdk-trigger
-						title="Search posts and projects (Ctrl+K or ⌘K)"
-					>
-						<svg
-							width="15"
-							height="15"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<circle cx="11" cy="11" r="8"></circle>
-							<path d="m21 21-4.3-4.3"></path>
-						</svg>
-						<span class="rail-search-btn__text" data-i18n="rail.searchPlaceholder">
-							Search articles, tags...
-						</span>
-						<kbd class="cmdk-kbd" aria-hidden="true">⌘K</kbd>
-					</button>
-				</div>
-
 				<!-- Author Identity Widget -->
 				<section class="rail-widget rail-author" aria-label="About the author">
 					<div class="rail-author__head">
@@ -331,42 +306,48 @@ const popularTags = Array.from(tagCounts.entries())
 						</li>
 					</ul>
 
-					<div class="rail-tags-wrap" id="rail-tags-wrap" hidden={popularTags.length === 0}>
-						<p class="rail-widget__sub" data-i18n="rail.tags">Popular Tags</p>
-						<div class="rail-tags" id="rail-tags">
-							{popularTags.map((tag) => (
-								<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
-									#{tag}
-								</a>
-							))}
-						</div>
+					<div class="rail-tags-wrap" id="rail-tags-wrap" hidden={!showPopularTags}>
+						{showPopularTags && (
+							<>
+								<p class="rail-widget__sub" data-i18n="rail.tags">Popular Tags</p>
+								<div class="rail-tags" id="rail-tags">
+									{popularTags.map((tag) => (
+										<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
+											#{tag}
+										</a>
+									))}
+								</div>
+							</>
+						)}
 					</div>
 				</section>
 
-				<!-- Compact Ko-fi Support Widget -->
-				<section class="rail-widget rail-support" aria-label="Support the publication">
-					<p class="support-card__kicker" data-i18n="support.kicker">Independent technical writing</p>
-					<h2 class="rail-widget__title" data-i18n="rail.supportTitle">Support the Lab</h2>
-					<p class="rail-support__desc" data-i18n="rail.supportDesc">
-						Independent DevOps &amp; homelab guides. Buy me a coffee on Ko-fi.
-					</p>
-					<a
-						class="btn btn-kofi btn-block"
-						href={settings.kofiUrl || 'https://ko-fi.com/netdan'}
-						data-site-kofi
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
-							<path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
-							<line x1="6" x2="6" y1="2" y2="4"></line>
-							<line x1="10" x2="10" y1="2" y2="4"></line>
-							<line x1="14" x2="14" y1="2" y2="4"></line>
-						</svg>
-						<span data-i18n="support.cta">Support on Ko-fi</span>
-					</a>
-				</section>
+				<!-- Compact Ko-fi Support Widget (shown once 3+ articles are published) -->
+				{showRailSupport && (
+					<section class="rail-widget rail-support" aria-label="Support the publication">
+						<p class="support-card__kicker" data-i18n="support.kicker">Independent technical writing</p>
+						<h2 class="rail-widget__title" data-i18n="rail.supportTitle">Support the Lab</h2>
+						<p class="rail-support__desc" data-i18n="rail.supportDesc">
+							Independent DevOps &amp; homelab guides. Buy me a coffee on Ko-fi.
+						</p>
+						<a
+							class="btn btn-kofi btn-block"
+							href={settings.kofiUrl || 'https://ko-fi.com/netdan'}
+							data-site-kofi
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
+								<path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
+								<line x1="6" x2="6" y1="2" y2="4"></line>
+								<line x1="10" x2="10" y1="2" y2="4"></line>
+								<line x1="14" x2="14" y1="2" y2="4"></line>
+							</svg>
+							<span data-i18n="support.cta">Support on Ko-fi</span>
+						</a>
+					</section>
+				)}
 			</aside>
 		</div>
 
@@ -383,10 +364,45 @@ const popularTags = Array.from(tagCounts.entries())
 	function applyHeroFromPosts(remotePosts: BlogPostSummary[]) {
 		if (!remotePosts || remotePosts.length === 0) return;
 
-		// Hydrate sidebar popular tags from live posts
+		const activeLangNow = getSavedLang();
+
+		// Dynamically inject 02 // MORE ARTICLES header only when 2+ posts exist
+		const homeLatest = document.getElementById('home-latest');
+		if (homeLatest) {
+			const existingHeader = homeLatest.querySelector('[data-home-latest-header]');
+			if (remotePosts.length > 1) {
+				if (!existingHeader) {
+					const header = document.createElement('div');
+					header.className = 'section-header section-header--editorial';
+					header.setAttribute('data-home-latest-header', '');
+					const left = document.createElement('div');
+					const kicker = document.createElement('p');
+					kicker.className = 'section-kicker';
+					kicker.dataset.i18n = 'home.latestKicker';
+					kicker.textContent = activeLangNow === 'es' ? '02 // MÁS ARTÍCULOS' : '02 // MORE ARTICLES';
+					const h2 = document.createElement('h2');
+					h2.className = 'section-heading';
+					h2.dataset.i18n = 'home.latest';
+					h2.textContent = activeLangNow === 'es' ? 'Recientes' : 'Latest';
+					left.append(kicker, h2);
+					const allLink = document.createElement('a');
+					allLink.className = 'section-link';
+					allLink.href = '/blog';
+					allLink.dataset.i18n = 'home.allPosts';
+					allLink.textContent = activeLangNow === 'es' ? 'Todos los artículos →' : 'All posts →';
+					header.append(left, allLink);
+					homeLatest.prepend(header);
+				}
+				homeLatest.hidden = false;
+			} else {
+				existingHeader?.remove();
+				homeLatest.hidden = true;
+			}
+		}
+
+		// Hydrate sidebar popular tags only when at least 3 distinct tags exist
 		const railTagsWrap = document.getElementById('rail-tags-wrap');
-		const railTagsEl = document.getElementById('rail-tags');
-		if (railTagsWrap && railTagsEl) {
+		if (railTagsWrap) {
 			const counts = new Map<string, number>();
 			for (const p of remotePosts) {
 				for (const rawTag of p.tags || []) {
@@ -398,15 +414,29 @@ const popularTags = Array.from(tagCounts.entries())
 				.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 				.slice(0, 12)
 				.map(([t]) => t);
-			railTagsEl.innerHTML = '';
-			for (const tag of sorted) {
-				const a = document.createElement('a');
-				a.className = 'tag-pill';
-				a.href = `/blog?tag=${encodeURIComponent(tag)}`;
-				a.textContent = `#${tag}`;
-				railTagsEl.appendChild(a);
+
+			if (sorted.length < 3) {
+				railTagsWrap.innerHTML = '';
+				railTagsWrap.hidden = true;
+			} else {
+				railTagsWrap.innerHTML = '';
+				const sub = document.createElement('p');
+				sub.className = 'rail-widget__sub';
+				sub.dataset.i18n = 'rail.tags';
+				sub.textContent = activeLangNow === 'es' ? 'Etiquetas populares' : 'Popular Tags';
+				const list = document.createElement('div');
+				list.className = 'rail-tags';
+				list.id = 'rail-tags';
+				for (const tag of sorted) {
+					const a = document.createElement('a');
+					a.className = 'tag-pill';
+					a.href = `/blog?tag=${encodeURIComponent(tag)}`;
+					a.textContent = `#${tag}`;
+					list.appendChild(a);
+				}
+				railTagsWrap.append(sub, list);
+				railTagsWrap.hidden = false;
 			}
-			railTagsWrap.hidden = sorted.length === 0;
 		}
 
 		// Always pick the most recently published post (newest pubDate first)

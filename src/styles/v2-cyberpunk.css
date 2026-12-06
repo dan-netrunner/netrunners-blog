@@ -791,6 +791,9 @@ body {
 	border: 1px solid var(--accent);
 	box-shadow: 0 28px 70px rgb(0 0 0 / 0.7), var(--neon-glow);
 }
+.cmdk-close-btn {
+	border-radius: 0;
+}
 .cmdk-item {
 	border-radius: 0;
 }

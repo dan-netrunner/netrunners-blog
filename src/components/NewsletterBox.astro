@@ -42,15 +42,16 @@ const settings = await getBuildSiteSettings();
 				placeholder="you@domain.com"
 				data-i18n-placeholder="newsletter.placeholder"
 			/>
-			<!-- Honeypot anti-spam field (visually hidden from humans) -->
-			<div class="hp-field" aria-hidden="true">
-				<label for={`newsletter-website-${source}`}>Website</label>
+			<!-- Honeypot anti-spam field (hidden from humans, screen readers, and browser autofill) -->
+			<div class="hp-field" aria-hidden="true" hidden>
 				<input
 					id={`newsletter-website-${source}`}
 					name="website"
 					type="text"
 					tabindex="-1"
-					autocomplete="off"
+					aria-hidden="true"
+					aria-label="Leave this field empty"
+					autocomplete="new-password"
 				/>
 			</div>
 			<button type="submit" class="btn btn-primary newsletter-form__btn" data-i18n="newsletter.subscribe">Subscribe</button>
