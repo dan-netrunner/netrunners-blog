@@ -54,13 +54,26 @@ function parseDateSafe(raw?: string | Date): Date {
 	return new Date();
 }
 
+async function fetchJsonWithRetry(url: string, attempts = 3): Promise<Response | null> {
+	for (let i = 0; i < attempts; i++) {
+		try {
+			const res = await fetch(url, {
+				headers: { Accept: 'application/json' },
+				signal: AbortSignal.timeout(12000),
+			});
+			if (res.ok) return res;
+			if (res.status >= 400 && res.status < 500) return res;
+		} catch {
+			// Retry transient timeout/network errors during static build
+		}
+	}
+	return null;
+}
+
 async function fetchRemoteList(): Promise<BuildPost[]> {
 	try {
-		const res = await fetch(`${API_BASE}/posts`, {
-			headers: { Accept: 'application/json' },
-			signal: AbortSignal.timeout(8000),
-		});
-		if (!res.ok) return [];
+		const res = await fetchJsonWithRetry(`${API_BASE}/posts`);
+		if (!res || !res.ok) return [];
 		const data = (await res.json()) as {
 			posts?: Array<{
 				slug: string;
@@ -172,11 +185,8 @@ export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
 
 	const promise = (async () => {
 		try {
-			const res = await fetch(`${API_BASE}/posts/${encodeURIComponent(slug)}`, {
-				headers: { Accept: 'application/json' },
-				signal: AbortSignal.timeout(8000),
-			});
-			if (!res.ok) return null;
+			const res = await fetchJsonWithRetry(`${API_BASE}/posts/${encodeURIComponent(slug)}`);
+			if (!res || !res.ok) return null;
 			const p = (await res.json()) as {
 				slug: string;
 				title: string;

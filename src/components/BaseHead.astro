@@ -1,7 +1,5 @@
 ---
-import '@fontsource/orbitron/700.css';
 import '@fontsource/orbitron/800.css';
-import '@fontsource/rajdhani/500.css';
 import '@fontsource/rajdhani/600.css';
 import '@fontsource/rajdhani/700.css';
 import '@fontsource/share-tech-mono/400.css';
@@ -123,17 +121,12 @@ const ogImageURL =
 <meta name="twitter:image" content={ogImageURL} />
 <meta name="twitter:image:alt" content={ogImageAlt || title} />
 
-<!-- Google AdSense (disabled on private/admin routes) -->
+<!-- Google AdSense (verification meta eager; script deferred until interaction/idle) -->
 {
 	!disableAds && (
 		<>
 			<meta name="google-adsense-account" content="ca-pub-6445574695035482" />
-			<script
-				is:inline
-				async
-				src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6445574695035482"
-				crossorigin="anonymous"
-			/>
+			<script is:inline defer src="/ads-init.js"></script>
 		</>
 	)
 }

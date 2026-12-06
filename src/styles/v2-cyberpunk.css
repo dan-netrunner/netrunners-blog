@@ -5,6 +5,26 @@
    Preserves the entire v1 layout structure; pure visual skin layer.
    ========================================================================== */
 
+/* Metric-matched local fallbacks to prevent CLS when Orbitron / Rajdhani swap in */
+@font-face {
+	font-family: 'Orbitron Fallback';
+	src: local('Arial Bold'), local('Roboto Bold'), local('Helvetica Neue Bold'), local('sans-serif');
+	font-weight: 700 800;
+	size-adjust: 118%;
+	ascent-override: 82%;
+	descent-override: 22%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Rajdhani Fallback';
+	src: local('Arial'), local('Roboto'), local('Helvetica Neue'), local('sans-serif');
+	font-weight: 500 700;
+	size-adjust: 86%;
+	ascent-override: 108%;
+	descent-override: 32%;
+	line-gap-override: 0%;
+}
+
 :root {
 	/* Hyper//Opulence (neokitsch) — Dark palette tokens */
 	--bg-dark: #0b0c0f;
@@ -117,8 +137,8 @@
 
 	/* Cyber Brutalism × Hyper//Opulence Geometry & Fonts */
 	--radius: 0px;
-	--font-display: 'Orbitron', 'Rajdhani', sans-serif;
-	--font-sans: 'Rajdhani', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--font-display: 'Orbitron', 'Orbitron Fallback', 'Rajdhani', sans-serif;
+	--font-sans: 'Rajdhani', 'Rajdhani Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	--font-prose: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 	--font-serif: var(--font-prose);
 	--font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -137,7 +157,7 @@
 /* ---- Atmospheric Cyber-Brutalist Grid Canvas (Light & Dark) ---- */
 body {
 	font-size: 1.03rem;
-	font-weight: 500;
+	font-weight: 600;
 	letter-spacing: 0.01em;
 	background-color: var(--bg);
 	background-image:
