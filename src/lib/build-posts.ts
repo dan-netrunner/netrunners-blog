@@ -38,9 +38,10 @@ export interface BuildPost {
 	source: 'api' | 'local';
 }
 
-const API_BASE = (
-	import.meta.env.PUBLIC_API_BASE_URL || 'https://api.netdan.dev/blog/v1'
-).replace(/\/+$/, '');
+const API_BASE = (import.meta.env.PUBLIC_API_BASE_URL || 'https://api.netdan.dev/blog/v1').replace(
+	/\/+$/,
+	'',
+);
 
 let cachedBuildPosts: Promise<BuildPost[]> | null = null;
 const cachedDetails = new Map<string, Promise<BuildPost | null>>();
@@ -112,11 +113,11 @@ async function fetchRemoteList(): Promise<BuildPost[]> {
 				translationSlug:
 					p.translationSlug && isValidSlug(p.translationSlug) ? p.translationSlug : undefined,
 				tags: Array.isArray(p.tags) ? p.tags : [],
-				coverImage:
-					p.coverImage && isSafeCoverImageUrl(p.coverImage) ? p.coverImage : undefined,
+				coverImage: p.coverImage && isSafeCoverImageUrl(p.coverImage) ? p.coverImage : undefined,
 				coverAlt: p.coverAlt?.trim() || undefined,
 				series: p.series?.trim() || undefined,
-				seriesOrder: typeof p.seriesOrder === 'number' && p.seriesOrder > 0 ? p.seriesOrder : undefined,
+				seriesOrder:
+					typeof p.seriesOrder === 'number' && p.seriesOrder > 0 ? p.seriesOrder : undefined,
 				featured: Boolean(p.featured),
 				pubDate: parseDateSafe(p.pubDate),
 				updatedAt: p.updatedAt ? parseDateSafe(p.updatedAt) : undefined,
@@ -163,9 +164,7 @@ export function getBuildPosts(): Promise<BuildPost[]> {
 			bySlug.set(post.slug, post);
 		}
 
-		return Array.from(bySlug.values()).sort(
-			(a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
-		);
+		return Array.from(bySlug.values()).sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
 	};
 
 	if (import.meta.env.DEV) {
@@ -224,11 +223,11 @@ export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
 				translationSlug:
 					p.translationSlug && isValidSlug(p.translationSlug) ? p.translationSlug : undefined,
 				tags: Array.isArray(p.tags) ? p.tags : [],
-				coverImage:
-					p.coverImage && isSafeCoverImageUrl(p.coverImage) ? p.coverImage : undefined,
+				coverImage: p.coverImage && isSafeCoverImageUrl(p.coverImage) ? p.coverImage : undefined,
 				coverAlt: p.coverAlt?.trim() || undefined,
 				series: p.series?.trim() || undefined,
-				seriesOrder: typeof p.seriesOrder === 'number' && p.seriesOrder > 0 ? p.seriesOrder : undefined,
+				seriesOrder:
+					typeof p.seriesOrder === 'number' && p.seriesOrder > 0 ? p.seriesOrder : undefined,
 				featured: Boolean(p.featured),
 				pubDate: parseDateSafe(p.pubDate),
 				updatedAt: p.updatedAt ? parseDateSafe(p.updatedAt) : undefined,

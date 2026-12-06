@@ -20,9 +20,7 @@ function createTurndown(): TurndownService {
 	td.addRule('fencedCodeBlockWithLang', {
 		filter(node) {
 			return (
-				node.nodeName === 'PRE' &&
-				node.firstChild !== null &&
-				node.firstChild.nodeName === 'CODE'
+				node.nodeName === 'PRE' && node.firstChild !== null && node.firstChild.nodeName === 'CODE'
 			);
 		},
 		replacement(_content, node) {
@@ -182,7 +180,10 @@ export function createRichPostEditor(opts: RichPostEditorOptions): RichPostEdito
 					editor.chain().focus().toggleCodeBlock().run();
 					break;
 				case 'codefile': {
-					const path = window.prompt('Filename / path (e.g. k8s/cilium-values.yaml):', 'k8s/cilium-values.yaml');
+					const path = window.prompt(
+						'Filename / path (e.g. k8s/cilium-values.yaml):',
+						'k8s/cilium-values.yaml',
+					);
 					if (!path || !path.trim()) return;
 					const cleanPath = path.trim();
 					const ext = (cleanPath.split('.').pop() || '').toLowerCase();
@@ -201,8 +202,12 @@ export function createRichPostEditor(opts: RichPostEditorOptions): RichPostEdito
 						tf: 'hcl',
 						dockerfile: 'dockerfile',
 					};
-					const lang = langMap[ext] || (cleanPath.toLowerCase().includes('dockerfile') ? 'dockerfile' : 'yaml');
-					const commentPrefix = ['go', 'ts', 'tsx', 'js', 'json', 'rust', 'rs'].includes(lang) ? '//' : '#';
+					const lang =
+						langMap[ext] ||
+						(cleanPath.toLowerCase().includes('dockerfile') ? 'dockerfile' : 'yaml');
+					const commentPrefix = ['go', 'ts', 'tsx', 'js', 'json', 'rust', 'rs'].includes(lang)
+						? '//'
+						: '#';
 					editor
 						.chain()
 						.focus()

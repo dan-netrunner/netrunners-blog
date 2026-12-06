@@ -19,7 +19,9 @@ const settings = await getBuildSiteSettings();
 	<div class="author-card">
 		<AuthorAvatar size={84} class="author-card__avatar" />
 		<div class="author-card__info">
-			<p class="author-card__name" data-site-author-name>{settings.authorName}</p>
+			<p class="author-card__name" data-site-author-name>
+				{settings.authorName}
+			</p>
 			<p class="author-card__meta">
 				<code data-site-author-handle>{settings.authorHandle}</code> &middot;{' '}
 				<span data-site-author-role>{settings.authorRole}</span> &middot;{' '}
@@ -61,30 +63,39 @@ const settings = await getBuildSiteSettings();
 			Bienvenido a <span data-site-title>{settings.siteTitle}</span>
 		</span>
 	</h2>
-	<p data-site-author-bio>
-		{settings.authorBio}
-	</p>
+	<p data-site-author-bio>{settings.authorBio}</p>
 
 	<div data-lang-block="en">
 		<h2>What you’ll find here</h2>
 		<ul>
 			<li>
-				<strong><a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:</strong> Deep dives on
-				Kubernetes, GitOps (Flux CD), Cilium &amp; Gateway API, DevSecOps, HashiCorp Vault, External
-				Secrets, CI/CD, and observability.
+				<strong>
+					<a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:
+				</strong>{' '}
+				Deep dives on Kubernetes, GitOps (Flux CD), Cilium &amp; Gateway API, DevSecOps, HashiCorp
+				Vault, External Secrets, CI/CD, and observability.
 			</li>
 			<li>
-				<strong><a href="/sections/systems-lab/">Systems Lab</a>:</strong> Practical homelab builds,
-				Talos Linux, Rook-Ceph, NetBird/Tailscale mesh networking, architecture diagrams, and
-				open-source tooling like <a href="https://night-city-ui.netdan.dev/">Night City UI</a>.
+				<strong>
+					<a href="/sections/systems-lab/">Systems Lab</a>:
+				</strong>{' '}
+				Practical homelab builds, Talos Linux, Rook-Ceph, NetBird/Tailscale mesh networking,
+				architecture diagrams, and open-source tooling like{' '}
+				<a href="https://night-city-ui.netdan.dev/">Night City UI</a>.
 			</li>
 			<li>
-				<strong><a href="/sections/pills/">Pills</a>:</strong> Quick CLI tricks, architecture sketches,
-				Kubernetes study notes, and behind-the-scenes lab experiments.
+				<strong>
+					<a href="/sections/pills/">Pills</a>:
+				</strong>{' '}
+				Quick CLI tricks, architecture sketches, Kubernetes study notes, and behind-the-scenes lab
+				experiments.
 			</li>
 			<li>
-				<strong><a href="/projects">Projects &amp; Lab</a>:</strong> Production gateways, Go
-				microservices, and open-source utilities actively maintained on GitHub.
+				<strong>
+					<a href="/projects">Projects &amp; Lab</a>:
+				</strong>{' '}
+				Production gateways, Go microservices, and open-source utilities actively maintained on
+				GitHub.
 			</li>
 		</ul>
 
@@ -118,30 +129,40 @@ const settings = await getBuildSiteSettings();
 		<h2>Qué encontrarás aquí</h2>
 		<ul>
 			<li>
-				<strong><a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:</strong> Guías prácticas
-				sobre Kubernetes, GitOps (Flux CD), Cilium y Gateway API, DevSecOps, HashiCorp Vault, External
-				Secrets, CI/CD y observabilidad.
+				<strong>
+					<a href="/sections/devops-and-cloud/">DevOps &amp; Cloud</a>:
+				</strong>{' '}
+				Guías prácticas sobre Kubernetes, GitOps (Flux CD), Cilium y Gateway API, DevSecOps,
+				HashiCorp Vault, External Secrets, CI/CD y observabilidad.
 			</li>
 			<li>
-				<strong><a href="/sections/systems-lab/">Systems Lab</a>:</strong> Proyectos reales de homelab,
-				Talos Linux, Rook-Ceph, redes mesh con NetBird/Tailscale, diagramas de arquitectura y
-				herramientas open-source como{' '}
+				<strong>
+					<a href="/sections/systems-lab/">Systems Lab</a>:
+				</strong>{' '}
+				Proyectos reales de homelab, Talos Linux, Rook-Ceph, redes mesh con NetBird/Tailscale,
+				diagramas de arquitectura y herramientas open-source como{' '}
 				<a href="https://night-city-ui.netdan.dev/">Night City UI</a>.
 			</li>
 			<li>
-				<strong><a href="/sections/pills/">Pills</a>:</strong> Trucos rápidos de CLI, esquemas de
-				arquitectura, notas de estudio de Kubernetes y experimentos de laboratorio entre bastidores.
+				<strong>
+					<a href="/sections/pills/">Pills</a>:
+				</strong>{' '}
+				Trucos rápidos de CLI, esquemas de arquitectura, notas de estudio de Kubernetes y
+				experimentos de laboratorio entre bastidores.
 			</li>
 			<li>
-				<strong><a href="/projects">Proyectos y Lab</a>:</strong> Gateways en producción, microservicios
-				en Go y utilidades open-source mantenidas activamente en GitHub.
+				<strong>
+					<a href="/projects">Proyectos y Lab</a>:
+				</strong>{' '}
+				Gateways en producción, microservicios en Go y utilidades open-source mantenidas activamente
+				en GitHub.
 			</li>
 		</ul>
 
 		<h2>Conectar y apoyar</h2>
 		<p>
-			¿Buscas consultoría en DevOps / Kubernetes, una revisión de arquitectura o quieres colaborar en
-			un artículo? Conecta conmigo en{' '}
+			¿Buscas consultoría en DevOps / Kubernetes, una revisión de arquitectura o quieres colaborar
+			en un artículo? Conecta conmigo en{' '}
 			<a
 				href={settings.githubUrl || 'https://github.com/dan-netrunner'}
 				data-site-github

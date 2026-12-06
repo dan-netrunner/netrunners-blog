@@ -21,7 +21,9 @@ const fallbackBanner =
 const heroImgSrc = latestPost?.coverImage || fallbackBanner;
 const heroImgAlt =
 	latestPost?.coverAlt ||
-	(latestPost?.title ? `${latestPost.title} — ${settings.siteTitle}` : `${settings.siteTitle} cover`);
+	(latestPost?.title
+		? `${latestPost.title} — ${settings.siteTitle}`
+		: `${settings.siteTitle} cover`);
 const isFallbackBanner = !latestPost?.coverImage;
 const isOptimizableHeroGcs = heroImgSrc.startsWith('https://storage.googleapis.com/');
 const nowItems = settings.nowItems ?? [];
@@ -54,10 +56,16 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 			<div class="home-masthead__main">
 				<h1 class="home-masthead__title">
 					<span data-site-title>{settings.siteTitle}</span>
-					<span class="home-masthead__sep" aria-hidden="true">//</span>
-					<span class="home-masthead__tagline" data-site-tagline>{settings.siteTagline}</span>
+					<span class="home-masthead__sep" aria-hidden="true">
+						//
+					</span>
+					<span class="home-masthead__tagline" data-site-tagline>
+						{settings.siteTagline}
+					</span>
 				</h1>
-				<p class="home-masthead__desc" data-site-description>{settings.siteDescription}</p>
+				<p class="home-masthead__desc" data-site-description>
+					{settings.siteDescription}
+				</p>
 			</div>
 			<div class="home-masthead__meta" aria-hidden="true">
 				<span class="pill pill--mono pill--live">SYS // ONLINE</span>
@@ -75,15 +83,21 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 			>
 				<div class="hero-card__body">
 					<div class="hero-card__eyebrow">
-						<span class="hero-card__kicker" data-i18n="home.featuredKicker">01 // LATEST ARTICLE</span>
+						<span class="hero-card__kicker" data-i18n="home.featuredKicker">
+							01 // LATEST ARTICLE
+						</span>
 						<span
 							class="pill pill--mono pill--lang"
 							id="hero-lang"
 							data-bilingual-badge={latestPost?.hasEs ? 'both' : (latestPost?.language ?? 'en')}
 						>
-							{latestPost?.hasEs ? 'Available in EN · ES' : (latestPost?.language ?? 'en').toUpperCase()}
+							{latestPost?.hasEs
+								? 'Available in EN · ES'
+								: (latestPost?.language ?? 'en').toUpperCase()}
 						</span>
-						<span class="pill pill--mono" id="hero-section">{latestPost?.section ?? 'General'}</span>
+						<span class="pill pill--mono" id="hero-section">
+							{latestPost?.section ?? 'General'}
+						</span>
 					</div>
 
 					<h2 class="hero-card__title">
@@ -132,10 +146,7 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 								{latestPost && <FormattedDate date={latestPost.pubDate} />}
 							</span>
 							<span>&middot;</span>
-							<span
-								id="hero-read-time"
-								data-read-minutes={latestPost?.readingMinutes ?? 1}
-							>
+							<span id="hero-read-time" data-read-minutes={latestPost?.readingMinutes ?? 1}>
 								{latestPost?.readingMinutes ?? 1} min read
 							</span>
 						</div>
@@ -181,14 +192,25 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 		<div class="home-bento">
 			<div class="home-main">
 				<!-- Additional Latest posts (strictly excludes Hero post; header & block omitted until 2+ posts exist) -->
-				<section class="home-block home-latest" id="home-latest" data-hide-when-empty hidden={otherPosts.length === 0}>
+				<section
+					class="home-block home-latest"
+					id="home-latest"
+					data-hide-when-empty
+					hidden={otherPosts.length === 0}
+				>
 					{otherPosts.length > 0 && (
 						<div class="section-header section-header--editorial" data-home-latest-header>
 							<div>
-								<p class="section-kicker" data-i18n="home.latestKicker">02 // MORE ARTICLES</p>
-								<h2 class="section-heading" data-i18n="home.latest">Latest</h2>
+								<p class="section-kicker" data-i18n="home.latestKicker">
+									02 // MORE ARTICLES
+								</p>
+								<h2 class="section-heading" data-i18n="home.latest">
+									Latest
+								</h2>
 							</div>
-							<a class="section-link" href="/blog" data-i18n="home.allPosts">All posts &rarr;</a>
+							<a class="section-link" href="/blog" data-i18n="home.allPosts">
+								All posts &rarr;
+							</a>
 						</div>
 					)}
 					<PostList posts={otherPosts} layout="grid" excludeFeatured={true} showEmpty={false} />
@@ -198,46 +220,50 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 				<section class="home-block home-sections" hidden={sections.length === 0}>
 					<div class="section-header section-header--editorial">
 						<div>
-							<p class="section-kicker" data-i18n="home.sectionsKicker">INDEX // SECTIONS</p>
-							<h2 class="section-heading" data-i18n="home.sections">Sections</h2>
+							<p class="section-kicker" data-i18n="home.sectionsKicker">
+								INDEX // SECTIONS
+							</p>
+							<h2 class="section-heading" data-i18n="home.sections">
+								Sections
+							</h2>
 						</div>
-						<a class="section-link" href="/blog" data-i18n="home.viewArchive">All posts &rarr;</a>
+						<a class="section-link" href="/blog" data-i18n="home.viewArchive">
+							All posts &rarr;
+						</a>
 					</div>
 					<div
 						class="section-grid section-grid--three"
 						data-site-home-sections
 						data-static-section-slugs={staticSectionSlugs}
 					>
-						{
-							sections.map((sec, idx) => {
-								const count = posts.filter((p) => p.section === sec.name).length;
-								const code = sec.code || `SEC // ${String(idx + 1).padStart(2, '0')}`;
-								return (
-									<article class="section-card">
-										<div class="section-card__top">
-											<span
-												class="pill pill--mono pill--accent"
-												data-count-section={sec.name}
-												data-static-count={count}
-												data-count-suffix="posts"
-												data-empty-label={code}
-											>
-												{count > 0 ? `${count} ${count === 1 ? 'post' : 'posts'}` : code}
-											</span>
-											<span class="section-card__arrow" aria-hidden="true">&rarr;</span>
-										</div>
-										<h3 class="section-card__title">
-											<a class="card-link" href={`/sections/${sec.slug}/`}>
-												{sec.name}
-											</a>
-										</h3>
-										<p class="section-card__desc">
-											{sec.description}
-										</p>
-									</article>
-								);
-							})
-						}
+						{sections.map((sec, idx) => {
+							const count = posts.filter((p) => p.section === sec.name).length;
+							const code = sec.code || `SEC // ${String(idx + 1).padStart(2, '0')}`;
+							return (
+								<article class="section-card">
+									<div class="section-card__top">
+										<span
+											class="pill pill--mono pill--accent"
+											data-count-section={sec.name}
+											data-static-count={count}
+											data-count-suffix="posts"
+											data-empty-label={code}
+										>
+											{count > 0 ? `${count} ${count === 1 ? 'post' : 'posts'}` : code}
+										</span>
+										<span class="section-card__arrow" aria-hidden="true">
+											&rarr;
+										</span>
+									</div>
+									<h3 class="section-card__title">
+										<a class="card-link" href={`/sections/${sec.slug}/`}>
+											{sec.name}
+										</a>
+									</h3>
+									<p class="section-card__desc">{sec.description}</p>
+								</article>
+							);
+						})}
 					</div>
 				</section>
 
@@ -250,10 +276,16 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 				>
 					<div class="section-header section-header--editorial">
 						<div>
-							<p class="section-kicker" data-i18n="home.projectsKicker">LAB // SELECTED PROJECTS</p>
-							<h2 class="section-heading" data-i18n="home.projectsLab">Projects &amp; Lab</h2>
+							<p class="section-kicker" data-i18n="home.projectsKicker">
+								LAB // SELECTED PROJECTS
+							</p>
+							<h2 class="section-heading" data-i18n="home.projectsLab">
+								Projects &amp; Lab
+							</h2>
 						</div>
-						<a class="section-link" href="/projects" data-i18n="home.allProjects">All projects &rarr;</a>
+						<a class="section-link" href="/projects" data-i18n="home.allProjects">
+							All projects &rarr;
+						</a>
 					</div>
 					<ProjectsGrid projects={settings.projects} maxItems={4} />
 				</section>
@@ -264,16 +296,28 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 				<!-- Author Identity Widget -->
 				<section class="rail-widget rail-author" aria-label="About the author">
 					<div class="rail-author__head">
-						<a href="/about" class="rail-author__avatar-link" aria-label={`About ${settings.authorName}`}>
+						<a
+							href="/about"
+							class="rail-author__avatar-link"
+							aria-label={`About ${settings.authorName}`}
+						>
 							<AuthorAvatar size={64} alt="" class="author-avatar author-avatar--round" />
 						</a>
 						<div class="rail-author__id">
-							<h2 class="rail-author__name" data-site-author-name>{settings.authorName}</h2>
-							<p class="rail-author__handle" data-site-author-handle>{settings.authorHandle}</p>
-							<span class="pill pill--mono pill--accent" data-site-author-role>{settings.authorRole}</span>
+							<h2 class="rail-author__name" data-site-author-name>
+								{settings.authorName}
+							</h2>
+							<p class="rail-author__handle" data-site-author-handle>
+								{settings.authorHandle}
+							</p>
+							<span class="pill pill--mono pill--accent" data-site-author-role>
+								{settings.authorRole}
+							</span>
 						</div>
 					</div>
-					<p class="rail-author__bio" data-site-author-bio>{settings.authorBio}</p>
+					<p class="rail-author__bio" data-site-author-bio>
+						{settings.authorBio}
+					</p>
 					<div class="rail-author__links">
 						<a
 							class="social-chip"
@@ -295,17 +339,27 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 						>
 							LinkedIn &#8599;
 						</a>
-						<a class="social-chip" href="/rss.xml">RSS</a>
+						<a class="social-chip" href="/rss.xml">
+							RSS
+						</a>
 					</div>
-					<a class="btn btn-outline btn-block rail-author__cta" href="/about" data-i18n="author.aboutLink">
+					<a
+						class="btn btn-outline btn-block rail-author__cta"
+						href="/about"
+						data-i18n="author.aboutLink"
+					>
 						About &rarr;
 					</a>
 				</section>
 
 				<!-- SYS // NOW Live Telemetry Widget (editable via /admin Site Settings) -->
 				<section class="rail-widget rail-now" aria-label="Current lab telemetry and stack">
-					<p class="rail-now__kicker" data-site-now-kicker>{settings.nowKicker || 'SYS // NOW'}</p>
-					<h2 class="rail-widget__title" data-site-now-heading>{settings.nowHeading || 'Lab Telemetry'}</h2>
+					<p class="rail-now__kicker" data-site-now-kicker>
+						{settings.nowKicker || 'SYS // NOW'}
+					</p>
+					<h2 class="rail-widget__title" data-site-now-heading>
+						{settings.nowHeading || 'Lab Telemetry'}
+					</h2>
 					<ul class="rail-now-list" data-site-now-list>
 						{nowItems.map((item) => (
 							<li class="rail-now-item">
@@ -321,7 +375,9 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 					<div class="rail-tags-wrap" id="rail-tags-wrap" hidden={!showPopularTags}>
 						{showPopularTags && (
 							<>
-								<p class="rail-widget__sub" data-i18n="rail.tags">Popular Tags</p>
+								<p class="rail-widget__sub" data-i18n="rail.tags">
+									Popular Tags
+								</p>
 								<div class="rail-tags" id="rail-tags">
 									{popularTags.map((tag) => (
 										<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
@@ -337,8 +393,12 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 				<!-- Compact Ko-fi Support Widget (shown once 3+ articles are published) -->
 				{showRailSupport && (
 					<section class="rail-widget rail-support" aria-label="Support the publication">
-						<p class="support-card__kicker" data-i18n="support.kicker">Independent technical writing</p>
-						<h2 class="rail-widget__title" data-i18n="rail.supportTitle">Support the Lab</h2>
+						<p class="support-card__kicker" data-i18n="support.kicker">
+							Independent technical writing
+						</p>
+						<h2 class="rail-widget__title" data-i18n="rail.supportTitle">
+							Support the Lab
+						</h2>
 						<p class="rail-support__desc" data-i18n="rail.supportDesc">
 							Independent DevOps &amp; homelab guides. Buy me a coffee on Ko-fi.
 						</p>
@@ -349,7 +409,17 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
 								<path d="M17 8h1a4 4 0 1 1 0 8h-1"></path>
 								<path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path>
 								<line x1="6" x2="6" y1="2" y2="4"></line>
@@ -391,7 +461,8 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 					const kicker = document.createElement('p');
 					kicker.className = 'section-kicker';
 					kicker.dataset.i18n = 'home.latestKicker';
-					kicker.textContent = activeLangNow === 'es' ? '02 // MÁS ARTÍCULOS' : '02 // MORE ARTICLES';
+					kicker.textContent =
+						activeLangNow === 'es' ? '02 // MÁS ARTÍCULOS' : '02 // MORE ARTICLES';
 					const h2 = document.createElement('h2');
 					h2.className = 'section-heading';
 					h2.dataset.i18n = 'home.latest';
@@ -505,7 +576,11 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 				: heroCandidate.description || '';
 		secEl.textContent = heroCandidate.section;
 		if (langEl) {
-			langEl.dataset.bilingualBadge = hasEs ? 'both' : heroCandidate.language === 'es' ? 'es' : 'en';
+			langEl.dataset.bilingualBadge = hasEs
+				? 'both'
+				: heroCandidate.language === 'es'
+					? 'es'
+					: 'en';
 			langEl.textContent = hasEs
 				? activeLang === 'es'
 					? 'Disponible en EN · ES'
@@ -551,7 +626,9 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 		const media = document.getElementById('hero-media');
 		const fallbackBanner = card.dataset.fallbackBanner || '';
 		if (media) {
-			const hasCover = Boolean(heroCandidate.coverImage && isSafeCoverImageUrl(heroCandidate.coverImage));
+			const hasCover = Boolean(
+				heroCandidate.coverImage && isSafeCoverImageUrl(heroCandidate.coverImage),
+			);
 			const nextSrc = hasCover ? heroCandidate.coverImage! : fallbackBanner;
 			if (nextSrc) {
 				media.classList.toggle('hero-card__media--brand', !hasCover);

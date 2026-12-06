@@ -10,11 +10,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 	<article class="article-wrap">
 		<header class="article-head">
 			<div class="post-card__meta">
-				<span class="pill" data-i18n="legal.badge">Legal</span>
+				<span class="pill" data-i18n="legal.badge">
+					Legal
+				</span>
 				<span>&middot;</span>
 				<span data-i18n="legal.updated">Last updated: December 2026</span>
 			</div>
-			<h1 class="article-title" data-i18n="privacy.title">Privacy Policy</h1>
+			<h1 class="article-title" data-i18n="privacy.title">
+				Privacy Policy
+			</h1>
 			<p class="article-subtitle" data-lang-block="en">
 				How {SITE_TITLE} (<code>netdan.dev</code>) handles visitor privacy, cookies, and third-party
 				advertising.
@@ -28,11 +32,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 		<div class="prose" data-lang-block="en">
 			<h2>1. Information We Collect</h2>
 			<p>
-				{SITE_TITLE} is a public technical publication. Reading articles does not require creating an
-				account or submitting personal information. Standard web server logs (such as anonymized IP
-				addresses, user agent, and requested paths) may be processed temporarily by our infrastructure
-				providers (Google Cloud, Firebase Hosting, and Cloudflare) to protect the site against abuse
-				and maintain availability.
+				{SITE_TITLE} is a public technical publication. Reading articles does not require creating
+				an account or submitting personal information. Standard web server logs (such as anonymized
+				IP addresses, user agent, and requested paths) may be processed temporarily by our
+				infrastructure providers (Google Cloud, Firebase Hosting, and Cloudflare) to protect the
+				site against abuse and maintain availability.
 			</p>
 			<p>
 				If you voluntarily subscribe to our email newsletter, we store only your email address and
@@ -60,15 +64,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			<ul>
 				<li>
 					You may opt out of Google Analytics measurement using the official{' '}
-					<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">
+					<a
+						href="https://tools.google.com/dlpage/gaoptout"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						Google Analytics Opt-out Browser Add-on
-					</a>.
+					</a>
+					.
 				</li>
 				<li>
 					You may opt out of personalized advertising at any time by visiting
 					<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
 						Google Ads Settings
-					</a>.
+					</a>
+					.
 				</li>
 				<li>
 					Learn more about how Google uses data from partner sites at
@@ -78,14 +88,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 						rel="noopener noreferrer"
 					>
 						Google Privacy &amp; Terms
-					</a>.
+					</a>
+					.
 				</li>
 			</ul>
 
 			<h2>4. External Links</h2>
 			<p>
-				Articles may link to external documentation, GitHub repositories, or third-party tools. We are
-				not responsible for the privacy practices of external websites.
+				Articles may link to external documentation, GitHub repositories, or third-party tools. We
+				are not responsible for the privacy practices of external websites.
 			</p>
 
 			<h2>5. Contact</h2>
@@ -98,48 +109,55 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 		<div class="prose" data-lang-block="es" hidden>
 			<h2>1. Información que recopilamos</h2>
 			<p>
-				{SITE_TITLE} es una publicación técnica pública. Leer artículos no requiere crear una cuenta ni
-				proporcionar datos personales. Los registros estándar del servidor web (como direcciones IP
-				anonimizadas, navegador y rutas solicitadas) pueden ser procesados temporalmente por nuestros
-				proveedores de infraestructura (Google Cloud, Firebase Hosting y Cloudflare) para proteger el
-				sitio contra abusos y mantener su disponibilidad.
+				{SITE_TITLE} es una publicación técnica pública. Leer artículos no requiere crear una cuenta
+				ni proporcionar datos personales. Los registros estándar del servidor web (como direcciones
+				IP anonimizadas, navegador y rutas solicitadas) pueden ser procesados temporalmente por
+				nuestros proveedores de infraestructura (Google Cloud, Firebase Hosting y Cloudflare) para
+				proteger el sitio contra abusos y mantener su disponibilidad.
 			</p>
 			<p>
 				Si te suscribes voluntariamente a nuestro boletín por correo electrónico, almacenamos
-				únicamente tu dirección de correo y la fecha de suscripción de forma privada en nuestra base de
-				datos con el único fin de notificarte sobre nuevos artículos. Nunca vendemos, alquilamos ni
-				compartimos los correos de suscriptores con terceros, y puedes solicitar tu eliminación en
-				cualquier momento desde la página de <a href="/contact">Contacto</a>.
+				únicamente tu dirección de correo y la fecha de suscripción de forma privada en nuestra base
+				de datos con el único fin de notificarte sobre nuevos artículos. Nunca vendemos, alquilamos
+				ni compartimos los correos de suscriptores con terceros, y puedes solicitar tu eliminación
+				en cualquier momento desde la página de <a href="/contact">Contacto</a>.
 			</p>
 
 			<h2>2. Almacenamiento local del navegador</h2>
 			<p>
 				Guardamos tu preferencia de tema claro/oscuro (<code>color-scheme</code>) y de idioma de la
-				interfaz (<code>netdan_lang</code>) en <code>localStorage</code> del navegador, y almacenamos
-				brevemente en caché los listados públicos de artículos en <code>sessionStorage</code> para
-				acelerar la navegación. Ninguno de estos datos contiene información personal identificable.
+				interfaz (<code>netdan_lang</code>) en <code>localStorage</code> del navegador, y
+				almacenamos brevemente en caché los listados públicos de artículos en{' '}
+				<code>sessionStorage</code> para acelerar la navegación. Ninguno de estos datos contiene
+				información personal identificable.
 			</p>
 
 			<h2>3. Analítica, Google AdSense y cookies de terceros</h2>
 			<p>
-				Este sitio utiliza <strong>Google Analytics 4</strong> (con anonimización de IP activada) para
-				medir tendencias agregadas de lectura —como artículos más leídos, fuentes de tráfico, idioma
-				preferido e interacciones— y <strong>Google AdSense</strong> para mostrar anuncios en las
-				páginas públicas. Google y sus socios pueden usar cookies o balizas web para medir el tráfico y
-				mostrar anuncios basados en tus visitas previas a este u otros sitios web.
+				Este sitio utiliza <strong>Google Analytics 4</strong> (con anonimización de IP activada)
+				para medir tendencias agregadas de lectura —como artículos más leídos, fuentes de tráfico,
+				idioma preferido e interacciones— y <strong>Google AdSense</strong> para mostrar anuncios en
+				las páginas públicas. Google y sus socios pueden usar cookies o balizas web para medir el
+				tráfico y mostrar anuncios basados en tus visitas previas a este u otros sitios web.
 			</p>
 			<ul>
 				<li>
 					Puedes desactivar la medición de Google Analytics mediante el{' '}
-					<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">
+					<a
+						href="https://tools.google.com/dlpage/gaoptout"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
 						Complemento de inhabilitación de Google Analytics
-					</a>.
+					</a>
+					.
 				</li>
 				<li>
 					Puedes desactivar la publicidad personalizada en cualquier momento visitando la{' '}
 					<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
 						Configuración de anuncios de Google
-					</a>.
+					</a>
+					.
 				</li>
 				<li>
 					Conoce más sobre cómo Google utiliza los datos de sitios asociados en{' '}
@@ -149,14 +167,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 						rel="noopener noreferrer"
 					>
 						Privacidad y Términos de Google
-					</a>.
+					</a>
+					.
 				</li>
 			</ul>
 
 			<h2>4. Enlaces externos</h2>
 			<p>
-				Los artículos pueden enlazar a documentación externa, repositorios de GitHub o herramientas de
-				terceros. No somos responsables de las prácticas de privacidad de sitios web externos.
+				Los artículos pueden enlazar a documentación externa, repositorios de GitHub o herramientas
+				de terceros. No somos responsables de las prácticas de privacidad de sitios web externos.
 			</p>
 
 			<h2>5. Contacto</h2>

@@ -13,7 +13,8 @@ const profilePicModules = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 const sortedKeys = Object.keys(profilePicModules).sort();
-const firstProfilePic = sortedKeys.length > 0 ? profilePicModules[sortedKeys[0]]?.default : undefined;
+const firstProfilePic =
+	sortedKeys.length > 0 ? profilePicModules[sortedKeys[0]]?.default : undefined;
 
 export const AUTHOR_AVATAR: ImageMetadata = firstProfilePic ?? fallbackAvatar;
 export const HAS_CUSTOM_PROFILE_PIC = Boolean(firstProfilePic);

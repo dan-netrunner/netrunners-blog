@@ -12,10 +12,16 @@ const settings = await getBuildSiteSettings();
 	<div class="author-bio-card__body">
 		<div class="author-bio-card__head">
 			<div>
-				<p class="author-bio-card__kicker" data-i18n="author.writtenBy">Written by</p>
+				<p class="author-bio-card__kicker" data-i18n="author.writtenBy">
+					Written by
+				</p>
 				<h2 class="author-bio-card__name">
-					<a href="/about" data-site-author-name>{settings.authorName}</a>
-					<span class="author-bio-card__handle" data-site-author-handle>{settings.authorHandle}</span>
+					<a href="/about" data-site-author-name>
+						{settings.authorName}
+					</a>
+					<span class="author-bio-card__handle" data-site-author-handle>
+						{settings.authorHandle}
+					</span>
 				</h2>
 			</div>
 			<div class="social-links">
@@ -39,10 +45,16 @@ const settings = await getBuildSiteSettings();
 				>
 					LinkedIn
 				</a>
-				<a class="btn btn-outline btn-sm" href="/about" data-i18n="author.aboutLink">About &rarr;</a>
+				<a class="btn btn-outline btn-sm" href="/about" data-i18n="author.aboutLink">
+					About &rarr;
+				</a>
 			</div>
 		</div>
-		<p class="author-bio-card__role" data-site-author-role>{settings.authorRole}</p>
-		<p class="author-bio-card__desc" data-site-author-bio>{settings.authorBio}</p>
+		<p class="author-bio-card__role" data-site-author-role>
+			{settings.authorRole}
+		</p>
+		<p class="author-bio-card__desc" data-site-author-bio>
+			{settings.authorBio}
+		</p>
 	</div>
 </section>

@@ -62,8 +62,7 @@
 			const langBtn = target.closest('#lang-toggle, [data-article-lang-btn]');
 			if (langBtn) {
 				const explicit = langBtn.getAttribute('data-article-lang-btn');
-				const nextLang =
-					explicit || (document.documentElement.lang === 'es' ? 'en' : 'es');
+				const nextLang = explicit || (document.documentElement.lang === 'es' ? 'en' : 'es');
 				window.gtag('event', 'language_switch', {
 					language: nextLang,
 					page_path: window.location.pathname,

@@ -5,12 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { AUTHOR_NAME } from '../lib/author';
 ---
 
-<BaseLayout
-	title="Sign in"
-	description="Restricted area"
-	noindex={true}
-	disableAds={true}
->
+<BaseLayout title="Sign in" description="Restricted area" noindex={true} disableAds={true}>
 	<div class="wrap admin-shell">
 		<!-- Checking session -->
 		<section id="admin-checking" class="admin-card admin-center" hidden>
@@ -29,10 +24,16 @@ import { AUTHOR_NAME } from '../lib/author';
 		<!-- Generic unauthorized screen -->
 		<section id="admin-denied" class="admin-card" hidden>
 			<h1>Access denied</h1>
-			<p id="denied-msg" class="admin-muted">You do not have permission to access this area.</p>
+			<p id="denied-msg" class="admin-muted">
+				You do not have permission to access this area.
+			</p>
 			<div class="admin-denied__actions">
-				<button id="btn-retry-login" type="button" class="btn btn-outline">Sign in</button>
-				<a href="/" class="btn btn-ghost">&larr; Home</a>
+				<button id="btn-retry-login" type="button" class="btn btn-outline">
+					Sign in
+				</button>
+				<a href="/" class="btn btn-ghost">
+					&larr; Home
+				</a>
 			</div>
 		</section>
 
@@ -52,16 +53,26 @@ import { AUTHOR_NAME } from '../lib/author';
 
 				<div class="admin-user-bar">
 					<div class="admin-nav-tabs" role="tablist" aria-label="Workspace">
-						<button id="nav-posts" type="button" class="filter-tab" aria-current="page">Posts</button>
-						<button id="nav-settings" type="button" class="filter-tab">Site Settings</button>
-						<button id="nav-newsletter" type="button" class="filter-tab">Newsletter</button>
-						<button id="nav-supporters" type="button" class="filter-tab">Supporters</button>
+						<button id="nav-posts" type="button" class="filter-tab" aria-current="page">
+							Posts
+						</button>
+						<button id="nav-settings" type="button" class="filter-tab">
+							Site Settings
+						</button>
+						<button id="nav-newsletter" type="button" class="filter-tab">
+							Newsletter
+						</button>
+						<button id="nav-supporters" type="button" class="filter-tab">
+							Supporters
+						</button>
 					</div>
 					<span class="pill pill--accent">Admin</span>
 					<a href="/blog" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
 						View blog &#8599;
 					</a>
-					<button id="btn-signout" type="button" class="btn btn-ghost">Sign out</button>
+					<button id="btn-signout" type="button" class="btn btn-ghost">
+						Sign out
+					</button>
 				</div>
 			</header>
 
@@ -71,17 +82,30 @@ import { AUTHOR_NAME } from '../lib/author';
 					<div>
 						<h2>Frontend &amp; Site Settings</h2>
 						<p class="admin-muted">
-							Update site title, description, author bio, social links, newsletter copy, and Projects
-							cards. Saved changes go live immediately via API hydration.
+							Update site title, description, author bio, social links, newsletter copy, and
+							Projects cards. Saved changes go live immediately via API hydration.
 						</p>
 					</div>
 					<div class="editor-actions">
-						<a id="link-config-yaml" href="https://storage.googleapis.com/netdan-blog-media/config/site-config.yaml" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" hidden>
+						<a
+							id="link-config-yaml"
+							href="https://storage.googleapis.com/netdan-blog-media/config/site-config.yaml"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="btn btn-ghost btn-sm"
+							hidden
+						>
 							Storage YAML &#8599;
 						</a>
-						<button id="btn-export-yaml" type="button" class="btn btn-outline">Export YAML</button>
-						<button id="btn-reload-settings" type="button" class="btn btn-outline">Reload</button>
-						<button id="btn-save-settings" type="button" class="btn btn-primary">Save settings</button>
+						<button id="btn-export-yaml" type="button" class="btn btn-outline">
+							Export YAML
+						</button>
+						<button id="btn-reload-settings" type="button" class="btn btn-outline">
+							Reload
+						</button>
+						<button id="btn-save-settings" type="button" class="btn btn-primary">
+							Save settings
+						</button>
 					</div>
 				</div>
 
@@ -103,7 +127,12 @@ import { AUTHOR_NAME } from '../lib/author';
 							</label>
 							<label class="admin-field">
 								<span>Footer Copyright Subtitle</span>
-								<input id="set-footer-rights" type="text" maxlength="160" placeholder="Independent technical publication." />
+								<input
+									id="set-footer-rights"
+									type="text"
+									maxlength="160"
+									placeholder="Independent technical publication."
+								/>
 							</label>
 							<label class="admin-field">
 								<span>Footer Right Domain Label</span>
@@ -121,11 +150,21 @@ import { AUTHOR_NAME } from '../lib/author';
 							</label>
 							<label class="admin-field">
 								<span>Handle</span>
-								<input id="set-author-handle" type="text" maxlength="40" placeholder="@netrunnerdan" />
+								<input
+									id="set-author-handle"
+									type="text"
+									maxlength="40"
+									placeholder="@netrunnerdan"
+								/>
 							</label>
 							<label class="admin-field editor-meta-wide">
 								<span>Role / Headline</span>
-								<input id="set-author-role" type="text" maxlength="80" placeholder="DevOps & Systems Engineer" />
+								<input
+									id="set-author-role"
+									type="text"
+									maxlength="80"
+									placeholder="DevOps & Systems Engineer"
+								/>
 							</label>
 							<label class="admin-field editor-meta-wide">
 								<span>Author Bio (Home hero &amp; article bio card)</span>
@@ -139,15 +178,30 @@ import { AUTHOR_NAME } from '../lib/author';
 						<div class="editor-meta-grid">
 							<label class="admin-field">
 								<span>GitHub URL (https://)</span>
-								<input id="set-github-url" type="url" maxlength="500" placeholder="https://github.com/dan-netrunner" />
+								<input
+									id="set-github-url"
+									type="url"
+									maxlength="500"
+									placeholder="https://github.com/dan-netrunner"
+								/>
 							</label>
 							<label class="admin-field">
 								<span>LinkedIn URL (https://)</span>
-								<input id="set-linkedin-url" type="url" maxlength="500" placeholder="https://www.linkedin.com/in/danmarqz/" />
+								<input
+									id="set-linkedin-url"
+									type="url"
+									maxlength="500"
+									placeholder="https://www.linkedin.com/in/danmarqz/"
+								/>
 							</label>
 							<label class="admin-field editor-meta-wide">
 								<span>Ko-fi URL (https://)</span>
-								<input id="set-kofi-url" type="url" maxlength="500" placeholder="https://ko-fi.com/netdan" />
+								<input
+									id="set-kofi-url"
+									type="url"
+									maxlength="500"
+									placeholder="https://ko-fi.com/netdan"
+								/>
 							</label>
 						</div>
 					</section>
@@ -161,7 +215,12 @@ import { AUTHOR_NAME } from '../lib/author';
 							</label>
 							<label class="admin-field">
 								<span>Newsletter Kicker</span>
-								<input id="set-newsletter-kicker" type="text" maxlength="80" placeholder="NEWSLETTER // DISPATCH" />
+								<input
+									id="set-newsletter-kicker"
+									type="text"
+									maxlength="80"
+									placeholder="NEWSLETTER // DISPATCH"
+								/>
 							</label>
 							<label class="admin-field">
 								<span>Newsletter Heading</span>
@@ -183,10 +242,17 @@ import { AUTHOR_NAME } from '../lib/author';
 							</label>
 							<label class="admin-field">
 								<span>Heading</span>
-								<input id="set-now-heading" type="text" maxlength="80" placeholder="Lab Telemetry" />
+								<input
+									id="set-now-heading"
+									type="text"
+									maxlength="80"
+									placeholder="Lab Telemetry"
+								/>
 							</label>
 							<label class="admin-field editor-meta-wide">
-								<span>Telemetry rows (one per line: <code>LABEL | Description | STATUS</code>, max 6)</span>
+								<span>
+									Telemetry rows (one per line: <code>LABEL | Description | STATUS</code>, max 6)
+								</span>
 								<textarea
 									id="set-now-items"
 									rows="4"
@@ -205,19 +271,39 @@ import { AUTHOR_NAME } from '../lib/author';
 							</label>
 							<label class="admin-field">
 								<span>Support Kicker</span>
-								<input id="set-support-kicker" type="text" maxlength="80" placeholder="Independent technical writing" />
+								<input
+									id="set-support-kicker"
+									type="text"
+									maxlength="80"
+									placeholder="Independent technical writing"
+								/>
 							</label>
 							<label class="admin-field">
 								<span>Support Heading</span>
-								<input id="set-support-heading" type="text" maxlength="100" placeholder="Support Netrunner Dan" />
+								<input
+									id="set-support-heading"
+									type="text"
+									maxlength="100"
+									placeholder="Support Netrunner Dan"
+								/>
 							</label>
 							<label class="admin-field">
 								<span>Support Button Label</span>
-								<input id="set-support-cta" type="text" maxlength="60" placeholder="Support on Ko-fi" />
+								<input
+									id="set-support-cta"
+									type="text"
+									maxlength="60"
+									placeholder="Support on Ko-fi"
+								/>
 							</label>
 							<label class="admin-field editor-meta-wide">
 								<span>Support Description</span>
-								<textarea id="set-support-desc" rows="2" maxlength="300" placeholder="If these deep dives saved you hours of debugging, you can buy me a coffee on Ko-fi."></textarea>
+								<textarea
+									id="set-support-desc"
+									rows="2"
+									maxlength="300"
+									placeholder="If these deep dives saved you hours of debugging, you can buy me a coffee on Ko-fi."
+								></textarea>
 							</label>
 						</div>
 					</section>
@@ -226,49 +312,117 @@ import { AUTHOR_NAME } from '../lib/author';
 						<div>
 							<h3 class="admin-settings-card__title">Brand &amp; Media Assets (Cloud Storage)</h3>
 							<p class="admin-muted">
-								Upload PNG, JPEG, WebP, or AVIF images (max 1.75 MB) directly to Cloud Storage or paste
-								any public https:// URL. Private originals stay out of the public Git repo.
+								Upload PNG, JPEG, WebP, or AVIF images (max 1.75 MB) directly to Cloud Storage or
+								paste any public https:// URL. Private originals stay out of the public Git repo.
 							</p>
 						</div>
 						<div class="editor-meta-grid">
 							<div class="admin-field">
 								<span>Author Avatar / Profile Photo URL</span>
 								<div class="admin-media-row">
-									<input id="set-avatar-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/avatar.png" />
-									<button id="btn-upload-avatar" type="button" class="btn btn-outline btn-sm">Upload</button>
-									<input id="file-upload-avatar" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+									<input
+										id="set-avatar-url"
+										type="url"
+										maxlength="500"
+										placeholder="https://storage.googleapis.com/netdan-blog-media/brand/avatar.png"
+									/>
+									<button id="btn-upload-avatar" type="button" class="btn btn-outline btn-sm">
+										Upload
+									</button>
+									<input
+										id="file-upload-avatar"
+										type="file"
+										accept="image/png,image/jpeg,image/webp,image/avif"
+										hidden
+									/>
 								</div>
-								<img id="preview-set-avatar" class="admin-media-thumb admin-media-thumb--avatar" alt="Avatar preview" hidden />
+								<img
+									id="preview-set-avatar"
+									class="admin-media-thumb admin-media-thumb--avatar"
+									alt="Avatar preview"
+									hidden
+								/>
 							</div>
 
 							<div class="admin-field">
 								<span>Favicon &amp; Header Brand Logo URL</span>
 								<div class="admin-media-row">
-									<input id="set-favicon-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/..." />
-									<button id="btn-upload-favicon" type="button" class="btn btn-outline btn-sm">Upload</button>
-									<input id="file-upload-favicon" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+									<input
+										id="set-favicon-url"
+										type="url"
+										maxlength="500"
+										placeholder="https://storage.googleapis.com/netdan-blog-media/brand/..."
+									/>
+									<button id="btn-upload-favicon" type="button" class="btn btn-outline btn-sm">
+										Upload
+									</button>
+									<input
+										id="file-upload-favicon"
+										type="file"
+										accept="image/png,image/jpeg,image/webp,image/avif"
+										hidden
+									/>
 								</div>
-								<img id="preview-set-favicon" class="admin-media-thumb admin-media-thumb--avatar" alt="Favicon preview" hidden />
+								<img
+									id="preview-set-favicon"
+									class="admin-media-thumb admin-media-thumb--avatar"
+									alt="Favicon preview"
+									hidden
+								/>
 							</div>
 
 							<div class="admin-field">
 								<span>Social / Open Graph Image URL</span>
 								<div class="admin-media-row">
-									<input id="set-og-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/og-default.png" />
-									<button id="btn-upload-og" type="button" class="btn btn-outline btn-sm">Upload</button>
-									<input id="file-upload-og" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+									<input
+										id="set-og-url"
+										type="url"
+										maxlength="500"
+										placeholder="https://storage.googleapis.com/netdan-blog-media/brand/og-default.png"
+									/>
+									<button id="btn-upload-og" type="button" class="btn btn-outline btn-sm">
+										Upload
+									</button>
+									<input
+										id="file-upload-og"
+										type="file"
+										accept="image/png,image/jpeg,image/webp,image/avif"
+										hidden
+									/>
 								</div>
-								<img id="preview-set-og" class="admin-media-thumb" alt="Open Graph preview" hidden />
+								<img
+									id="preview-set-og"
+									class="admin-media-thumb"
+									alt="Open Graph preview"
+									hidden
+								/>
 							</div>
 
 							<div class="admin-field">
 								<span>Brand Banner Image URL</span>
 								<div class="admin-media-row">
-									<input id="set-banner-url" type="url" maxlength="500" placeholder="https://storage.googleapis.com/netdan-blog-media/brand/banner-social.png" />
-									<button id="btn-upload-banner" type="button" class="btn btn-outline btn-sm">Upload</button>
-									<input id="file-upload-banner" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+									<input
+										id="set-banner-url"
+										type="url"
+										maxlength="500"
+										placeholder="https://storage.googleapis.com/netdan-blog-media/brand/banner-social.png"
+									/>
+									<button id="btn-upload-banner" type="button" class="btn btn-outline btn-sm">
+										Upload
+									</button>
+									<input
+										id="file-upload-banner"
+										type="file"
+										accept="image/png,image/jpeg,image/webp,image/avif"
+										hidden
+									/>
 								</div>
-								<img id="preview-set-banner" class="admin-media-thumb" alt="Banner preview" hidden />
+								<img
+									id="preview-set-banner"
+									class="admin-media-thumb"
+									alt="Banner preview"
+									hidden
+								/>
 							</div>
 						</div>
 					</section>
@@ -278,12 +432,14 @@ import { AUTHOR_NAME } from '../lib/author';
 							<div>
 								<h3 class="admin-settings-card__title">Sections &amp; Posts Index (CRUD)</h3>
 								<p class="admin-muted">
-									Rename the all-posts page label (e.g. "Posts" instead of "Archive") and create, rename,
-									reorder, or remove blog sections (max 12). Renaming a section automatically updates
-									existing posts; removing one moves its posts to General.
+									Rename the all-posts page label (e.g. "Posts" instead of "Archive") and create,
+									rename, reorder, or remove blog sections (max 12). Renaming a section
+									automatically updates existing posts; removing one moves its posts to General.
 								</p>
 							</div>
-							<button id="btn-add-section" type="button" class="btn btn-outline">+ Add section</button>
+							<button id="btn-add-section" type="button" class="btn btn-outline">
+								+ Add section
+							</button>
 						</div>
 						<div class="editor-meta-grid">
 							<label class="admin-field">
@@ -292,7 +448,12 @@ import { AUTHOR_NAME } from '../lib/author';
 							</label>
 							<label class="admin-field">
 								<span>All-Posts Label (Español)</span>
-								<input id="set-archive-label-es" type="text" maxlength="40" placeholder="Artículos" />
+								<input
+									id="set-archive-label-es"
+									type="text"
+									maxlength="40"
+									placeholder="Artículos"
+								/>
 							</label>
 						</div>
 						<div id="settings-sections-list" class="admin-projects-list"></div>
@@ -302,9 +463,13 @@ import { AUTHOR_NAME } from '../lib/author';
 						<div class="admin-supporters-head">
 							<div>
 								<h3 class="admin-settings-card__title">Projects &amp; Systems Lab Cards</h3>
-								<p class="admin-muted">Displayed on Home (top 4) and the dedicated /projects page (max 12).</p>
+								<p class="admin-muted">
+									Displayed on Home (top 4) and the dedicated /projects page (max 12).
+								</p>
 							</div>
-							<button id="btn-add-project" type="button" class="btn btn-outline">+ Add project</button>
+							<button id="btn-add-project" type="button" class="btn btn-outline">
+								+ Add project
+							</button>
 						</div>
 						<div id="settings-projects-list" class="admin-projects-list"></div>
 					</section>
@@ -319,8 +484,12 @@ import { AUTHOR_NAME } from '../lib/author';
 						<p class="admin-muted">Private list of opted-in email subscribers from netdan.dev.</p>
 					</div>
 					<div class="editor-actions">
-						<button id="btn-export-newsletter" type="button" class="btn btn-outline">Export CSV</button>
-						<button id="btn-refresh-newsletter" type="button" class="btn btn-outline">Refresh</button>
+						<button id="btn-export-newsletter" type="button" class="btn btn-outline">
+							Export CSV
+						</button>
+						<button id="btn-refresh-newsletter" type="button" class="btn btn-outline">
+							Refresh
+						</button>
 					</div>
 				</div>
 				<div id="newsletter-totals" class="admin-supporters-totals"></div>
@@ -333,7 +502,9 @@ import { AUTHOR_NAME } from '../lib/author';
 						<h2>Ko-fi Supporters</h2>
 						<p class="admin-muted">Donations, memberships, and shop orders recorded via webhook.</p>
 					</div>
-					<button id="btn-refresh-supporters" type="button" class="btn btn-outline">Refresh</button>
+					<button id="btn-refresh-supporters" type="button" class="btn btn-outline">
+						Refresh
+					</button>
 				</div>
 				<div id="supporters-totals" class="admin-supporters-totals"></div>
 				<div id="admin-supporters-list" class="admin-supporters-list"></div>
@@ -358,7 +529,12 @@ import { AUTHOR_NAME } from '../lib/author';
 						</label>
 
 						<div class="admin-filter-pills" role="tablist" aria-label="Filter by status">
-							<button type="button" class="admin-filter-pill" data-status-filter="all" aria-current="page">
+							<button
+								type="button"
+								class="admin-filter-pill"
+								data-status-filter="all"
+								aria-current="page"
+							>
 								All <span id="count-all">0</span>
 							</button>
 							<button type="button" class="admin-filter-pill" data-status-filter="published">
@@ -377,19 +553,38 @@ import { AUTHOR_NAME } from '../lib/author';
 				<div class="admin-editor" id="admin-editor">
 					<div class="editor-topbar">
 						<div class="editor-mode-tabs" role="tablist" aria-label="Editor view mode">
-							<button id="tab-write" type="button" class="filter-tab" aria-current="page">Write</button>
-							<button id="tab-preview" type="button" class="filter-tab">Preview</button>
-							<button id="tab-split" type="button" class="filter-tab editor-split-btn">Split</button>
+							<button id="tab-write" type="button" class="filter-tab" aria-current="page">
+								Write
+							</button>
+							<button id="tab-preview" type="button" class="filter-tab">
+								Preview
+							</button>
+							<button id="tab-split" type="button" class="filter-tab editor-split-btn">
+								Split
+							</button>
 						</div>
 
 						<div class="editor-actions">
 							<span id="editor-status" class="admin-muted" aria-live="polite"></span>
-							<a id="btn-view-live" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" hidden>
+							<a
+								id="btn-view-live"
+								href="#"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="btn btn-ghost"
+								hidden
+							>
 								View live &#8599;
 							</a>
-							<button id="btn-delete" type="button" class="btn btn-danger-ghost" hidden>Delete</button>
-							<button id="btn-save-draft" type="button" class="btn btn-outline">Save draft</button>
-							<button id="btn-publish" type="button" class="btn btn-primary">Publish</button>
+							<button id="btn-delete" type="button" class="btn btn-danger-ghost" hidden>
+								Delete
+							</button>
+							<button id="btn-save-draft" type="button" class="btn btn-outline">
+								Save draft
+							</button>
+							<button id="btn-publish" type="button" class="btn btn-primary">
+								Publish
+							</button>
 						</div>
 					</div>
 
@@ -397,8 +592,12 @@ import { AUTHOR_NAME } from '../lib/author';
 					<div id="autosave-banner" class="autosave-banner" hidden>
 						<span>Found an unsaved local draft from your browser.</span>
 						<div class="autosave-banner__actions">
-							<button id="btn-restore-autosave" type="button" class="btn btn-outline">Restore</button>
-							<button id="btn-discard-autosave" type="button" class="btn btn-ghost">Discard</button>
+							<button id="btn-restore-autosave" type="button" class="btn btn-outline">
+								Restore
+							</button>
+							<button id="btn-discard-autosave" type="button" class="btn btn-ghost">
+								Discard
+							</button>
 						</div>
 					</div>
 
@@ -409,10 +608,12 @@ import { AUTHOR_NAME } from '../lib/author';
 							<div class="editor-lang-bar">
 								<div class="editor-lang-tabs" role="tablist" aria-label="Post language version">
 									<button id="lang-tab-en" type="button" class="filter-tab" aria-current="page">
-										English (EN) <span id="lang-dot-en" class="lang-tab-dot" aria-hidden="true"></span>
+										English (EN){' '}
+										<span id="lang-dot-en" class="lang-tab-dot" aria-hidden="true"></span>
 									</button>
 									<button id="lang-tab-es" type="button" class="filter-tab">
-										Español (ES) <span id="lang-dot-es" class="lang-tab-dot" aria-hidden="true"></span>
+										Español (ES){' '}
+										<span id="lang-dot-es" class="lang-tab-dot" aria-hidden="true"></span>
 									</button>
 								</div>
 								<span id="editor-lang-hint" class="admin-muted">
@@ -437,8 +638,12 @@ import { AUTHOR_NAME } from '../lib/author';
 								autocomplete="off"
 							/>
 							<div class="editor-seo-meters" id="editor-seo-meters" aria-live="polite">
-								<span class="seo-meter" id="seo-meter-title">SEO Title: 0 chars (ideal 50–60)</span>
-								<span class="seo-meter" id="seo-meter-desc">Meta Desc: 0 chars (ideal 120–155 · social ≤125)</span>
+								<span class="seo-meter" id="seo-meter-title">
+									SEO Title: 0 chars (ideal 50–60)
+								</span>
+								<span class="seo-meter" id="seo-meter-desc">
+									Meta Desc: 0 chars (ideal 120–155 · social ≤125)
+								</span>
 							</div>
 
 							<details class="editor-meta-panel" open>
@@ -458,13 +663,18 @@ import { AUTHOR_NAME } from '../lib/author';
 									<label class="admin-field">
 										<span>Section</span>
 										<select id="post-section">
-											{SECTIONS.map((s) => <option value={s.name}>{s.name}</option>)}
+											{SECTIONS.map((s) => (
+												<option value={s.name}>{s.name}</option>
+											))}
 											<option value="General">General</option>
 										</select>
 									</label>
 
 									<div class="admin-field editor-meta-wide">
-										<span>Tags (<span id="tag-count">0</span>/10) &mdash; type to search existing tags, press Tab / Enter or click</span>
+										<span>
+											Tags (<span id="tag-count">0</span>/10) &mdash; type to search existing tags,
+											press Tab / Enter or click
+										</span>
 										<div class="admin-tag-picker" id="tag-picker">
 											<div class="admin-tag-box" id="tag-picker-box">
 												<div class="admin-tag-chips" id="tag-chips"></div>
@@ -530,13 +740,7 @@ import { AUTHOR_NAME } from '../lib/author';
 
 									<label class="admin-field">
 										<span>Series part # (optional, 1, 2, 3...)</span>
-										<input
-											id="post-series-order"
-											type="number"
-											min="0"
-											max="999"
-											placeholder="1"
-										/>
+										<input id="post-series-order" type="number" min="0" max="999" placeholder="1" />
 									</label>
 
 									<div class="admin-field editor-meta-wide">
@@ -552,7 +756,12 @@ import { AUTHOR_NAME } from '../lib/author';
 											<button id="btn-upload-cover" type="button" class="btn btn-outline btn-sm">
 												Upload cover
 											</button>
-											<input id="file-upload-cover" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+											<input
+												id="file-upload-cover"
+												type="file"
+												accept="image/png,image/jpeg,image/webp,image/avif"
+												hidden
+											/>
 										</div>
 										<span id="cover-error" class="admin-error" hidden></span>
 									</div>
@@ -570,7 +779,9 @@ import { AUTHOR_NAME } from '../lib/author';
 
 									<label class="admin-checkbox editor-meta-wide">
 										<input id="post-featured" type="checkbox" />
-										<span>Mark as Featured (Hero always displays the most recently published post)</span>
+										<span>
+											Mark as Featured (Hero always displays the most recently published post)
+										</span>
 									</label>
 								</div>
 
@@ -581,35 +792,93 @@ import { AUTHOR_NAME } from '../lib/author';
 
 							<!-- Visual Rich-Text & Markdown Formatting Toolbar -->
 							<div class="editor-toolbar" role="toolbar" aria-label="Text formatting">
-								<button type="button" data-md="h2" title="Heading 2">H2</button>
-								<button type="button" data-md="h3" title="Heading 3">H3</button>
+								<button type="button" data-md="h2" title="Heading 2">
+									H2
+								</button>
+								<button type="button" data-md="h3" title="Heading 3">
+									H3
+								</button>
 								<span class="editor-toolbar__sep" aria-hidden="true"></span>
-								<button type="button" data-md="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
-								<button type="button" data-md="italic" title="Italic (Ctrl+I)"><em>I</em></button>
-								<button type="button" data-md="strike" title="Strikethrough"><s>S</s></button>
-								<button type="button" data-md="code" title="Inline code">&lt;/&gt;</button>
+								<button type="button" data-md="bold" title="Bold (Ctrl+B)">
+									<strong>B</strong>
+								</button>
+								<button type="button" data-md="italic" title="Italic (Ctrl+I)">
+									<em>I</em>
+								</button>
+								<button type="button" data-md="strike" title="Strikethrough">
+									<s>S</s>
+								</button>
+								<button type="button" data-md="code" title="Inline code">
+									&lt;/&gt;
+								</button>
 								<span class="editor-toolbar__sep" aria-hidden="true"></span>
-								<button type="button" data-md="codeblock" title="Code block">Code</button>
-								<button type="button" data-md="codefile" title="Code block with file path header">+ File Code</button>
-								<button type="button" data-md="terminal" title="Terminal command block">$_ Term</button>
-								<button type="button" data-md="diff" title="Diff +/- highlight block">Diff ±</button>
-								<button type="button" data-md="mermaid" title="Theme-integrated Mermaid architecture diagram">Diagram</button>
-								<button type="button" data-md="quote" title="Quote">&ldquo; Quote</button>
-								<button type="button" data-md="list" title="Bullet list">&bull; List</button>
-								<button type="button" data-md="ordered" title="Numbered list">1. List</button>
-								<button type="button" data-md="hr" title="Divider">&mdash;</button>
+								<button type="button" data-md="codeblock" title="Code block">
+									Code
+								</button>
+								<button type="button" data-md="codefile" title="Code block with file path header">
+									+ File Code
+								</button>
+								<button type="button" data-md="terminal" title="Terminal command block">
+									$_ Term
+								</button>
+								<button type="button" data-md="diff" title="Diff +/- highlight block">
+									Diff ±
+								</button>
+								<button
+									type="button"
+									data-md="mermaid"
+									title="Theme-integrated Mermaid architecture diagram"
+								>
+									Diagram
+								</button>
+								<button type="button" data-md="quote" title="Quote">
+									&ldquo; Quote
+								</button>
+								<button type="button" data-md="list" title="Bullet list">
+									&bull; List
+								</button>
+								<button type="button" data-md="ordered" title="Numbered list">
+									1. List
+								</button>
+								<button type="button" data-md="hr" title="Divider">
+									&mdash;
+								</button>
 								<span class="editor-toolbar__sep" aria-hidden="true"></span>
-								<button type="button" data-md="link" title="Link">Link</button>
-								<button type="button" data-md="image" title="Image URL">Image</button>
-								<button type="button" id="btn-upload-inline-img" title="Upload image to Cloud Storage and insert">
+								<button type="button" data-md="link" title="Link">
+									Link
+								</button>
+								<button type="button" data-md="image" title="Image URL">
+									Image
+								</button>
+								<button
+									type="button"
+									id="btn-upload-inline-img"
+									title="Upload image to Cloud Storage and insert"
+								>
 									+ Upload Img
 								</button>
-								<input id="file-upload-inline-img" type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+								<input
+									id="file-upload-inline-img"
+									type="file"
+									accept="image/png,image/jpeg,image/webp,image/avif"
+									hidden
+								/>
 								<div class="editor-toolbar__mode" role="group" aria-label="Editing format">
-									<button id="btn-format-visual" type="button" class="is-active" aria-pressed="true" title="Live WYSIWYG rich-text editor">
+									<button
+										id="btn-format-visual"
+										type="button"
+										class="is-active"
+										aria-pressed="true"
+										title="Live WYSIWYG rich-text editor"
+									>
 										Visual
 									</button>
-									<button id="btn-format-markdown" type="button" aria-pressed="false" title="Edit raw Markdown source">
+									<button
+										id="btn-format-markdown"
+										type="button"
+										aria-pressed="false"
+										title="Edit raw Markdown source"
+									>
 										Markdown
 									</button>
 								</div>
@@ -627,7 +896,10 @@ import { AUTHOR_NAME } from '../lib/author';
 
 							<div class="editor-footer-stats">
 								<span id="editor-word-count">0 words &middot; 1 min read</span>
-								<span class="admin-muted">Visual mode applies formatting live &middot; Ctrl/Cmd+S save &middot; Ctrl/Cmd+B bold &middot; Ctrl/Cmd+I italic</span>
+								<span class="admin-muted">
+									Visual mode applies formatting live &middot; Ctrl/Cmd+S save &middot; Ctrl/Cmd+B
+									bold &middot; Ctrl/Cmd+I italic
+								</span>
 							</div>
 						</div>
 
@@ -641,7 +913,9 @@ import { AUTHOR_NAME } from '../lib/author';
 									<span>&middot;</span>
 									<span id="preview-read-time"></span>
 								</div>
-								<h1 id="preview-title" class="article-title">Untitled post</h1>
+								<h1 id="preview-title" class="article-title">
+									Untitled post
+								</h1>
 								<p id="preview-desc" class="article-subtitle"></p>
 								<figure id="preview-cover-wrap" class="article-hero" hidden>
 									<img id="preview-cover-img" alt="" />
@@ -685,12 +959,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		type SiteSettings,
 		type UpsertPostPayload,
 	} from '../lib/api';
-	import {
-		auth,
-		googleProvider,
-		hasVerifiedEmail,
-		isFirebaseConfigured,
-	} from '../lib/firebase';
+	import { auth, googleProvider, hasVerifiedEmail, isFirebaseConfigured } from '../lib/firebase';
 	import { enhanceArticleProse } from '../lib/code-enhance';
 	import {
 		clearLocalSettingsOverride,
@@ -828,9 +1097,13 @@ import { AUTHOR_NAME } from '../lib/author';
 	const setGithubUrl = document.getElementById('set-github-url') as HTMLInputElement;
 	const setLinkedinUrl = document.getElementById('set-linkedin-url') as HTMLInputElement;
 	const setKofiUrl = document.getElementById('set-kofi-url') as HTMLInputElement;
-	const setNewsletterEnabled = document.getElementById('set-newsletter-enabled') as HTMLInputElement;
+	const setNewsletterEnabled = document.getElementById(
+		'set-newsletter-enabled',
+	) as HTMLInputElement;
 	const setNewsletterKicker = document.getElementById('set-newsletter-kicker') as HTMLInputElement;
-	const setNewsletterHeading = document.getElementById('set-newsletter-heading') as HTMLInputElement;
+	const setNewsletterHeading = document.getElementById(
+		'set-newsletter-heading',
+	) as HTMLInputElement;
 	const setNewsletterDesc = document.getElementById('set-newsletter-desc') as HTMLTextAreaElement;
 	const setSupportEnabled = document.getElementById('set-support-enabled') as HTMLInputElement;
 	const setSupportKicker = document.getElementById('set-support-kicker') as HTMLInputElement;
@@ -895,12 +1168,7 @@ import { AUTHOR_NAME } from '../lib/author';
 	];
 
 	function normalizeTagInput(raw: string): string {
-		return raw
-			.trim()
-			.toLowerCase()
-			.replace(/^#+/, '')
-			.replace(/\s+/g, '-')
-			.slice(0, 50);
+		return raw.trim().toLowerCase().replace(/^#+/, '').replace(/\s+/g, '-').slice(0, 50);
 	}
 
 	function collectKnownTagCounts(): Map<string, number> {
@@ -1397,7 +1665,8 @@ import { AUTHOR_NAME } from '../lib/author';
 		document.getElementById('preview-date')!.textContent = inpDate.value || todayYmd();
 		document.getElementById('preview-read-time')!.textContent =
 			`${estimateReadingMinutes(inpContent.value)} min read`;
-		document.getElementById('preview-title')!.textContent = inpTitle.value.trim() || 'Untitled post';
+		document.getElementById('preview-title')!.textContent =
+			inpTitle.value.trim() || 'Untitled post';
 		const descEl = document.getElementById('preview-desc')!;
 		descEl.textContent = inpDesc.value.trim();
 		descEl.hidden = !inpDesc.value.trim();
@@ -1548,7 +1817,8 @@ import { AUTHOR_NAME } from '../lib/author';
 		if (filtered.length === 0) {
 			const empty = document.createElement('p');
 			empty.className = 'admin-list-empty';
-			empty.textContent = allPosts.length === 0 ? 'No posts yet. Click "+ New post" to start.' : 'No matching posts.';
+			empty.textContent =
+				allPosts.length === 0 ? 'No posts yet. Click "+ New post" to start.' : 'No matching posts.';
 			elPostList.appendChild(empty);
 			return;
 		}
@@ -1690,7 +1960,9 @@ import { AUTHOR_NAME } from '../lib/author';
 			coverImage: cover,
 			coverAlt: inpCoverAlt.value.trim(),
 			series: inpSeries.value.trim(),
-			seriesOrder: inpSeries.value.trim() ? Math.max(0, Number(inpSeriesOrder.value || '0') || 0) : 0,
+			seriesOrder: inpSeries.value.trim()
+				? Math.max(0, Number(inpSeriesOrder.value || '0') || 0)
+				: 0,
 			content: enDraft.content,
 			contentEs: esDraft.content,
 			published,
@@ -1779,7 +2051,10 @@ import { AUTHOR_NAME } from '../lib/author';
 				replacement = `\n\`\`\`bash\n${selected || '# command here'}\n\`\`\`\n`;
 				break;
 			case 'codefile': {
-				const fp = window.prompt('Filename / path (e.g. k8s/cilium-values.yaml):', 'k8s/cilium-values.yaml');
+				const fp = window.prompt(
+					'Filename / path (e.g. k8s/cilium-values.yaml):',
+					'k8s/cilium-values.yaml',
+				);
 				if (!fp || !fp.trim()) return;
 				const clean = fp.trim();
 				const ext = (clean.split('.').pop() || '').toLowerCase();
@@ -2467,7 +2742,10 @@ import { AUTHOR_NAME } from '../lib/author';
 				name,
 				description: p.description.trim(),
 				url,
-				tech: (p.tech || []).map((t) => t.trim()).filter(Boolean).slice(0, 8),
+				tech: (p.tech || [])
+					.map((t) => t.trim())
+					.filter(Boolean)
+					.slice(0, 8),
 				status: p.status || 'Active',
 			});
 		}
@@ -2922,7 +3200,8 @@ import { AUTHOR_NAME } from '../lib/author';
 		if (e.key === 'ArrowUp') {
 			if (!elTagSuggestions.hidden && tagSuggestionItems.length > 0) {
 				e.preventDefault();
-				tagActiveIndex = (tagActiveIndex - 1 + tagSuggestionItems.length) % tagSuggestionItems.length;
+				tagActiveIndex =
+					(tagActiveIndex - 1 + tagSuggestionItems.length) % tagSuggestionItems.length;
 				updateTagSuggestionHighlight();
 			}
 			return;

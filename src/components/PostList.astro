@@ -27,95 +27,104 @@ const existingSlugs = posts.map((p) => p.slug);
 	data-exclude-featured={excludeFeatured ? 'true' : ''}
 	data-static-slugs={JSON.stringify(existingSlugs)}
 >
-	{
-		posts.map((post) => {
-			const postUrl = `/blog/${post.slug}/`;
-			const section = post.section ?? 'General';
-			const lang = post.language === 'es' ? 'es' : 'en';
-			const hasEs = Boolean(post.hasEs || post.titleEs);
-			const langLabel = hasEs ? 'EN · ES' : lang.toUpperCase();
-			const tags = (post.tags ?? []).slice(0, 6);
+	{posts.map((post) => {
+		const postUrl = `/blog/${post.slug}/`;
+		const section = post.section ?? 'General';
+		const lang = post.language === 'es' ? 'es' : 'en';
+		const hasEs = Boolean(post.hasEs || post.titleEs);
+		const langLabel = hasEs ? 'EN · ES' : lang.toUpperCase();
+		const tags = (post.tags ?? []).slice(0, 6);
 
-			return (
-				<article
-					class="post-card"
-					data-bilingual-card
-					data-slug={post.slug}
-					data-title={`${post.title} ${post.titleEs || ''}`.toLowerCase()}
-					data-desc={`${post.description} ${post.descriptionEs || ''}`.toLowerCase()}
-					data-section={section}
-					data-lang={lang}
-					data-has-es={hasEs ? 'true' : 'false'}
-					data-tags={tags.join(',').toLowerCase()}
-				>
-					{post.coverImage && (
-						<div class="post-card__media">
-							<img src={post.coverImage} alt="" width="640" height="400" loading="lazy" decoding="async" />
-							<span class="post-card__media-pill pill pill--mono">{section}</span>
-						</div>
-					)}
-					<div class="post-card__body">
-						<div class="post-card__meta">
-							{!post.coverImage && <span class="pill pill--mono pill--accent">{section}</span>}
-							<span class="pill pill--mono pill--lang">{langLabel}</span>
-							<span>&middot;</span>
-							<FormattedDate date={post.pubDate} />
-							<span>&middot;</span>
-							<span data-read-minutes={post.readingMinutes}>{post.readingMinutes} min read</span>
-						</div>
-						<h3 class="post-card__title">
-							<a
-								class="card-link"
-								href={postUrl}
-								data-bilingual-title
-								data-title-en={post.title}
-								data-title-es={post.titleEs || ''}
-							>
-								{post.title}
-							</a>
-						</h3>
-						<p
-							class="post-card__desc"
-							data-bilingual-desc
-							data-desc-en={post.description}
-							data-desc-es={post.descriptionEs || ''}
-						>
-							{post.description}
-						</p>
-						<div class="post-card__footer">
-							{tags.length > 0 ? (
-								<div class="post-card__tags" aria-label="Post tags">
-									{tags.slice(0, 3).map((tag) => (
-										<a
-											class="tag-pill"
-											href={`/blog?tag=${encodeURIComponent(tag)}`}
-										>
-											#{tag}
-										</a>
-									))}
-								</div>
-							) : <span />}
-							<a class="post-card__more" href={postUrl} aria-label={`Read post: ${post.title}`} data-i18n="home.readPost">
-								Read post &rarr;
-							</a>
-						</div>
+		return (
+			<article
+				class="post-card"
+				data-bilingual-card
+				data-slug={post.slug}
+				data-title={`${post.title} ${post.titleEs || ''}`.toLowerCase()}
+				data-desc={`${post.description} ${post.descriptionEs || ''}`.toLowerCase()}
+				data-section={section}
+				data-lang={lang}
+				data-has-es={hasEs ? 'true' : 'false'}
+				data-tags={tags.join(',').toLowerCase()}
+			>
+				{post.coverImage && (
+					<div class="post-card__media">
+						<img
+							src={post.coverImage}
+							alt=""
+							width="640"
+							height="400"
+							loading="lazy"
+							decoding="async"
+						/>
+						<span class="post-card__media-pill pill pill--mono">{section}</span>
 					</div>
-				</article>
-			);
-		})
-	}
+				)}
+				<div class="post-card__body">
+					<div class="post-card__meta">
+						{!post.coverImage && <span class="pill pill--mono pill--accent">{section}</span>}
+						<span class="pill pill--mono pill--lang">{langLabel}</span>
+						<span>&middot;</span>
+						<FormattedDate date={post.pubDate} />
+						<span>&middot;</span>
+						<span data-read-minutes={post.readingMinutes}>{post.readingMinutes} min read</span>
+					</div>
+					<h3 class="post-card__title">
+						<a
+							class="card-link"
+							href={postUrl}
+							data-bilingual-title
+							data-title-en={post.title}
+							data-title-es={post.titleEs || ''}
+						>
+							{post.title}
+						</a>
+					</h3>
+					<p
+						class="post-card__desc"
+						data-bilingual-desc
+						data-desc-en={post.description}
+						data-desc-es={post.descriptionEs || ''}
+					>
+						{post.description}
+					</p>
+					<div class="post-card__footer">
+						{tags.length > 0 ? (
+							<div class="post-card__tags" aria-label="Post tags">
+								{tags.slice(0, 3).map((tag) => (
+									<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
+										#{tag}
+									</a>
+								))}
+							</div>
+						) : (
+							<span />
+						)}
+						<a
+							class="post-card__more"
+							href={postUrl}
+							aria-label={`Read post: ${post.title}`}
+							data-i18n="home.readPost"
+						>
+							Read post &rarr;
+						</a>
+					</div>
+				</div>
+			</article>
+		);
+	})}
 </div>
 
-{
-	showEmpty && posts.length === 0 && (
-		<div class="empty-box" data-feed-empty>
-			<p class="empty-box__title" data-i18n="empty.noPostsTitle">No posts published here yet</p>
-			<p class="empty-box__desc" data-i18n="empty.noPostsDesc">
-				New technical guides publish regularly. Explore the full archive, Projects, or RSS.
-			</p>
-		</div>
-	)
-}
+{showEmpty && posts.length === 0 && (
+	<div class="empty-box" data-feed-empty>
+		<p class="empty-box__title" data-i18n="empty.noPostsTitle">
+			No posts published here yet
+		</p>
+		<p class="empty-box__desc" data-i18n="empty.noPostsDesc">
+			New technical guides publish regularly. Explore the full archive, Projects, or RSS.
+		</p>
+	</div>
+)}
 
 <script>
 	import { fetchPublishedPosts, type BlogPostSummary } from '../lib/api';
@@ -342,7 +351,9 @@ const existingSlugs = posts.map((p) => p.slug);
 
 			(window as unknown as { __netdanHydratedPosts?: BlogPostSummary[] }).__netdanHydratedPosts =
 				allRemote;
-			document.dispatchEvent(new CustomEvent('blog-posts-hydrated', { detail: { posts: allRemote } }));
+			document.dispatchEvent(
+				new CustomEvent('blog-posts-hydrated', { detail: { posts: allRemote } }),
+			);
 		} catch {
 			// Keep pre-rendered SEO posts visible if API is transiently unreachable
 		}

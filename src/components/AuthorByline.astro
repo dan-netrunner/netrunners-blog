@@ -21,9 +21,16 @@ const {
 	</span>
 	<div class="author-byline__text">
 		<div class="author-byline__top">
-			<a href="/about" class="author-byline__name">{authorName}</a>
+			<a href="/about" class="author-byline__name">
+				{authorName}
+			</a>
 			<span class="author-byline__handle">{authorHandle}</span>
 		</div>
-		<p class="author-byline__meta" data-site-author-role={metaText === AUTHOR_ROLE ? '' : undefined}>{metaText}</p>
+		<p
+			class="author-byline__meta"
+			data-site-author-role={metaText === AUTHOR_ROLE ? '' : undefined}
+		>
+			{metaText}
+		</p>
 	</div>
 </div>

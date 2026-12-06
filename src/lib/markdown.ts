@@ -6,8 +6,7 @@ marked.setOptions({
 	breaks: true,
 });
 
-const ALLOWED_URI_RE =
-	/^(?:(?:https?:|mailto:|\/(?!\/)|#)[a-zA-Z0-9\-._~:/?#[\]@!$&'()*+,;=%]+)$/i;
+const ALLOWED_URI_RE = /^(?:(?:https?:|mailto:|\/(?!\/)|#)[a-zA-Z0-9\-._~:/?#[\]@!$&'()*+,;=%]+)$/i;
 
 const PURIFY_CONFIG = {
 	USE_PROFILES: { html: true },
@@ -120,6 +119,7 @@ export function isSafeCoverImageUrl(raw: string): boolean {
 	const trimmed = (raw || '').trim();
 	if (!trimmed) return true;
 	if (trimmed.length > 1000) return false;
+	// oxlint-disable-next-line no-control-regex -- intentional security guard against control chars in URLs
 	if (/[\s\x00-\x1f\x7f]/.test(trimmed)) return false;
 
 	if (trimmed.startsWith('/')) {
@@ -160,6 +160,7 @@ export function isSafeExternalUrl(raw: string): boolean {
 	const trimmed = (raw || '').trim();
 	if (!trimmed) return true;
 	if (trimmed.length > 500) return false;
+	// oxlint-disable-next-line no-control-regex -- intentional security guard against control chars in URLs
 	if (/[\s\x00-\x1f\x7f]/.test(trimmed)) return false;
 	try {
 		const url = new URL(trimmed);

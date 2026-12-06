@@ -54,7 +54,8 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'archive.noMatchTitle': 'No matching posts',
 		'archive.noMatchDesc': 'Try another keyword, language, or clear the active tag filter.',
 		'empty.noPostsTitle': 'No posts published here yet',
-		'empty.noPostsDesc': 'New technical guides publish regularly. Explore the full archive, Projects, or RSS.',
+		'empty.noPostsDesc':
+			'New technical guides publish regularly. Explore the full archive, Projects, or RSS.',
 		'projects.kicker': 'SYSTEMS // STACK & REPOSITORIES',
 		'projects.title': 'Projects & Lab',
 		'projects.stackHeading': 'Core Stack & Homelab',
@@ -167,7 +168,8 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'archive.noMatchTitle': 'Sin artículos coincidentes',
 		'archive.noMatchDesc': 'Prueba con otra palabra clave, idioma o limpia el filtro de etiqueta.',
 		'empty.noPostsTitle': 'Aún no hay artículos publicados aquí',
-		'empty.noPostsDesc': 'Nuevas guías técnicas se publican regularmente. Explora el archivo, Proyectos o RSS.',
+		'empty.noPostsDesc':
+			'Nuevas guías técnicas se publican regularmente. Explora el archivo, Proyectos o RSS.',
 		'projects.kicker': 'SISTEMAS // STACK Y REPOSITORIOS',
 		'projects.title': 'Proyectos y Lab',
 		'projects.stackHeading': 'Stack Principal y Homelab',
@@ -381,7 +383,9 @@ function protectCodeBlocksFromTranslation(): void {
 function updateArticleFallbackBanner(lang: SiteLang): boolean {
 	const banner = document.getElementById('article-translate-fallback');
 	const msgEl = document.getElementById('article-translate-fallback-msg');
-	const linkEl = document.getElementById('article-translate-fallback-link') as HTMLAnchorElement | null;
+	const linkEl = document.getElementById(
+		'article-translate-fallback-link',
+	) as HTMLAnchorElement | null;
 	const article = document.querySelector<HTMLElement>('[data-bilingual-article="true"]');
 	if (!banner || !linkEl || !article) return false;
 

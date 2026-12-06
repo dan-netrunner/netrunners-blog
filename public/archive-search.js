@@ -38,7 +38,7 @@
 				url.searchParams.delete('lang');
 			}
 			window.history.replaceState({}, '', url.pathname + url.search);
-		} catch (e) {}
+		} catch {}
 	}
 
 	function rebuildTagBar() {
@@ -71,7 +71,8 @@
 		allBtn.type = 'button';
 		allBtn.className = 'tag-filter-pill';
 		allBtn.setAttribute('data-i18n', 'archive.allTags');
-		allBtn.textContent = document.documentElement.lang === 'es' ? 'Todas las etiquetas' : 'All tags';
+		allBtn.textContent =
+			document.documentElement.lang === 'es' ? 'Todas las etiquetas' : 'All tags';
 		if (!activeTag) allBtn.setAttribute('aria-pressed', 'true');
 		allBtn.addEventListener('click', function () {
 			activeTag = '';

@@ -98,9 +98,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 	projects: DEFAULT_PROJECTS,
 };
 
-const API_BASE = (
-	import.meta.env.PUBLIC_API_BASE_URL || 'https://api.netdan.dev/blog/v1'
-).replace(/\/+$/, '');
+const API_BASE = (import.meta.env.PUBLIC_API_BASE_URL || 'https://api.netdan.dev/blog/v1').replace(
+	/\/+$/,
+	'',
+);
 
 let cachedBuildSettings: Promise<SiteSettings> | null = null;
 
@@ -121,7 +122,9 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 					description: typeof p.description === 'string' ? p.description.trim() : '',
 					url: p.url && isSafeExternalUrl(p.url) ? p.url.trim() : '',
 					tech: Array.isArray(p.tech)
-						? p.tech.filter((t): t is string => typeof t === 'string' && Boolean(t.trim())).slice(0, 8)
+						? p.tech
+								.filter((t): t is string => typeof t === 'string' && Boolean(t.trim()))
+								.slice(0, 8)
 						: [],
 					status: typeof p.status === 'string' && p.status.trim() ? p.status.trim() : 'Active',
 				}))
@@ -148,10 +151,8 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 			typeof raw.newsletterEnabled === 'boolean'
 				? raw.newsletterEnabled
 				: DEFAULT_SITE_SETTINGS.newsletterEnabled,
-		newsletterKicker:
-			raw.newsletterKicker?.trim() || DEFAULT_SITE_SETTINGS.newsletterKicker,
-		newsletterHeading:
-			raw.newsletterHeading?.trim() || DEFAULT_SITE_SETTINGS.newsletterHeading,
+		newsletterKicker: raw.newsletterKicker?.trim() || DEFAULT_SITE_SETTINGS.newsletterKicker,
+		newsletterHeading: raw.newsletterHeading?.trim() || DEFAULT_SITE_SETTINGS.newsletterHeading,
 		newsletterDescription:
 			raw.newsletterDescription?.trim() || DEFAULT_SITE_SETTINGS.newsletterDescription,
 		supportEnabled:
@@ -160,8 +161,7 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 				: DEFAULT_SITE_SETTINGS.supportEnabled,
 		supportKicker: raw.supportKicker?.trim() || DEFAULT_SITE_SETTINGS.supportKicker,
 		supportHeading: raw.supportHeading?.trim() || DEFAULT_SITE_SETTINGS.supportHeading,
-		supportDescription:
-			raw.supportDescription?.trim() || DEFAULT_SITE_SETTINGS.supportDescription,
+		supportDescription: raw.supportDescription?.trim() || DEFAULT_SITE_SETTINGS.supportDescription,
 		supportCtaLabel: raw.supportCtaLabel?.trim() || DEFAULT_SITE_SETTINGS.supportCtaLabel,
 		configYamlUrl: cleanUrl(raw.configYamlUrl, DEFAULT_SITE_SETTINGS.configYamlUrl || ''),
 		nowKicker: raw.nowKicker?.trim() || DEFAULT_SITE_SETTINGS.nowKicker,
@@ -169,9 +169,14 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 		nowItems:
 			Array.isArray(raw.nowItems) && raw.nowItems.length > 0
 				? raw.nowItems
-						.filter(
-							(n): n is NowItem =>
-								Boolean(n && typeof n.label === 'string' && n.label.trim() && typeof n.value === 'string' && n.value.trim()),
+						.filter((n): n is NowItem =>
+							Boolean(
+								n &&
+								typeof n.label === 'string' &&
+								n.label.trim() &&
+								typeof n.value === 'string' &&
+								n.value.trim(),
+							),
 						)
 						.slice(0, 6)
 						.map((n) => ({
@@ -184,15 +189,14 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 		archiveLabelEs: raw.archiveLabelEs?.trim() || DEFAULT_SITE_SETTINGS.archiveLabelEs,
 		sections: Array.isArray(raw.sections)
 			? raw.sections
-					.filter(
-						(sec): sec is SectionItem =>
-							Boolean(
-								sec &&
-									typeof sec.slug === 'string' &&
-									sec.slug.trim() &&
-									typeof sec.name === 'string' &&
-									sec.name.trim(),
-							),
+					.filter((sec): sec is SectionItem =>
+						Boolean(
+							sec &&
+							typeof sec.slug === 'string' &&
+							sec.slug.trim() &&
+							typeof sec.name === 'string' &&
+							sec.name.trim(),
+						),
 					)
 					.slice(0, 12)
 					.map((sec, idx) => ({

@@ -138,7 +138,9 @@
 	/* Cyber Brutalism × Hyper//Opulence Geometry & Fonts */
 	--radius: 0px;
 	--font-display: 'Orbitron', 'Orbitron Fallback', 'Rajdhani', sans-serif;
-	--font-sans: 'Rajdhani', 'Rajdhani Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--font-sans:
+		'Rajdhani', 'Rajdhani Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+		sans-serif;
 	--font-prose: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 	--font-serif: var(--font-prose);
 	--font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -165,7 +167,11 @@ body {
 		radial-gradient(760px 520px at 0% 102%, rgb(230 38 107 / 0.08), transparent 60%),
 		linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px),
 		linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px);
-	background-size: auto, auto, 32px 32px, 32px 32px;
+	background-size:
+		auto,
+		auto,
+		32px 32px,
+		32px 32px;
 	background-attachment: fixed;
 }
 
@@ -177,7 +183,12 @@ body {
 			linear-gradient(to right, rgb(124 198 186 / 0.045) 1px, transparent 1px),
 			linear-gradient(to bottom, rgb(124 198 186 / 0.045) 1px, transparent 1px),
 			linear-gradient(180deg, #0c0e14, #08090c);
-		background-size: auto, auto, 32px 32px, 32px 32px, auto;
+		background-size:
+			auto,
+			auto,
+			32px 32px,
+			32px 32px,
+			auto;
 	}
 }
 :root:has(> head > meta[name='color-scheme'][content='dark']) body {
@@ -187,7 +198,12 @@ body {
 		linear-gradient(to right, rgb(124 198 186 / 0.045) 1px, transparent 1px),
 		linear-gradient(to bottom, rgb(124 198 186 / 0.045) 1px, transparent 1px),
 		linear-gradient(180deg, #0c0e14, #08090c);
-	background-size: auto, auto, 32px 32px, 32px 32px, auto;
+	background-size:
+		auto,
+		auto,
+		32px 32px,
+		32px 32px,
+		auto;
 }
 
 /* ---- Buttons & Cyber Pills ---- */
@@ -380,7 +396,12 @@ body {
 	border: 1px solid var(--line-strong);
 	clip-path: var(--clip-panel);
 	background:
-		linear-gradient(125deg, rgb(124 198 186 / 0.07) 0%, transparent 45%, rgb(255 79 139 / 0.06) 100%),
+		linear-gradient(
+			125deg,
+			rgb(124 198 186 / 0.07) 0%,
+			transparent 45%,
+			rgb(255 79 139 / 0.06) 100%
+		),
 		var(--surface);
 	box-shadow:
 		0 24px 56px -34px var(--shadow-color),
@@ -501,7 +522,9 @@ body {
 .project-card:hover,
 .post-card:hover {
 	border-color: var(--accent);
-	box-shadow: 0 14px 32px -18px var(--shadow-color), 0 0 20px -10px rgb(124 198 186 / 0.4);
+	box-shadow:
+		0 14px 32px -18px var(--shadow-color),
+		0 0 20px -10px rgb(124 198 186 / 0.4);
 	transform: translateY(-2px);
 }
 
@@ -559,9 +582,7 @@ body {
 	border-radius: 0;
 	clip-path: var(--clip-panel);
 	border-color: var(--line-strong);
-	background:
-		linear-gradient(180deg, var(--accent-soft) 0%, transparent 28%),
-		var(--surface);
+	background: linear-gradient(180deg, var(--accent-soft) 0%, transparent 28%), var(--surface);
 }
 .rail-widget:not(.rail-widget--search)::after {
 	content: '';
@@ -689,7 +710,9 @@ body {
 	clip-path: var(--clip-card);
 	border: 1px solid var(--accent);
 	background: var(--article-surface);
-	box-shadow: 0 22px 48px var(--shadow-color), var(--neon-glow);
+	box-shadow:
+		0 22px 48px var(--shadow-color),
+		var(--neon-glow);
 }
 .nav-dropdown__item {
 	border-radius: 0;
@@ -809,7 +832,9 @@ body {
 .cmdk-dialog {
 	border-radius: 0;
 	border: 1px solid var(--accent);
-	box-shadow: 0 28px 70px rgb(0 0 0 / 0.7), var(--neon-glow);
+	box-shadow:
+		0 28px 70px rgb(0 0 0 / 0.7),
+		var(--neon-glow);
 }
 .cmdk-close-btn {
 	border-radius: 0;
@@ -826,9 +851,7 @@ body {
 /* ---- Footer + Cyber Status Bar (CYBR_ inspired) ---- */
 .site-footer {
 	border-top: 1px solid var(--line-strong);
-	background:
-		linear-gradient(180deg, rgb(124 198 186 / 0.04), transparent 30%),
-		var(--surface);
+	background: linear-gradient(180deg, rgb(124 198 186 / 0.04), transparent 30%), var(--surface);
 	padding-bottom: 0;
 }
 .footer-brand__title {
@@ -865,19 +888,11 @@ body {
 }
 .cyber-status-bar__stripes {
 	height: 10px;
-	background: repeating-linear-gradient(
-		-55deg,
-		var(--accent) 0 8px,
-		transparent 8px 16px
-	);
+	background: repeating-linear-gradient(-55deg, var(--accent) 0 8px, transparent 8px 16px);
 	opacity: 0.45;
 }
 .cyber-status-bar__stripes--alt {
-	background: repeating-linear-gradient(
-		-55deg,
-		var(--accent-2) 0 8px,
-		transparent 8px 16px
-	);
+	background: repeating-linear-gradient(-55deg, var(--accent-2) 0 8px, transparent 8px 16px);
 }
 .cyber-status-bar__label {
 	color: var(--accent);
@@ -1077,7 +1092,6 @@ body {
 	}
 }
 
-
 /* ==========================================================================
    GET-BETTER-V3 — Masthead H1, Active Lang Pill, SYS // NOW Telemetry,
    Editorial Code Blocks (File/Terminal/Diff), Mermaid Diagrams,
@@ -1157,7 +1171,10 @@ body {
 	padding: 0.1rem 0.34rem;
 	font-weight: 700;
 	opacity: 0.62;
-	transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+	transition:
+		opacity 140ms ease,
+		background-color 140ms ease,
+		color 140ms ease;
 }
 .lang-toggle__chip.is-active {
 	opacity: 1;
@@ -1328,7 +1345,10 @@ body {
 	color: #eef2f6;
 	cursor: pointer;
 	flex-shrink: 0;
-	transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+	transition:
+		border-color 140ms ease,
+		background-color 140ms ease,
+		color 140ms ease;
 }
 .prose .code-block__copy:hover,
 .prose .code-block__copy.is-copied {
@@ -1442,7 +1462,9 @@ body {
 	border: 1px solid var(--line-strong);
 	background: var(--surface-2);
 	text-decoration: none;
-	transition: border-color 140ms ease, background-color 140ms ease;
+	transition:
+		border-color 140ms ease,
+		background-color 140ms ease;
 }
 .series-pager__link:hover {
 	border-color: var(--accent);

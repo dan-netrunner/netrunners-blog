@@ -67,7 +67,9 @@ function buildProjectCard(project: ProjectItem, index: number): HTMLElement {
 
 	const status = document.createElement('span');
 	const isLive =
-		project.status === 'Production' || project.status === 'Active' || project.status === 'Open Source';
+		project.status === 'Production' ||
+		project.status === 'Active' ||
+		project.status === 'Open Source';
 	const statusVal = project.status || 'Active';
 	status.className = isLive ? 'pill pill--mono pill--live' : 'pill pill--mono';
 	status.setAttribute('data-project-status', '');
@@ -292,7 +294,9 @@ function hydrateDynamicSections(settings: SiteSettings): void {
 	for (const tabs of document.querySelectorAll<HTMLElement>('[data-site-filter-tabs]')) {
 		const staticSlugs = parseStaticSectionSlugs(tabs);
 		const currentSlug = (tabs.dataset.currentSectionSlug || '').toLowerCase();
-		const urlSection = (new URLSearchParams(window.location.search).get('section') || '').toLowerCase();
+		const urlSection = (
+			new URLSearchParams(window.location.search).get('section') || ''
+		).toLowerCase();
 		const activeSlug = currentSlug || urlSection;
 		const allCountEl = tabs.querySelector<HTMLElement>('[data-count-all]');
 		const allCount = allCountEl ? allCountEl.textContent || '0' : '0';
@@ -325,7 +329,10 @@ function hydrateDynamicSections(settings: SiteSettings): void {
 			tab.href = sectionHref(s.slug, staticSlugs);
 			tab.dataset.sectionSlug = s.slug;
 			tab.dataset.sectionName = s.name;
-			if (activeSlug && (activeSlug === s.slug.toLowerCase() || activeSlug === s.name.toLowerCase())) {
+			if (
+				activeSlug &&
+				(activeSlug === s.slug.toLowerCase() || activeSlug === s.name.toLowerCase())
+			) {
 				tab.setAttribute('aria-current', 'page');
 			}
 			const nameSpan = document.createElement('span');

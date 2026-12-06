@@ -21,15 +21,29 @@ const brandIconSrc =
 				<div class="footer-brand__head">
 					<a href="/" class="footer-brand__link">
 						<span class="brand-icon brand-icon--sm" aria-hidden="true">
-							<img src={brandIconSrc} alt="" width="30" height="30" loading="lazy" decoding="async" data-site-favicon />
+							<img
+								src={brandIconSrc}
+								alt=""
+								width="30"
+								height="30"
+								loading="lazy"
+								decoding="async"
+								data-site-favicon
+							/>
 						</span>
 						<span class="brand-text">
-							<span class="footer-brand__title" data-site-title>{settings.siteTitle}</span>
-							<span class="footer-tagline" data-site-tagline>{settings.siteTagline}</span>
+							<span class="footer-brand__title" data-site-title>
+								{settings.siteTitle}
+							</span>
+							<span class="footer-tagline" data-site-tagline>
+								{settings.siteTagline}
+							</span>
 						</span>
 					</a>
 				</div>
-				<p class="footer-brand__desc" data-site-description>{settings.siteDescription}</p>
+				<p class="footer-brand__desc" data-site-description>
+					{settings.siteDescription}
+				</p>
 				<div class="footer-social">
 					<a
 						class="social-chip"
@@ -61,14 +75,22 @@ const brandIconSrc =
 					>
 						Ko-fi &#8599;
 					</a>
-					<a class="social-chip" href="/rss.xml">RSS</a>
+					<a class="social-chip" href="/rss.xml">
+						RSS
+					</a>
 				</div>
 			</div>
 
 			<nav class="footer-col" aria-label="Explore">
-				<h2 class="footer-col__title" data-i18n="footer.explore">Explore</h2>
+				<h2 class="footer-col__title" data-i18n="footer.explore">
+					Explore
+				</h2>
 				<ul class="footer-col__list">
-					<li><a href="/" data-i18n="nav.home">Home</a></li>
+					<li>
+						<a href="/" data-i18n="nav.home">
+							Home
+						</a>
+					</li>
 					<li>
 						<a
 							href="/blog"
@@ -79,31 +101,59 @@ const brandIconSrc =
 							{archiveLabel}
 						</a>
 					</li>
-					<li><a href="/projects" data-i18n="nav.projects">Projects</a></li>
-					<li><a href="/about" data-i18n="nav.about">About</a></li>
+					<li>
+						<a href="/projects" data-i18n="nav.projects">
+							Projects
+						</a>
+					</li>
+					<li>
+						<a href="/about" data-i18n="nav.about">
+							About
+						</a>
+					</li>
 				</ul>
 			</nav>
 
 			<nav class="footer-col" aria-label="Sections">
-				<h2 class="footer-col__title" data-i18n="footer.sections">Sections</h2>
+				<h2 class="footer-col__title" data-i18n="footer.sections">
+					Sections
+				</h2>
 				<ul
 					class="footer-col__list"
 					data-site-footer-sections
 					data-static-section-slugs={staticSectionSlugs}
 				>
 					{sections.map((s) => (
-						<li><a href={`/sections/${s.slug}/`}>{s.name}</a></li>
+						<li>
+							<a href={`/sections/${s.slug}/`}>{s.name}</a>
+						</li>
 					))}
-					<li><a href="/rss.xml">RSS Feed</a></li>
+					<li>
+						<a href="/rss.xml">RSS Feed</a>
+					</li>
 				</ul>
 			</nav>
 
 			<nav class="footer-col" aria-label="Connect and Legal">
-				<h2 class="footer-col__title" data-i18n="footer.connect">Connect &amp; Legal</h2>
+				<h2 class="footer-col__title" data-i18n="footer.connect">
+					Connect &amp; Legal
+				</h2>
 				<ul class="footer-col__list">
-					<li><a href="/contact" data-i18n="nav.contact">Contact</a></li>
-					<li><a href="/privacy" data-i18n="nav.privacy">Privacy</a></li>
-					<li><a href="/terms" data-i18n="nav.terms">Terms</a></li>
+					<li>
+						<a href="/contact" data-i18n="nav.contact">
+							Contact
+						</a>
+					</li>
+					<li>
+						<a href="/privacy" data-i18n="nav.privacy">
+							Privacy
+						</a>
+					</li>
+					<li>
+						<a href="/terms" data-i18n="nav.terms">
+							Terms
+						</a>
+					</li>
 				</ul>
 			</nav>
 		</div>
@@ -122,7 +172,7 @@ const brandIconSrc =
 	</div>
 	<div class="cyber-status-bar" aria-hidden="true">
 		<span class="cyber-status-bar__stripes"></span>
-		<span class="cyber-status-bar__label">&gt; SYS // NETDAN.DEV  _</span>
+		<span class="cyber-status-bar__label">&gt; SYS // NETDAN.DEV _</span>
 		<span class="cyber-status-bar__stripes cyber-status-bar__stripes--alt"></span>
 	</div>
 </footer>

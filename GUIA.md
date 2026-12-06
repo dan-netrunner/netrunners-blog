@@ -9,6 +9,7 @@ Guía práctica del día a día para escribir artículos, actualizar tu foto de 
 1. Entra a **`https://netdan.dev/admin`** e inicia sesión con tu cuenta de Google autorizada (la sesión dura hasta 8 horas en esa pestaña y se cierra al cerrarla).
 2. Crea o selecciona un post, escribe en Markdown con vista **Write / Preview / Split** y pulsa **Save draft** o **Publish**.
 3. Al publicar, `blog-api` guarda el artículo en `blog/data/posts` (Firestore) e invalida automáticamente la caché de Ygdra (`https://api.netdan.dev/blog/v1/posts`).
+
 - **Editor Markdown y soporte bilingüe (`EN / ES`):** en `/admin`, elige `Language` (`en` o `es`) y opcionalmente vincula el `Translation slug` del artículo hermano para activar el banner de cambio de idioma y las etiquetas SEO `hreflang`.
 - **Site Settings y Newsletter:** personaliza título, descripción, bio, enlaces sociales y tarjetas de **Projects & Lab** sin tocar código desde `/admin` → **Site Settings**.
 - **Personalización del frontend con Astro:** consulta la guía dedicada [FRONTEND-GUIDE.md](./FRONTEND-GUIDE.md) para mover secciones, cambiar colores/fuentes, añadir páginas y editar traducciones.

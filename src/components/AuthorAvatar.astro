@@ -24,46 +24,44 @@ const remoteAvatar =
 const isOptimizableGcs = remoteAvatar.startsWith('https://storage.googleapis.com/');
 ---
 
-{
-	isOptimizableGcs ? (
-		<Image
-			src={remoteAvatar}
-			alt={alt}
-			width={size * 2}
-			height={size * 2}
-			format="webp"
-			quality={82}
-			style={`width:${size}px;height:${size}px;`}
-			class={className}
-			loading={loading}
-			decoding="async"
-			data-site-avatar
-			data-build-src={remoteAvatar}
-		/>
-	) : remoteAvatar ? (
-		<img
-			src={remoteAvatar}
-			alt={alt}
-			width={size}
-			height={size}
-			style={`width:${size}px;height:${size}px;`}
-			class={className}
-			loading={loading}
-			decoding="async"
-			data-site-avatar
-			data-build-src={remoteAvatar}
-		/>
-	) : (
-		<Image
-			src={AUTHOR_AVATAR}
-			alt={alt}
-			width={size * 2}
-			height={size * 2}
-			style={`width:${size}px;height:${size}px;`}
-			class={className}
-			loading={loading}
-			decoding="async"
-			data-site-avatar
-		/>
-	)
-}
+{isOptimizableGcs ? (
+	<Image
+		src={remoteAvatar}
+		alt={alt}
+		width={size * 2}
+		height={size * 2}
+		format="webp"
+		quality={82}
+		style={`width:${size}px;height:${size}px;`}
+		class={className}
+		loading={loading}
+		decoding="async"
+		data-site-avatar
+		data-build-src={remoteAvatar}
+	/>
+) : remoteAvatar ? (
+	<img
+		src={remoteAvatar}
+		alt={alt}
+		width={size}
+		height={size}
+		style={`width:${size}px;height:${size}px;`}
+		class={className}
+		loading={loading}
+		decoding="async"
+		data-site-avatar
+		data-build-src={remoteAvatar}
+	/>
+) : (
+	<Image
+		src={AUTHOR_AVATAR}
+		alt={alt}
+		width={size * 2}
+		height={size * 2}
+		style={`width:${size}px;height:${size}px;`}
+		class={className}
+		loading={loading}
+		decoding="async"
+		data-site-avatar
+	/>
+)}

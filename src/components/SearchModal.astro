@@ -56,11 +56,22 @@
 		<div id="cmdk-results" class="cmdk-results" role="listbox" aria-label="Search results"></div>
 
 		<div class="cmdk-foot">
-			<span><kbd>&uarr;</kbd><kbd>&darr;</kbd> <span data-i18n="cmdk.nav">Navigate</span></span>
-			<span class="cmdk-foot__sep" aria-hidden="true">&middot;</span>
-			<span><kbd>&crarr;</kbd> <span data-i18n="cmdk.open">Open</span></span>
-			<span class="cmdk-foot__sep" aria-hidden="true">&middot;</span>
-			<span><kbd>ESC</kbd> <span data-i18n="cmdk.close">Close</span></span>
+			<span>
+				<kbd>&uarr;</kbd>
+				<kbd>&darr;</kbd> <span data-i18n="cmdk.nav">Navigate</span>
+			</span>
+			<span class="cmdk-foot__sep" aria-hidden="true">
+				&middot;
+			</span>
+			<span>
+				<kbd>&crarr;</kbd> <span data-i18n="cmdk.open">Open</span>
+			</span>
+			<span class="cmdk-foot__sep" aria-hidden="true">
+				&middot;
+			</span>
+			<span>
+				<kbd>ESC</kbd> <span data-i18n="cmdk.close">Close</span>
+			</span>
 		</div>
 	</div>
 </dialog>
@@ -217,7 +228,8 @@
 					subtitle: p.description || `${p.section}${tagsStr ? ` · ${tagsStr}` : ''}`,
 					subtitleEs: p.descriptionEs || undefined,
 					href,
-					haystack: `${p.title} ${p.titleEs || ''} ${p.description || ''} ${p.descriptionEs || ''} ${p.section} ${(p.tags || []).join(' ')} ${p.slug}`.toLowerCase(),
+					haystack:
+						`${p.title} ${p.titleEs || ''} ${p.description || ''} ${p.descriptionEs || ''} ${p.section} ${(p.tags || []).join(' ')} ${p.slug}`.toLowerCase(),
 				};
 			});
 		}
@@ -235,7 +247,8 @@
 					subtitleEs: `${statusEs} · ${techStr}`,
 					href: hasUrl ? proj.url : '/projects',
 					external: hasUrl,
-					haystack: `${proj.name} ${proj.description || ''} ${statusEn} ${statusEs} ${(proj.tech || []).join(' ')}`.toLowerCase(),
+					haystack:
+						`${proj.name} ${proj.description || ''} ${statusEn} ${statusEs} ${(proj.tech || []).join(' ')}`.toLowerCase(),
 				};
 			});
 		}
@@ -337,10 +350,7 @@
 				title.textContent = lang === 'es' && item.titleEs ? item.titleEs : item.title;
 
 				const badge = document.createElement('span');
-				badge.className =
-					item.kind === 'Post'
-						? 'pill pill--mono pill--accent'
-						: 'pill pill--mono';
+				badge.className = item.kind === 'Post' ? 'pill pill--mono pill--accent' : 'pill pill--mono';
 				const label = kindLabel(item.kind);
 				badge.textContent = item.external ? `${label} ↗` : label;
 

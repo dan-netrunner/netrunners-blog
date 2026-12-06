@@ -31,11 +31,22 @@ const isAboutMenuActive =
 		<div class="header-brand">
 			<a href="/" class="header-brand__link" aria-current={isHome ? 'page' : undefined}>
 				<span class="brand-icon" aria-hidden="true">
-					<img src={brandIconSrc} alt="" width="34" height="34" decoding="async" data-site-favicon />
+					<img
+						src={brandIconSrc}
+						alt=""
+						width="34"
+						height="34"
+						decoding="async"
+						data-site-favicon
+					/>
 				</span>
 				<span class="brand-text">
-					<span class="brand-title" data-site-title>{settings.siteTitle}</span>
-					<span class="brand-tagline" data-site-tagline>{settings.siteTagline}</span>
+					<span class="brand-title" data-site-title>
+						{settings.siteTitle}
+					</span>
+					<span class="brand-tagline" data-site-tagline>
+						{settings.siteTagline}
+					</span>
 				</span>
 			</a>
 		</div>
@@ -44,11 +55,20 @@ const isAboutMenuActive =
 			<ul class="nav-list">
 				<li class="nav-dropdown-li">
 					<details class="nav-dropdown" data-nav-dropdown>
-						<summary
-							class:list={['nav-dropdown__trigger', { 'is-active': isSectionsActive }]}
-						>
+						<summary class:list={['nav-dropdown__trigger', { 'is-active': isSectionsActive }]}>
 							<span data-i18n="nav.sections">Sections</span>
-							<svg class="nav-dropdown__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<svg
+								class="nav-dropdown__chevron"
+								width="12"
+								height="12"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
 								<path d="m6 9 6 6 6-6"></path>
 							</svg>
 						</summary>
@@ -58,19 +78,19 @@ const isAboutMenuActive =
 							data-site-nav-sections
 							data-static-section-slugs={staticSectionSlugs}
 						>
-							{
-								sections.map((s, idx) => (
-									<a
-										class="nav-dropdown__item"
-										role="menuitem"
-										href={`/sections/${s.slug}/`}
-										aria-current={pathname.startsWith(`/sections/${s.slug}`) ? 'page' : undefined}
-									>
-										<span class="nav-dropdown__item-label">{s.name}</span>
-										<span class="nav-dropdown__item-code">{s.code || `SEC // ${String(idx + 1).padStart(2, '0')}`}</span>
-									</a>
-								))
-							}
+							{sections.map((s, idx) => (
+								<a
+									class="nav-dropdown__item"
+									role="menuitem"
+									href={`/sections/${s.slug}/`}
+									aria-current={pathname.startsWith(`/sections/${s.slug}`) ? 'page' : undefined}
+								>
+									<span class="nav-dropdown__item-label">{s.name}</span>
+									<span class="nav-dropdown__item-code">
+										{s.code || `SEC // ${String(idx + 1).padStart(2, '0')}`}
+									</span>
+								</a>
+							))}
 							{sections.length > 0 && <div class="nav-dropdown__divider" role="separator"></div>}
 							<a
 								class="nav-dropdown__item"
@@ -94,11 +114,20 @@ const isAboutMenuActive =
 
 				<li class="nav-dropdown-li">
 					<details class="nav-dropdown" data-nav-dropdown>
-						<summary
-							class:list={['nav-dropdown__trigger', { 'is-active': isAboutMenuActive }]}
-						>
+						<summary class:list={['nav-dropdown__trigger', { 'is-active': isAboutMenuActive }]}>
 							<span data-i18n="nav.about">About</span>
-							<svg class="nav-dropdown__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<svg
+								class="nav-dropdown__chevron"
+								width="12"
+								height="12"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
 								<path d="m6 9 6 6 6-6"></path>
 							</svg>
 						</summary>
@@ -109,7 +138,9 @@ const isAboutMenuActive =
 								href="/about"
 								aria-current={pathname.startsWith('/about') ? 'page' : undefined}
 							>
-								<span class="nav-dropdown__item-label" data-i18n="nav.about">About</span>
+								<span class="nav-dropdown__item-label" data-i18n="nav.about">
+									About
+								</span>
 								<span class="nav-dropdown__item-code">BIO</span>
 							</a>
 							<a
@@ -118,7 +149,9 @@ const isAboutMenuActive =
 								href="/projects"
 								aria-current={pathname.startsWith('/projects') ? 'page' : undefined}
 							>
-								<span class="nav-dropdown__item-label" data-i18n="nav.projects">Projects</span>
+								<span class="nav-dropdown__item-label" data-i18n="nav.projects">
+									Projects
+								</span>
 								<span class="nav-dropdown__item-code">LAB</span>
 							</a>
 							<a
@@ -127,7 +160,9 @@ const isAboutMenuActive =
 								href="/contact"
 								aria-current={pathname.startsWith('/contact') ? 'page' : undefined}
 							>
-								<span class="nav-dropdown__item-label" data-i18n="nav.contact">Contact</span>
+								<span class="nav-dropdown__item-label" data-i18n="nav.contact">
+									Contact
+								</span>
 								<span class="nav-dropdown__item-code">MSG</span>
 							</a>
 							<div class="nav-dropdown__divider" role="separator"></div>
@@ -162,8 +197,12 @@ const isAboutMenuActive =
 					<circle cx="11" cy="11" r="8"></circle>
 					<path d="m21 21-4.3-4.3"></path>
 				</svg>
-				<span class="cmdk-trigger__label" data-i18n="action.search">Search</span>
-				<kbd class="cmdk-kbd" aria-hidden="true">⌘K</kbd>
+				<span class="cmdk-trigger__label" data-i18n="action.search">
+					Search
+				</span>
+				<kbd class="cmdk-kbd" aria-hidden="true">
+					⌘K
+				</kbd>
 			</button>
 			<button
 				type="button"
@@ -173,19 +212,45 @@ const isAboutMenuActive =
 				aria-label="EN / ES — Switch language"
 				title="Switch site interface language"
 			>
-				<span class="lang-toggle__chip is-active" data-lang-chip="en">EN</span>
-				<span class="lang-toggle__sep" aria-hidden="true">/</span>
-				<span class="lang-toggle__chip" data-lang-chip="es">ES</span>
+				<span class="lang-toggle__chip is-active" data-lang-chip="en">
+					EN
+				</span>
+				<span class="lang-toggle__sep" aria-hidden="true">
+					/
+				</span>
+				<span class="lang-toggle__chip" data-lang-chip="es">
+					ES
+				</span>
 			</button>
 			<button type="button" class="btn btn-outline theme-toggle" id="theme-toggle">
 				<span class="theme-toggle__to-dark">
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<svg
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
 						<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
 					</svg>
 					<span class="sr-only">Switch to dark theme</span>
 				</span>
 				<span class="theme-toggle__to-light">
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<svg
+						width="16"
+						height="16"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
 						<circle cx="12" cy="12" r="4"></circle>
 						<path d="M12 2v2"></path>
 						<path d="M12 20v2"></path>

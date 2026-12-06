@@ -8,7 +8,7 @@
 		try {
 			var v = localStorage.getItem(KEY);
 			return v === 'light' || v === 'dark' ? v : null;
-		} catch (e) {
+		} catch {
 			return null;
 		}
 	}
@@ -26,7 +26,7 @@
 			try {
 				if (next) localStorage.setItem(KEY, next);
 				else localStorage.removeItem(KEY);
-			} catch (e) {}
+			} catch {}
 			apply(next);
 		});
 	}

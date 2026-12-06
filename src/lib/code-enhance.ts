@@ -60,9 +60,7 @@ function enhanceStandardCodeBlock(pre: HTMLPreElement, codeEl: HTMLElement, lang
 	const isTerminal = TERMINAL_LANGS.has(lang);
 	const isDiff =
 		lang === 'diff' ||
-		(lang === '' &&
-			lines.some((l) => l.startsWith('@@')) &&
-			lines.some((l) => l.startsWith('+')));
+		(lang === '' && lines.some((l) => l.startsWith('@@')) && lines.some((l) => l.startsWith('+')));
 
 	if (isDiff) {
 		renderDiffLines(codeEl, bodyText);
@@ -114,7 +112,8 @@ function enhanceStandardCodeBlock(pre: HTMLPreElement, codeEl: HTMLElement, lang
 	const copyBtn = document.createElement('button');
 	copyBtn.type = 'button';
 	copyBtn.className = 'code-block__copy';
-	const getCopyLabel = () => (normalizeLang(document.documentElement.lang) === 'es' ? 'Copiar' : 'Copy');
+	const getCopyLabel = () =>
+		normalizeLang(document.documentElement.lang) === 'es' ? 'Copiar' : 'Copy';
 	const getCopiedLabel = () =>
 		normalizeLang(document.documentElement.lang) === 'es' ? 'Copiado ✓' : 'Copied ✓';
 	copyBtn.textContent = getCopyLabel();
@@ -211,8 +210,10 @@ function upgradeMermaidBlock(pre: HTMLPreElement, codeEl: HTMLElement): HTMLElem
 	const copyBtn = document.createElement('button');
 	copyBtn.type = 'button';
 	copyBtn.className = 'code-block__copy';
-	const getLabel = () => (normalizeLang(document.documentElement.lang) === 'es' ? 'Copiar código' : 'Copy source');
-	const getCopied = () => (normalizeLang(document.documentElement.lang) === 'es' ? 'Copiado ✓' : 'Copied ✓');
+	const getLabel = () =>
+		normalizeLang(document.documentElement.lang) === 'es' ? 'Copiar código' : 'Copy source';
+	const getCopied = () =>
+		normalizeLang(document.documentElement.lang) === 'es' ? 'Copiado ✓' : 'Copied ✓';
 	copyBtn.textContent = getLabel();
 	copyBtn.addEventListener('click', async () => {
 		try {

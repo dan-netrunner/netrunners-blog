@@ -30,7 +30,9 @@ const settings = await getBuildSiteSettings();
 
 	<form class="newsletter-form" data-newsletter-form data-source={source} novalidate>
 		<div class="newsletter-form__row">
-			<label class="sr-only" for={`newsletter-email-${source}`}>Email address</label>
+			<label class="sr-only" for={`newsletter-email-${source}`}>
+				Email address
+			</label>
 			<input
 				id={`newsletter-email-${source}`}
 				class="newsletter-form__input"
@@ -54,9 +56,21 @@ const settings = await getBuildSiteSettings();
 					autocomplete="new-password"
 				/>
 			</div>
-			<button type="submit" class="btn btn-primary newsletter-form__btn" data-i18n="newsletter.subscribe">Subscribe</button>
+			<button
+				type="submit"
+				class="btn btn-primary newsletter-form__btn"
+				data-i18n="newsletter.subscribe"
+			>
+				Subscribe
+			</button>
 		</div>
-		<p class="newsletter-form__status" data-newsletter-status role="status" aria-live="polite" hidden></p>
+		<p
+			class="newsletter-form__status"
+			data-newsletter-status
+			role="status"
+			aria-live="polite"
+			hidden
+		></p>
 	</form>
 </section>
 
@@ -100,7 +114,9 @@ const settings = await getBuildSiteSettings();
 				await subscribeNewsletter(email, hp?.value || '', source);
 				input.value = '';
 				setMsg(t('newsletter.success', lang));
-				window.dispatchEvent(new CustomEvent('netdan:newsletter-subscribed', { detail: { source } }));
+				window.dispatchEvent(
+					new CustomEvent('netdan:newsletter-subscribed', { detail: { source } }),
+				);
 			} catch (err) {
 				if (err instanceof ApiError && err.status === 429) {
 					setMsg(t('newsletter.rateLimit', lang), true);

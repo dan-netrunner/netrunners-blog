@@ -1,4 +1,5 @@
 <!-- Lang switch -->
+
 **English** · [Español](./README.es.md)
 
 # Netrunner Dan — Blog & Editorial CMS (Astro)
@@ -9,7 +10,7 @@
 [![Security](https://img.shields.io/badge/Security-OWASP%20Hardened-10B981?style=for-the-badge&logo=owasp&logoColor=white)](./firebase.json)
 [![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/netdan)
 
-**Netrunner Dan** (`netdan.dev` — *"Living between systems"*) is a Medium/Substack-style technical publication built with **Astro**, featuring native light/dark mode, a built-in CMS at `/admin`, SEO prerendering from the Go API, and support for **Google AdSense** and **Ko-fi**.
+**Netrunner Dan** (`netdan.dev` — _"Living between systems"_) is a Medium/Substack-style technical publication built with **Astro**, featuring native light/dark mode, a built-in CMS at `/admin`, SEO prerendering from the Go API, and support for **Google AdSense** and **Ko-fi**.
 
 ---
 
@@ -21,7 +22,7 @@
   - Global quick search (**Search / `⌘K` / `Ctrl+K`**) across articles, tags, projects and pages.
   - Granular tag filtering (clickable `#tag` chips and a filter bar at `/blog?tag=...`).
   - **Projects & Lab** section (`/projects` + a featured block on the home page) and technical profiles (**GitHub** and **LinkedIn**) integrated into the hero, About, Contact and Footer.
-  - Minimalist email subscription (**Newsletter**) with *honeypot* protection and idempotent Firestore storage.
+  - Minimalist email subscription (**Newsletter**) with _honeypot_ protection and idempotent Firestore storage.
 - **Frontend editing documentation:** see [FRONTEND-GUIDE.md](./FRONTEND-GUIDE.md) and [GUIA.md](./GUIA.md) (Spanish).
 - **SEO prerendering + live hydration:** during `astro build`, [build-posts.ts](./src/lib/build-posts.ts) and [build-settings.ts](./src/lib/build-settings.ts) fetch posts and settings from `https://api.netdan.dev/blog/v1` to generate indexable static HTML (`/blog/<slug>/`, `/projects/`, `/rss.xml`, `sitemap-0.xml`), while staying dynamically in sync with edits made in `/admin`.
 - **Built-in editorial CMS (`/admin`):**
@@ -34,21 +35,21 @@
 - **Private assets kept out of Git:** `src/assets/brand/`, `src/assets/profile-pics/*` and `src/assets/uploads/*` are ignored in `.gitignore`; the real assets load from Cloud Storage via **Site Settings**, while the public repository ships a lightweight SVG fallback (`src/assets/avatar-fallback.svg`) so it builds without private dependencies.
 - **Monetization and compliance:**
   - **Google AdSense:** `public/ads.txt`, `public/robots.txt` (`Mediapartners-Google`), legal pages (`/about`, `/contact`, `/privacy`, `/terms`), and zero ads on `/admin`, `404`, `/post/` and empty sections.
-  - **Ko-fi (`https://ko-fi.com/netdan`):** support button, a card at the end of each post, and a public *Supporters* wall fed via webhook without PII.
+  - **Ko-fi (`https://ko-fi.com/netdan`):** support button, a card at the end of each post, and a public _Supporters_ wall fed via webhook without PII.
 - **OWASP hardening:**
   - **0 inline scripts** across the entire built site; strict CSP (`script-src 'self'`), HSTS `preload`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `Permissions-Policy`.
   - **0 KB of Firebase SDK** on public pages (only `@firebase/app` + `@firebase/auth` on `/admin`; `0` vulnerabilities in `npm audit`).
-  - Firestore rules in *server-only* mode ([`firestore.rules`](./firestore.rules)): direct browser access fully blocked (`allow read, write: if false`).
+  - Firestore rules in _server-only_ mode ([`firestore.rules`](./firestore.rules)): direct browser access fully blocked (`allow read, write: if false`).
 
 ---
 
 ## Architecture and Ecosystem
 
-| Component | Repository / Target | Role |
-| --- | --- | --- |
-| **Frontend & CMS** | [dan-netrunner/netrunners-blog](https://github.com/dan-netrunner/netrunners-blog) (`https://netdan.dev`) | Astro blog on Firebase Hosting (`netdan-blog`) |
-| **API Gateway** | [dan-netrunner/ygdra](https://github.com/dan-netrunner/ygdra) (`https://api.netdan.dev`) | HTTPS edge, 5m cache + ETag, CORS, JWT + private OIDC |
-| **Backend Blog API** | [dan-netrunner/netrunners-api-blog](https://github.com/dan-netrunner/netrunners-api-blog) | Private Go 1.27 microservice on Cloud Run + Firestore (`blog/data/*`) |
+| Component            | Repository / Target                                                                                      | Role                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| **Frontend & CMS**   | [dan-netrunner/netrunners-blog](https://github.com/dan-netrunner/netrunners-blog) (`https://netdan.dev`) | Astro blog on Firebase Hosting (`netdan-blog`)                        |
+| **API Gateway**      | [dan-netrunner/ygdra](https://github.com/dan-netrunner/ygdra) (`https://api.netdan.dev`)                 | HTTPS edge, 5m cache + ETag, CORS, JWT + private OIDC                 |
+| **Backend Blog API** | [dan-netrunner/netrunners-api-blog](https://github.com/dan-netrunner/netrunners-api-blog)                | Private Go 1.27 microservice on Cloud Run + Firestore (`blog/data/*`) |
 
 ---
 
@@ -56,15 +57,15 @@
 
 Public build-time environment variables (see [`.env.example`](./.env.example); never commit `.env` or secrets):
 
-| Variable | Description |
-| --- | --- |
-| `PUBLIC_API_BASE_URL` | Base URL of the blog gateway (default `https://api.netdan.dev/blog/v1`) |
-| `PUBLIC_FIREBASE_API_KEY` | Public API key of the Firebase Auth web app |
-| `PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase auth domain (`soul-cloud-tech.firebaseapp.com`) |
-| `PUBLIC_FIREBASE_PROJECT_ID` | Firebase project ID (`soul-cloud-tech`) |
-| `PUBLIC_FIREBASE_STORAGE_BUCKET` | Project storage bucket |
-| `PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase sender ID |
-| `PUBLIC_FIREBASE_APP_ID` | App ID of the blog's web app |
+| Variable                              | Description                                                             |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| `PUBLIC_API_BASE_URL`                 | Base URL of the blog gateway (default `https://api.netdan.dev/blog/v1`) |
+| `PUBLIC_FIREBASE_API_KEY`             | Public API key of the Firebase Auth web app                             |
+| `PUBLIC_FIREBASE_AUTH_DOMAIN`         | Firebase auth domain (`soul-cloud-tech.firebaseapp.com`)                |
+| `PUBLIC_FIREBASE_PROJECT_ID`          | Firebase project ID (`soul-cloud-tech`)                                 |
+| `PUBLIC_FIREBASE_STORAGE_BUCKET`      | Project storage bucket                                                  |
+| `PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase sender ID                                                      |
+| `PUBLIC_FIREBASE_APP_ID`              | App ID of the blog's web app                                            |
 
 ---
 

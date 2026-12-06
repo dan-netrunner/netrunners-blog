@@ -33,10 +33,11 @@ export function initArticleToc(): void {
 		}
 
 		// Pick the currently visible prose container (EN or ES)
-		const proseContainers = Array.from(document.querySelectorAll<HTMLElement>('.prose[data-prose-lang]'));
+		const proseContainers = Array.from(
+			document.querySelectorAll<HTMLElement>('.prose[data-prose-lang]'),
+		);
 		const activeProse =
-			proseContainers.find((el) => !el.hidden) ||
-			document.querySelector<HTMLElement>('.prose');
+			proseContainers.find((el) => !el.hidden) || document.querySelector<HTMLElement>('.prose');
 
 		tocList.innerHTML = '';
 		if (!activeProse) {
@@ -59,7 +60,8 @@ export function initArticleToc(): void {
 
 		for (const h of headings) {
 			const text = (h.textContent || '').trim();
-			const id = h.id && !usedIds.has(h.id) ? (usedIds.add(h.id), h.id) : slugifyHeading(text, usedIds);
+			const id =
+				h.id && !usedIds.has(h.id) ? (usedIds.add(h.id), h.id) : slugifyHeading(text, usedIds);
 			h.id = id;
 
 			const li = document.createElement('li');

@@ -53,25 +53,23 @@ const posts = allPosts.filter((post) => post.section === section.name);
 			<a class="filter-tab" href="/blog">
 				<span data-i18n="archive.all">All</span> <span data-count-all>{allPosts.length}</span>
 			</a>
-			{
-				sections.map((s) => {
-					const count = allPosts.filter((p) => p.section === s.name).length;
-					return (
-						<a
-							class="filter-tab"
-							href={`/sections/${s.slug}/`}
-							data-section-slug={s.slug}
-							data-section-name={s.name}
-							aria-current={s.slug === section.slug ? 'page' : undefined}
-						>
-							<span>{s.name}</span>
-							<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
-								{count}
-							</span>
-						</a>
-					);
-				})
-			}
+			{sections.map((s) => {
+				const count = allPosts.filter((p) => p.section === s.name).length;
+				return (
+					<a
+						class="filter-tab"
+						href={`/sections/${s.slug}/`}
+						data-section-slug={s.slug}
+						data-section-name={s.name}
+						aria-current={s.slug === section.slug ? 'page' : undefined}
+					>
+						<span>{s.name}</span>
+						<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
+							{count}
+						</span>
+					</a>
+				);
+			})}
 		</div>
 
 		<PostList posts={posts} layout="grid" sectionFilter={section.name} />

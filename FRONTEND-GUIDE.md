@@ -7,6 +7,7 @@ Guía práctica para mover bloques, cambiar estilos, agregar páginas, traducir 
 ## 1. Lo que puedes cambiar SIN tocar código (`/admin`)
 
 Antes de abrir un archivo, revisa **`https://netdan.dev/admin` → Site Settings**:
+
 - **Título, tagline y descripción del blog**
 - **Nombre, handle (`@netrunnerdan`), rol y biografía del autor**
 - **Enlaces de GitHub, LinkedIn y Ko-fi**
@@ -79,7 +80,9 @@ blog/
 ## 3. Recetas rápidas: cómo mover y editar cosas
 
 ### A. Reordenar, quitar o añadir bloques en el Home (`src/pages/index.astro`)
+
 Abre `src/pages/index.astro`. Cada bloque visual del Home es una etiqueta `<section>`:
+
 1. `.home-author-strip` — Franja superior con tu avatar, bio, GitHub y LinkedIn.
 2. `#hero-feature` — Artículo destacado (`Featured`).
 3. `.home-sections` — Tarjetas de `DevOps & Cloud` y `Systems Lab`.
@@ -91,34 +94,45 @@ Para **mover un bloque arriba o abajo**, simplemente corta y pega el bloque `<se
 Para cambiar cuántos proyectos salen en el Home, cambia `maxItems={4}` por `maxItems={2}` o `maxItems={6}`.
 
 ### B. Cambiar colores, fuentes, ancho o fondo (`src/styles/global.css`)
+
 Todas las variables están al principio de `src/styles/global.css` dentro de `:root`:
+
 ```css
 :root {
-  --bg-light: #ffffff;
-  --bg-dark: #0b101b;          /* Fondo oscuro principal */
-  --surface-dark: #111827;     /* Fondo de tarjetas en modo oscuro */
-  --accent-light: #0b84d8;     /* Color de acento en modo claro */
-  --accent-dark: #38bdf8;      /* Color de acento en modo oscuro (cyan Netrunner) */
-  --radius: 8px;               /* Redondeo general de tarjetas y botones */
+	--bg-light: #ffffff;
+	--bg-dark: #0b101b; /* Fondo oscuro principal */
+	--surface-dark: #111827; /* Fondo de tarjetas en modo oscuro */
+	--accent-light: #0b84d8; /* Color de acento en modo claro */
+	--accent-dark: #38bdf8; /* Color de acento en modo oscuro (cyan Netrunner) */
+	--radius: 8px; /* Redondeo general de tarjetas y botones */
 }
 ```
+
 - **Ancho del contenido general:** busca `.wrap` (`width: min(1100px, 100% - 2.5rem);`).
 - **Ancho de lectura de artículos:** busca `.article-wrap` (`width: min(680px, 100% - 2.5rem);`).
-- **Fondo *dot-grid* en modo oscuro:** busca el bloque `background-image: radial-gradient(...)` justo debajo de `body`.
+- **Fondo _dot-grid_ en modo oscuro:** busca el bloque `background-image: radial-gradient(...)` justo debajo de `body`.
 
 ### C. Editar enlaces del menú superior (`src/components/Header.astro`) y Footer (`src/components/Footer.astro`)
+
 - En `src/components/Header.astro`, el arreglo `links` controla los ítems de la barra de navegación:
   ```ts
   const links = [
-    { href: '/', label: 'Home', i18nKey: 'nav.home', active: (p: string) => p === '/' },
-    { href: '/projects', label: 'Projects', i18nKey: 'nav.projects', active: (p: string) => p.startsWith('/projects') },
-    // Agrega aquí una nueva página...
+  	{ href: '/', label: 'Home', i18nKey: 'nav.home', active: (p: string) => p === '/' },
+  	{
+  		href: '/projects',
+  		label: 'Projects',
+  		i18nKey: 'nav.projects',
+  		active: (p: string) => p.startsWith('/projects'),
+  	},
+  	// Agrega aquí una nueva página...
   ];
   ```
 - En `src/components/Footer.astro`, agrega o reordena los `<a href="...">` dentro de `<nav class="footer-nav">`.
 
 ### D. Crear una página nueva en Astro
+
 En Astro, el enrutamiento es basado en archivos:
+
 1. Crea `src/pages/mi-pagina.astro`:
    ```astro
    ---
@@ -127,21 +141,23 @@ En Astro, el enrutamiento es basado en archivos:
 
    const settings = await getBuildSiteSettings();
    ---
+
    <BaseLayout title={`Mi Página — ${settings.siteTitle}`} description="Descripción SEO">
-     <div class="wrap">
-       <header class="page-head">
-         <p class="page-head__kicker">LAB // NUEVA</p>
-         <h1 class="page-head__title">Mi Página</h1>
-       </header>
-       <div class="prose">
-         <p>Contenido aquí.</p>
-       </div>
-     </div>
+   	<div class="wrap">
+   		<header class="page-head">
+   			<p class="page-head__kicker">LAB // NUEVA</p>
+   			<h1 class="page-head__title">Mi Página</h1>
+   		</header>
+   		<div class="prose">
+   			<p>Contenido aquí.</p>
+   		</div>
+   	</div>
    </BaseLayout>
    ```
 2. Automáticamente estará disponible en `/mi-pagina/` y se agregará al `sitemap-0.xml` al compilar.
 
 ### E. Traducciones de la interfaz (`EN ↔ ES`) y posts bilingües
+
 - **Textos de la interfaz:** edita el objeto `DICT` (`en` y `es`) en `src/lib/i18n.ts` y agrega `data-i18n="tu.clave"` al elemento HTML que quieras que cambie al pulsar **`EN / ES`** en el header.
 - **Publicar un artículo en ambos idiomas (`EN` y `ES` a la vez):**
   1. En `/admin`, usa las dos pestañas **English (EN)** y **Español (ES)** justo encima del título para redactar ambas versiones dentro del mismo artículo (ambas se autoguardan y publican juntas).
@@ -150,7 +166,8 @@ En Astro, el enrutamiento es basado en archivos:
 - **Imágenes en artículos y portada:** usa el botón **Upload cover** o **+ Upload Img** en la barra Markdown de `/admin` para subir PNG/JPEG/WebP/AVIF directamente a Cloud Storage (`gs://netdan-blog-media`) e insertar la URL pública automáticamente.
 
 ### F. Cambiar foto de perfil, favicon o portada social
-- **Foto de perfil personal:** coloca tu imagen (`.jpg`, `.png`, `.webp`, `.avif`) dentro de `src/assets/profile-pics/`. Astro la detecta automáticamente sin tocar código. *(Está en `.gitignore` para no subir fotos privadas si el repo es público).*
+
+- **Foto de perfil personal:** coloca tu imagen (`.jpg`, `.png`, `.webp`, `.avif`) dentro de `src/assets/profile-pics/`. Astro la detecta automáticamente sin tocar código. _(Está en `.gitignore` para no subir fotos privadas si el repo es público)._
 - **Favicon / Open Graph:** reemplaza `public/favicon.svg`, `public/favicon.ico` o `public/og-default.png`.
 
 ---
@@ -158,6 +175,7 @@ En Astro, el enrutamiento es basado en archivos:
 ## 4. Regla importante de seguridad (CSP estricto)
 
 El sitio sirve `Content-Security-Policy` **sin `'unsafe-inline'` en `script-src`** (`firebase.json`).
+
 - **NO** agregues `<script is:inline>...</script>` con código embebido dentro de archivos `.astro`.
 - Si necesitas JavaScript interactivo, hazlo de una de estas dos formas:
   1. Un `<script>` normal de Astro que importe un módulo de `src/lib/...` (Vite lo empaqueta automáticamente en `/_astro/*.js`).
