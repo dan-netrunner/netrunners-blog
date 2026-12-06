@@ -1284,19 +1284,18 @@ a.card-link:focus-visible {
 	color: var(--ink-dim);
 }
 
-/* ---- article (Comfortable Reading Column + Sticky Outline Rail) ---- */
+/* ---- article (Full-Width Desktop Reading Panel + Sticky Outline Rail) ---- */
 .article-wrap {
-	width: min(760px, 100% - 2.5rem);
+	width: min(1260px, 100% - 2.5rem);
 	margin-inline: auto;
 }
 
 .article-layout {
-	width: min(1140px, 100% - 2.5rem);
+	width: min(1260px, 100% - 2.5rem);
 	margin-inline: auto;
 	display: grid;
-	grid-template-columns: minmax(0, 740px) 250px;
-	justify-content: center;
-	gap: 3rem;
+	grid-template-columns: minmax(0, 1fr) 270px;
+	gap: 2.25rem;
 	align-items: start;
 }
 
@@ -1360,7 +1359,7 @@ a.card-link:focus-visible {
 
 @media (max-width: 1080px) {
 	.article-layout {
-		grid-template-columns: minmax(0, 740px);
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.article-rail {
 		display: none;
@@ -2182,7 +2181,8 @@ a.card-link:focus-visible {
 
 /* ---- /admin editorial CMS ---- */
 .admin-shell {
-	max-width: 1240px;
+	width: min(1440px, 100% - 2.5rem);
+	max-width: 1440px;
 }
 
 .admin-center {

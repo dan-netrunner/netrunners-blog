@@ -884,10 +884,10 @@ body {
 		width: min(1260px, 100% - 1.5rem);
 	}
 	.article-layout {
-		width: min(1140px, 100% - 1.25rem);
+		width: min(1260px, 100% - 1.25rem);
 	}
 	.article-wrap:not(.article-wrap--main) {
-		width: min(760px, 100% - 1.25rem);
+		width: min(1260px, 100% - 1.25rem);
 	}
 	.article-wrap {
 		padding: 1.25rem 1.05rem;
