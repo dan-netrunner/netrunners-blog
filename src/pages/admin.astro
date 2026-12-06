@@ -411,6 +411,10 @@ import { AUTHOR_NAME } from '../lib/author';
 								maxlength="400"
 								autocomplete="off"
 							/>
+							<div class="editor-seo-meters" id="editor-seo-meters" aria-live="polite">
+								<span class="seo-meter" id="seo-meter-title">SEO Title: 0 chars (ideal 50–60)</span>
+								<span class="seo-meter" id="seo-meter-desc">Meta Desc: 0 chars (ideal 120–155 · social ≤125)</span>
+							</div>
 
 							<details class="editor-meta-panel" open>
 								<summary class="editor-meta-panel__summary">Post settings &amp; metadata</summary>
@@ -725,6 +729,8 @@ import { AUTHOR_NAME } from '../lib/author';
 	const inpSearch = document.getElementById('admin-search-input') as HTMLInputElement;
 	const inpTitle = document.getElementById('post-title') as HTMLInputElement;
 	const inpDesc = document.getElementById('post-desc') as HTMLInputElement;
+	const elSeoMeterTitle = document.getElementById('seo-meter-title');
+	const elSeoMeterDesc = document.getElementById('seo-meter-desc');
 	const inpSlug = document.getElementById('post-slug') as HTMLInputElement;
 	const inpSection = document.getElementById('post-section') as HTMLSelectElement;
 	const inpLang = document.getElementById('post-lang') as HTMLSelectElement;
@@ -1128,6 +1134,24 @@ import { AUTHOR_NAME } from '../lib/author';
 		}
 	}
 
+	function updateSeoMeters() {
+		const rawTitle = inpTitle.value.trim();
+		const fullTitleLen = rawTitle ? rawTitle.length + ` — ${SITE_TITLE}`.length : 0;
+		const descLen = inpDesc.value.trim().length;
+
+		if (elSeoMeterTitle) {
+			const state =
+				fullTitleLen === 0 ? '' : fullTitleLen >= 45 && fullTitleLen <= 62 ? 'is-ok' : 'is-warn';
+			elSeoMeterTitle.className = `seo-meter${state ? ` ${state}` : ''}`;
+			elSeoMeterTitle.textContent = `SEO Title: ${fullTitleLen} chars (ideal 50–60)`;
+		}
+		if (elSeoMeterDesc) {
+			const state = descLen === 0 ? '' : descLen >= 120 && descLen <= 160 ? 'is-ok' : 'is-warn';
+			elSeoMeterDesc.className = `seo-meter${state ? ` ${state}` : ''}`;
+			elSeoMeterDesc.textContent = `Meta Desc: ${descLen} chars (ideal 120–155 · social ≤125)`;
+		}
+	}
+
 	function syncActiveBufferFromInputs() {
 		if (writeFormat === 'visual' && richEditor) {
 			inpContent.value = richEditor.getMarkdown();
@@ -1158,6 +1182,7 @@ import { AUTHOR_NAME } from '../lib/author';
 			activeEditorLang === 'es'
 				? 'Escribe la versión en español en Markdown...'
 				: 'Write your article in Markdown...';
+		updateSeoMeters();
 		const ed = ensureRichEditor();
 		ed.setPlaceholder(bodyPlaceholder);
 		ed.setMarkdown(source.content);
@@ -2583,6 +2608,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		if (!activeSlug && !slugManuallyEdited && activeEditorLang === 'en') {
 			inpSlug.value = slugify(inpTitle.value);
 		}
+		updateSeoMeters();
 		scheduleAutosave();
 		if (editorMode === 'split') renderPreview();
 	});
@@ -2594,6 +2620,7 @@ import { AUTHOR_NAME } from '../lib/author';
 
 	for (const el of [inpDesc, inpSection, inpLang, inpTranslationSlug, inpDate, inpFeatured]) {
 		el.addEventListener('input', () => {
+			if (el === inpDesc) updateSeoMeters();
 			scheduleAutosave();
 			if (editorMode === 'split') renderPreview();
 		});

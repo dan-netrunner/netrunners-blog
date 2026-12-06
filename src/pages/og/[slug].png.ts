@@ -100,12 +100,14 @@ function buildOgSvg(post: BuildPost, siteTitle: string, siteDomain: string): str
   <path d="M 36 86 L 36 36 L 86 36" fill="none" stroke="#7CC6BA" stroke-width="4"/>
   <path d="M 1114 594 L 1164 594 L 1164 544" fill="none" stroke="#FF4F8B" stroke-width="4"/>
 
-  <!-- Section + Language Badges -->
+  <!-- Section + Language Badges + Reading Meta -->
   <rect x="80" y="92" width="${Math.min(460, secCode.length * 13 + 38)}" height="36" fill="#172426" stroke="#7CC6BA" stroke-width="1.5"/>
   <text x="98" y="116" fill="#7CC6BA" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="700" letter-spacing="1.4">${escapeXml(secCode)}</text>
 
   <rect x="${Math.min(460, secCode.length * 13 + 38) + 96}" y="92" width="116" height="36" fill="#2A1422" stroke="#FF4F8B" stroke-width="1.5"/>
   <text x="${Math.min(460, secCode.length * 13 + 38) + 114}" y="116" fill="#FF4F8B" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="700">${escapeXml(langLabel)}</text>
+
+  <text x="1120" y="116" text-anchor="end" fill="#9AA6BD" font-family="DejaVu Sans Mono, monospace" font-size="18">${escapeXml(`${post.readingMinutes} MIN READ · ${siteDomain.replace(/^@/, '').toUpperCase()}`)}</text>
 
   ${
 		seriesLabel
@@ -116,15 +118,16 @@ function buildOgSvg(post: BuildPost, siteTitle: string, siteDomain: string): str
   ${titleTspans}
   ${descTspans}
 
-  <!-- Bottom Meta Bar -->
-  <line x1="80" y1="510" x2="1120" y2="510" stroke="#283144" stroke-width="1.5"/>
-  <rect x="80" y="532" width="36" height="36" fill="#0B0C0F" stroke="#7CC6BA" stroke-width="2"/>
-  <text x="87" y="557" fill="#7CC6BA" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="700">ND</text>
+  <!-- Bottom Meta Bar + Conversion CTA -->
+  <line x1="80" y1="504" x2="1120" y2="504" stroke="#283144" stroke-width="1.5"/>
+  <rect x="80" y="528" width="40" height="40" fill="#0B0C0F" stroke="#7CC6BA" stroke-width="2"/>
+  <text x="89" y="555" fill="#7CC6BA" font-family="DejaVu Sans Mono, monospace" font-size="19" font-weight="700">ND</text>
 
-  <text x="132" y="550" fill="#EEF2F6" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700">${escapeXml(siteTitle.toUpperCase())}</text>
-  <text x="132" y="572" fill="#7CC6BA" font-family="DejaVu Sans Mono, monospace" font-size="15" letter-spacing="1.5">LIVING BETWEEN SYSTEMS</text>
+  <text x="136" y="547" fill="#EEF2F6" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700">${escapeXml(siteTitle.toUpperCase())}</text>
+  <text x="136" y="569" fill="#7CC6BA" font-family="DejaVu Sans Mono, monospace" font-size="15" letter-spacing="1.5">LIVING BETWEEN SYSTEMS</text>
 
-  <text x="1120" y="556" text-anchor="end" fill="#9AA6BD" font-family="DejaVu Sans Mono, monospace" font-size="20">${escapeXml(`${post.readingMinutes} MIN READ  ·  ${siteDomain}`)}</text>
+  <rect x="860" y="522" width="260" height="48" fill="#7CC6BA"/>
+  <text x="990" y="553" text-anchor="middle" fill="#0B0C0F" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="20" font-weight="800" letter-spacing="1">READ ARTICLE →</text>
 </svg>`;
 }
 

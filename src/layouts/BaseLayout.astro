@@ -7,6 +7,9 @@ import Header from '../components/Header.astro';
 interface Props {
 	title: string;
 	description: string;
+	ogDescription?: string;
+	ogType?: 'website' | 'article';
+	ogImageAlt?: string;
 	image?: ImageMetadata | string;
 	noindex?: boolean;
 	disableAds?: boolean;
@@ -17,6 +20,9 @@ interface Props {
 const {
 	title,
 	description,
+	ogDescription,
+	ogType,
+	ogImageAlt,
 	image,
 	noindex = false,
 	disableAds = false,
@@ -31,6 +37,9 @@ const {
 		<BaseHead
 			title={title}
 			description={description}
+			ogDescription={ogDescription}
+			ogType={ogType}
+			ogImageAlt={ogImageAlt}
 			image={image}
 			noindex={noindex}
 			disableAds={disableAds}

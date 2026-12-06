@@ -38,9 +38,15 @@ const popularTags = Array.from(tagCounts.entries())
 	.map(([tag]) => tag);
 const showPopularTags = popularTags.length >= 3;
 const showRailSupport = posts.length >= 3;
+const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps & K8s`;
 ---
 
-<BaseLayout title={settings.siteTitle} description={settings.siteDescription}>
+<BaseLayout
+	title={homeSeoTitle}
+	description={settings.siteDescription}
+	image="/og/home.png"
+	ogImageAlt={`${settings.siteTitle} — ${settings.siteTagline}`}
+>
 	<div class="wrap" data-static-total={posts.length}>
 		<!-- Publication Identity Masthead (stable domain H1 for SEO consistency) -->
 		<header class="home-masthead">
@@ -257,7 +263,7 @@ const showRailSupport = posts.length >= 3;
 				<section class="rail-widget rail-author" aria-label="About the author">
 					<div class="rail-author__head">
 						<a href="/about" class="rail-author__avatar-link" aria-label={`About ${settings.authorName}`}>
-							<AuthorAvatar size={64} class="author-avatar author-avatar--round" />
+							<AuthorAvatar size={64} alt="" class="author-avatar author-avatar--round" />
 						</a>
 						<div class="rail-author__id">
 							<h2 class="rail-author__name" data-site-author-name>{settings.authorName}</h2>

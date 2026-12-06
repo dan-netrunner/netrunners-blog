@@ -387,6 +387,18 @@ a {
 	min-width: 0;
 }
 
+.header-brand__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.65rem;
+	min-width: 0;
+	text-decoration: none;
+	color: inherit;
+}
+.header-brand__link:hover .brand-icon {
+	transform: scale(1.04);
+}
+
 .brand-icon {
 	display: inline-grid;
 	place-items: center;
@@ -427,7 +439,7 @@ a {
 
 .brand-tagline {
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 	color: var(--ink-muted);
 	white-space: nowrap;
 }
@@ -1550,6 +1562,16 @@ a.card-link:focus-visible {
 	display: flex;
 	align-items: center;
 	gap: 0.65rem;
+}
+.footer-brand__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.65rem;
+	text-decoration: none;
+	color: inherit;
+}
+.footer-brand__link:hover .brand-icon {
+	transform: scale(1.04);
 }
 .footer-brand__title {
 	font-size: 1.05rem;

@@ -81,7 +81,9 @@ const coverIsGcs =
 <BaseLayout
 	title={`${post.title} — ${settings.siteTitle}`}
 	description={post.description}
+	ogType="article"
 	image={`/og/${post.slug}.png`}
+	ogImageAlt={post.coverAlt || post.title}
 	lang={postLang}
 	alternateUrl={alternateUrl}
 >

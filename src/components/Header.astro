@@ -26,23 +26,19 @@ const isAboutMenuActive =
 <header class="site-header">
 	<div class="wrap header-bar">
 		<div class="header-brand">
-			<a href="/" class="brand-icon" aria-label={settings.siteTitle}>
-				<img src={brandIconSrc} alt="" width="34" height="34" decoding="async" data-site-favicon />
+			<a href="/" class="header-brand__link" aria-current={isHome ? 'page' : undefined}>
+				<span class="brand-icon" aria-hidden="true">
+					<img src={brandIconSrc} alt="" width="34" height="34" decoding="async" data-site-favicon />
+				</span>
+				<span class="brand-text">
+					<span class="brand-title" data-site-title>{settings.siteTitle}</span>
+					<span class="brand-tagline" data-site-tagline>{settings.siteTagline}</span>
+				</span>
 			</a>
-			<div class="brand-text">
-				<a href="/" class="brand-title" data-site-title>{settings.siteTitle}</a>
-				<span class="brand-tagline" data-site-tagline>{settings.siteTagline}</span>
-			</div>
 		</div>
 
 		<nav class="header-nav" aria-label="Primary">
 			<ul class="nav-list">
-				<li>
-					<a href="/" aria-current={isHome ? 'page' : undefined} data-i18n="nav.home">
-						Home
-					</a>
-				</li>
-
 				<li class="nav-dropdown-li">
 					<details class="nav-dropdown" data-nav-dropdown>
 						<summary

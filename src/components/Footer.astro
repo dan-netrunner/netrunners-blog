@@ -16,13 +16,15 @@ const brandIconSrc =
 		<div class="footer-grid">
 			<div class="footer-brand">
 				<div class="footer-brand__head">
-					<a href="/" class="brand-icon brand-icon--sm" aria-label={settings.siteTitle}>
-						<img src={brandIconSrc} alt="" width="30" height="30" loading="lazy" decoding="async" data-site-favicon />
+					<a href="/" class="footer-brand__link">
+						<span class="brand-icon brand-icon--sm" aria-hidden="true">
+							<img src={brandIconSrc} alt="" width="30" height="30" loading="lazy" decoding="async" data-site-favicon />
+						</span>
+						<span class="brand-text">
+							<span class="footer-brand__title" data-site-title>{settings.siteTitle}</span>
+							<span class="footer-tagline" data-site-tagline>{settings.siteTagline}</span>
+						</span>
 					</a>
-					<div>
-						<a href="/" class="footer-brand__title" data-site-title>{settings.siteTitle}</a>
-						<p class="footer-tagline" data-site-tagline>{settings.siteTagline}</p>
-					</div>
 				</div>
 				<p class="footer-brand__desc" data-site-description>{settings.siteDescription}</p>
 				<div class="footer-social">

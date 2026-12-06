@@ -6,9 +6,9 @@ const settings = await getBuildSiteSettings();
 ---
 
 <section class="author-bio-card" aria-label="About the author">
-	<a href="/about" class="author-bio-card__avatar-wrap" aria-label={`About ${settings.authorName}`}>
-		<AuthorAvatar size={64} class="author-avatar author-avatar--round" loading="lazy" />
-	</a>
+	<span class="author-bio-card__avatar-wrap" aria-hidden="true">
+		<AuthorAvatar size={64} alt="" class="author-avatar author-avatar--round" loading="lazy" />
+	</span>
 	<div class="author-bio-card__body">
 		<div class="author-bio-card__head">
 			<div>
