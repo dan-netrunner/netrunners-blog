@@ -276,6 +276,31 @@ import { AUTHOR_NAME } from '../lib/author';
 					<section class="admin-settings-card admin-settings-card--wide">
 						<div class="admin-supporters-head">
 							<div>
+								<h3 class="admin-settings-card__title">Sections &amp; Posts Index (CRUD)</h3>
+								<p class="admin-muted">
+									Rename the all-posts page label (e.g. "Posts" instead of "Archive") and create, rename,
+									reorder, or remove blog sections (max 12). Renaming a section automatically updates
+									existing posts; removing one moves its posts to General.
+								</p>
+							</div>
+							<button id="btn-add-section" type="button" class="btn btn-outline">+ Add section</button>
+						</div>
+						<div class="editor-meta-grid">
+							<label class="admin-field">
+								<span>All-Posts Label (English)</span>
+								<input id="set-archive-label" type="text" maxlength="40" placeholder="Posts" />
+							</label>
+							<label class="admin-field">
+								<span>All-Posts Label (Español)</span>
+								<input id="set-archive-label-es" type="text" maxlength="40" placeholder="Artículos" />
+							</label>
+						</div>
+						<div id="settings-sections-list" class="admin-projects-list"></div>
+					</section>
+
+					<section class="admin-settings-card admin-settings-card--wide">
+						<div class="admin-supporters-head">
+							<div>
 								<h3 class="admin-settings-card__title">Projects &amp; Systems Lab Cards</h3>
 								<p class="admin-muted">Displayed on Home (top 4) and the dedicated /projects page (max 12).</p>
 							</div>
@@ -656,6 +681,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		type NewsletterSubscriber,
 		type NowItem,
 		type ProjectItem,
+		type SectionItem,
 		type SiteSettings,
 		type UpsertPostPayload,
 	} from '../lib/api';
@@ -814,10 +840,14 @@ import { AUTHOR_NAME } from '../lib/author';
 	const setNowKicker = document.getElementById('set-now-kicker') as HTMLInputElement;
 	const setNowHeading = document.getElementById('set-now-heading') as HTMLInputElement;
 	const setNowItems = document.getElementById('set-now-items') as HTMLTextAreaElement;
+	const setArchiveLabel = document.getElementById('set-archive-label') as HTMLInputElement;
+	const setArchiveLabelEs = document.getElementById('set-archive-label-es') as HTMLInputElement;
+	const elSectionsList = document.getElementById('settings-sections-list')!;
 	const linkConfigYaml = document.getElementById('link-config-yaml') as HTMLAnchorElement;
 	const elProjectsList = document.getElementById('settings-projects-list')!;
 	const btnSaveSettings = document.getElementById('btn-save-settings') as HTMLButtonElement;
 
+	let editableSections: SectionItem[] = [];
 	let editableProjects: ProjectItem[] = [];
 	let loadedSubscribers: NewsletterSubscriber[] = [];
 
@@ -2058,6 +2088,163 @@ import { AUTHOR_NAME } from '../lib/author';
 		});
 	}
 
+	function syncPostSectionSelect(sections: SectionItem[]) {
+		const prev = inpSection.value;
+		inpSection.innerHTML = '';
+		const seen = new Set<string>();
+		for (const s of sections) {
+			const name = (s.name || '').trim();
+			if (!name || seen.has(name.toLowerCase())) continue;
+			seen.add(name.toLowerCase());
+			const opt = document.createElement('option');
+			opt.value = name;
+			opt.textContent = name;
+			inpSection.appendChild(opt);
+		}
+		const gen = document.createElement('option');
+		gen.value = 'General';
+		gen.textContent = 'General';
+		inpSection.appendChild(gen);
+
+		if (prev && Array.from(inpSection.options).some((o) => o.value === prev)) {
+			inpSection.value = prev;
+		} else if (prev && prev !== 'General') {
+			const custom = document.createElement('option');
+			custom.value = prev;
+			custom.textContent = prev;
+			inpSection.insertBefore(custom, gen);
+			inpSection.value = prev;
+		}
+	}
+
+	function renderSectionsEditor() {
+		elSectionsList.innerHTML = '';
+		if (editableSections.length === 0) {
+			const empty = document.createElement('p');
+			empty.className = 'admin-muted';
+			empty.textContent = 'No custom sections yet. Click "+ Add section" to create one.';
+			elSectionsList.appendChild(empty);
+			return;
+		}
+
+		editableSections.forEach((sec, idx) => {
+			const card = document.createElement('div');
+			card.className = 'admin-project-item';
+
+			const header = document.createElement('div');
+			header.className = 'admin-project-item__head';
+			const heading = document.createElement('strong');
+			heading.textContent = `Section #${idx + 1}${sec.name ? ` — ${sec.name}` : ''}`;
+
+			const controls = document.createElement('div');
+			controls.className = 'admin-project-item__controls';
+
+			const btnUp = document.createElement('button');
+			btnUp.type = 'button';
+			btnUp.className = 'btn btn-ghost btn-sm';
+			btnUp.textContent = '↑';
+			btnUp.title = 'Move up';
+			btnUp.disabled = idx === 0;
+			btnUp.addEventListener('click', () => {
+				if (idx === 0) return;
+				const [moved] = editableSections.splice(idx, 1);
+				editableSections.splice(idx - 1, 0, moved);
+				renderSectionsEditor();
+			});
+
+			const btnDown = document.createElement('button');
+			btnDown.type = 'button';
+			btnDown.className = 'btn btn-ghost btn-sm';
+			btnDown.textContent = '↓';
+			btnDown.title = 'Move down';
+			btnDown.disabled = idx === editableSections.length - 1;
+			btnDown.addEventListener('click', () => {
+				if (idx >= editableSections.length - 1) return;
+				const [moved] = editableSections.splice(idx, 1);
+				editableSections.splice(idx + 1, 0, moved);
+				renderSectionsEditor();
+			});
+
+			const btnRemove = document.createElement('button');
+			btnRemove.type = 'button';
+			btnRemove.className = 'btn btn-danger-ghost btn-sm';
+			btnRemove.textContent = 'Remove';
+			btnRemove.addEventListener('click', () => {
+				editableSections.splice(idx, 1);
+				renderSectionsEditor();
+			});
+
+			controls.append(btnUp, btnDown, btnRemove);
+			header.append(heading, controls);
+
+			const grid = document.createElement('div');
+			grid.className = 'editor-meta-grid';
+
+			const mkField = (label: string, el: HTMLElement, wide = false) => {
+				const wrap = document.createElement('label');
+				wrap.className = wide ? 'admin-field editor-meta-wide' : 'admin-field';
+				const span = document.createElement('span');
+				span.textContent = label;
+				wrap.append(span, el);
+				return wrap;
+			};
+
+			let slugTouched = Boolean(sec.slug);
+
+			const slugInp = document.createElement('input');
+			slugInp.type = 'text';
+			slugInp.maxLength = 60;
+			slugInp.value = sec.slug;
+			slugInp.placeholder = 'e.g. devops-and-cloud';
+			slugInp.addEventListener('input', () => {
+				slugTouched = slugInp.value.trim().length > 0;
+				sec.slug = slugInp.value;
+			});
+
+			const nameInp = document.createElement('input');
+			nameInp.type = 'text';
+			nameInp.maxLength = 60;
+			nameInp.value = sec.name;
+			nameInp.placeholder = 'e.g. DevOps & Cloud';
+			nameInp.addEventListener('input', () => {
+				sec.name = nameInp.value;
+				heading.textContent = `Section #${idx + 1}${sec.name.trim() ? ` — ${sec.name.trim()}` : ''}`;
+				if (!slugTouched) {
+					sec.slug = slugify(nameInp.value).slice(0, 60);
+					slugInp.value = sec.slug;
+				}
+			});
+
+			const codeInp = document.createElement('input');
+			codeInp.type = 'text';
+			codeInp.maxLength = 24;
+			codeInp.value = sec.code || '';
+			codeInp.placeholder = `SEC // ${String(idx + 1).padStart(2, '0')}`;
+			codeInp.addEventListener('input', () => {
+				sec.code = codeInp.value;
+			});
+
+			const descInp = document.createElement('textarea');
+			descInp.rows = 2;
+			descInp.maxLength = 300;
+			descInp.value = sec.description || '';
+			descInp.placeholder = 'Short editorial description shown on the Home & section page...';
+			descInp.addEventListener('input', () => {
+				sec.description = descInp.value;
+			});
+
+			grid.append(
+				mkField('Section Name', nameInp),
+				mkField('Slug (URL: /sections/<slug>/)', slugInp),
+				mkField('Code badge (optional)', codeInp),
+				mkField('Description', descInp, true),
+			);
+
+			card.append(header, grid);
+			elSectionsList.appendChild(card);
+		});
+	}
+
 	function syncMediaThumb(input: HTMLInputElement, img: HTMLImageElement) {
 		const val = input.value.trim();
 		if (val && isSafeExternalUrl(val)) {
@@ -2114,6 +2301,16 @@ import { AUTHOR_NAME } from '../lib/author';
 		setNowItems.value = nowList
 			.map((n) => [n.label, n.value, n.status || ''].filter(Boolean).join(' | '))
 			.join('\n');
+		setArchiveLabel.value = s.archiveLabel || 'Posts';
+		setArchiveLabelEs.value = s.archiveLabelEs || 'Artículos';
+		editableSections = (Array.isArray(s.sections) ? s.sections : []).map((sec, idx) => ({
+			slug: sec.slug || '',
+			name: sec.name || '',
+			code: sec.code || `SEC // ${String(idx + 1).padStart(2, '0')}`,
+			description: sec.description || '',
+		}));
+		renderSectionsEditor();
+		syncPostSectionSelect(editableSections);
 		if (s.configYamlUrl && isSafeExternalUrl(s.configYamlUrl)) {
 			linkConfigYaml.href = s.configYamlUrl;
 			linkConfigYaml.hidden = false;
@@ -2184,6 +2381,18 @@ import { AUTHOR_NAME } from '../lib/author';
 				(n) =>
 					`    - label: ${q(n.label)}\n      value: ${q(n.value)}${n.status ? `\n      status: ${q(n.status)}` : ''}`,
 			),
+			'navigation:',
+			`  archiveLabel: ${q(setArchiveLabel.value.trim() || 'Posts')}`,
+			`  archiveLabelEs: ${q(setArchiveLabelEs.value.trim() || 'Artículos')}`,
+			'sections:',
+			...(editableSections.length === 0
+				? ['  []']
+				: editableSections.flatMap((sec, idx) => [
+						`  - slug: ${q(sec.slug.trim().toLowerCase())}`,
+						`    name: ${q(sec.name.trim())}`,
+						`    code: ${q(sec.code?.trim() || `SEC // ${String(idx + 1).padStart(2, '0')}`)}`,
+						`    description: ${q((sec.description || '').trim())}`,
+					])),
 			'projects:',
 		];
 		if (editableProjects.length === 0) {
@@ -2283,6 +2492,43 @@ import { AUTHOR_NAME } from '../lib/author';
 			projects: cleanProjects,
 		};
 
+		const cleanSections: SectionItem[] = [];
+		const seenSecSlugs = new Set<string>();
+		const seenSecNames = new Set<string>();
+		for (let i = 0; i < editableSections.length; i++) {
+			const sec = editableSections[i];
+			const name = sec.name.trim();
+			if (!name) {
+				showToast(`Section #${i + 1} needs a name (or remove it).`, true);
+				return;
+			}
+			if (name.toLowerCase() === 'general') {
+				showToast('"General" is reserved as the default uncategorized section.', true);
+				return;
+			}
+			const slug = (sec.slug.trim() || slugify(name)).toLowerCase();
+			if (!isValidSlug(slug) || slug.length > 60) {
+				showToast(`Section "${name}" slug must be lowercase letters, numbers, and hyphens.`, true);
+				return;
+			}
+			if (seenSecSlugs.has(slug)) {
+				showToast(`Duplicate section slug "${slug}".`, true);
+				return;
+			}
+			if (seenSecNames.has(name.toLowerCase())) {
+				showToast(`Duplicate section name "${name}".`, true);
+				return;
+			}
+			seenSecSlugs.add(slug);
+			seenSecNames.add(name.toLowerCase());
+			cleanSections.push({
+				slug,
+				name,
+				code: (sec.code || '').trim() || `SEC // ${String(i + 1).padStart(2, '0')}`,
+				description: (sec.description || '').trim(),
+			});
+		}
+
 		const v2Extras: Partial<SiteSettings> = {
 			faviconUrl: setFaviconUrl.value.trim(),
 			footerRights: setFooterRights.value.trim(),
@@ -2296,6 +2542,9 @@ import { AUTHOR_NAME } from '../lib/author';
 			nowKicker: setNowKicker.value.trim() || 'SYS // NOW',
 			nowHeading: setNowHeading.value.trim() || 'Lab Telemetry',
 			nowItems: parseNowItemsFromTextarea(),
+			archiveLabel: setArchiveLabel.value.trim() || 'Posts',
+			archiveLabelEs: setArchiveLabelEs.value.trim() || 'Artículos',
+			sections: cleanSections,
 		};
 
 		btnSaveSettings.disabled = true;
@@ -2306,7 +2555,8 @@ import { AUTHOR_NAME } from '../lib/author';
 				const saved = await updateAdminSettings(token, { ...v1Payload, ...v2Extras });
 				clearLocalSettingsOverride();
 				populateSettingsForm(saved);
-				showToast('Site settings saved live & mirrored to site-config.yaml!');
+				void loadAdminPosts();
+				showToast('Site settings & sections saved live & mirrored to site-config.yaml!');
 			} catch (err) {
 				// Graceful local-dev fallback when testing v2 against v1 prod blog-api
 				if (
@@ -2444,6 +2694,19 @@ import { AUTHOR_NAME } from '../lib/author';
 	});
 	btnSaveSettings.addEventListener('click', () => {
 		void saveAdminSettings();
+	});
+	document.getElementById('btn-add-section')!.addEventListener('click', () => {
+		if (editableSections.length >= 12) {
+			showToast('Maximum of 12 sections allowed.', true);
+			return;
+		}
+		editableSections.push({
+			slug: '',
+			name: '',
+			code: `SEC // ${String(editableSections.length + 1).padStart(2, '0')}`,
+			description: '',
+		});
+		renderSectionsEditor();
 	});
 	document.getElementById('btn-add-project')!.addEventListener('click', () => {
 		if (editableProjects.length >= 12) {
@@ -2901,7 +3164,7 @@ import { AUTHOR_NAME } from '../lib/author';
 				elUserEmail.textContent = me.email;
 				showOnly(secApp);
 				resetEditorToNew();
-				await loadAdminPosts();
+				await Promise.all([loadAdminPosts(), loadAdminSettings()]);
 			} catch (err) {
 				if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
 					await rejectSession('You do not have permission to access this area.');

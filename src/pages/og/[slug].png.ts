@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import sharp from 'sharp';
-import { SECTIONS } from '../../consts';
+import type { SectionItem } from '../../lib/api';
 import { type BuildPost, getBuildPosts } from '../../lib/build-posts';
 import { getBuildSiteSettings } from '../../lib/build-settings';
 
@@ -48,9 +48,16 @@ function wrapText(text: string, maxChars: number, maxLines: number): string[] {
 	return lines;
 }
 
-function buildOgSvg(post: BuildPost, siteTitle: string, siteDomain: string): string {
-	const matched = SECTIONS.find((s) => s.name === post.section);
-	const secCode = matched ? `${matched.code} · ${matched.name.toUpperCase()}` : post.section.toUpperCase();
+function buildOgSvg(
+	post: BuildPost,
+	siteTitle: string,
+	siteDomain: string,
+	sections: SectionItem[],
+): string {
+	const matched = sections.find((s) => s.name === post.section);
+	const secCode = matched
+		? `${matched.code || 'SECTION'} · ${matched.name.toUpperCase()}`
+		: post.section.toUpperCase();
 	const langLabel = post.hasEs ? 'EN · ES' : post.language.toUpperCase();
 	const titleLines = wrapText(post.title, 30, 3);
 	const descLines = wrapText(post.description || '', 66, 2);
@@ -134,7 +141,12 @@ function buildOgSvg(post: BuildPost, siteTitle: string, siteDomain: string): str
 export const GET: APIRoute = async ({ props }) => {
 	const post = props.post as BuildPost;
 	const settings = await getBuildSiteSettings();
-	const svg = buildOgSvg(post, settings.siteTitle, settings.footerDomain || 'netdan.dev');
+	const svg = buildOgSvg(
+		post,
+		settings.siteTitle,
+		settings.footerDomain || 'netdan.dev',
+		settings.sections ?? [],
+	);
 	const png = await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
 
 	return new Response(new Uint8Array(png), {

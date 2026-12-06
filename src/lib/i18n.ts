@@ -7,7 +7,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'skip.content': 'Skip to content',
 		'nav.home': 'Home',
 		'nav.sections': 'Sections',
-		'nav.archive': 'Archive',
+		'nav.archive': 'Posts',
 		'nav.projects': 'Projects',
 		'nav.about': 'About',
 		'nav.contact': 'Contact',
@@ -20,7 +20,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'home.sectionsKicker': 'INDEX // SECTIONS',
 		'home.projectsKicker': 'LAB // SELECTED PROJECTS',
 		'home.sections': 'Sections',
-		'home.viewArchive': 'View archive →',
+		'home.viewArchive': 'All posts →',
 		'home.latest': 'Latest',
 		'home.allPosts': 'All posts →',
 		'home.projectsLab': 'Projects & Lab',
@@ -44,7 +44,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 			'Hands-on homelab builds, Talos Linux, Rook-Ceph, mesh networking, architecture diagrams, and developer tooling.',
 		'section.pills.desc':
 			'Quick CLI tricks, architecture sketches, Kubernetes study notes, and behind-the-scenes lab experiments.',
-		'archive.title': 'Archive',
+		'archive.title': 'Posts',
 		'archive.all': 'All',
 		'archive.filterPlaceholder': 'Filter by keyword or tag...',
 		'archive.allTags': 'All tags',
@@ -71,7 +71,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'projects.stack3.title': 'Backend & Automation',
 		'projects.stack3.desc':
 			'Go microservices, Python FastAPI, Terraform IaC, Tekton CI/CD, VictoriaMetrics & Vector observability pipelines.',
-		'article.backArchive': '← Back to archive',
+		'article.backArchive': '← Back to posts',
 		'article.backHome': '← Back to home',
 		'article.top': 'Top ↑',
 		'article.readInEs': 'Leer este artículo en Español →',
@@ -120,7 +120,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'skip.content': 'Ir al contenido',
 		'nav.home': 'Inicio',
 		'nav.sections': 'Secciones',
-		'nav.archive': 'Archivo',
+		'nav.archive': 'Artículos',
 		'nav.projects': 'Proyectos',
 		'nav.about': 'Sobre mí',
 		'nav.contact': 'Contacto',
@@ -133,7 +133,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'home.sectionsKicker': 'ÍNDICE // SECCIONES',
 		'home.projectsKicker': 'LAB // PROYECTOS DESTACADOS',
 		'home.sections': 'Secciones',
-		'home.viewArchive': 'Ver archivo →',
+		'home.viewArchive': 'Ver artículos →',
 		'home.latest': 'Recientes',
 		'home.allPosts': 'Todos los posts →',
 		'home.projectsLab': 'Proyectos y Lab',
@@ -157,7 +157,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 			'Proyectos de homelab, Talos Linux, Rook-Ceph, redes mesh, diagramas de arquitectura y herramientas para desarrolladores.',
 		'section.pills.desc':
 			'Trucos rápidos de la interfaz de línea de comandos, esquemas de arquitectura, notas de estudio de Kubernetes y experimentos de laboratorio entre bastidores.',
-		'archive.title': 'Archivo',
+		'archive.title': 'Artículos',
 		'archive.all': 'Todos',
 		'archive.filterPlaceholder': 'Filtrar por palabra o etiqueta...',
 		'archive.allTags': 'Todas las etiquetas',
@@ -184,7 +184,7 @@ const DICT: Record<SiteLang, Record<string, string>> = {
 		'projects.stack3.title': 'Backend y Automatización',
 		'projects.stack3.desc':
 			'Microservicios en Go, Python FastAPI, Terraform IaC, Tekton CI/CD y pipelines de observabilidad con VictoriaMetrics y Vector.',
-		'article.backArchive': '← Volver al archivo',
+		'article.backArchive': '← Volver a artículos',
 		'article.backHome': '← Volver al inicio',
 		'article.top': 'Subir ↑',
 		'article.readInEs': 'Leer este artículo en Español →',
@@ -581,6 +581,12 @@ export function applyLanguageToDom(lang: SiteLang): void {
 	}
 
 	applyLocalizedAutoCopy(lang);
+
+	for (const el of document.querySelectorAll<HTMLElement>('[data-site-archive-label]')) {
+		const enVal = el.dataset.labelEn || 'Posts';
+		const esVal = el.dataset.labelEs || enVal;
+		el.textContent = lang === 'es' ? esVal : enVal;
+	}
 
 	const toggle = document.getElementById('lang-toggle');
 	if (toggle) {

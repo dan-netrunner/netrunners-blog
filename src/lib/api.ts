@@ -100,6 +100,13 @@ export interface NowItem {
 	status?: string;
 }
 
+export interface SectionItem {
+	slug: string;
+	name: string;
+	code?: string;
+	description?: string;
+}
+
 export interface SiteSettings {
 	siteTitle: string;
 	siteTagline: string;
@@ -130,6 +137,9 @@ export interface SiteSettings {
 	nowKicker?: string;
 	nowHeading?: string;
 	nowItems?: NowItem[];
+	archiveLabel?: string;
+	archiveLabelEs?: string;
+	sections?: SectionItem[];
 	projects: ProjectItem[];
 	updatedAt?: string;
 }

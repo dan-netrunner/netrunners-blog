@@ -1,10 +1,13 @@
 ---
-import { SECTIONS } from '../consts';
 import { getBuildSiteSettings } from '../lib/build-settings';
 import { isSafeExternalUrl } from '../lib/markdown';
 import SearchModal from './SearchModal.astro';
 
 const settings = await getBuildSiteSettings();
+const sections = settings.sections ?? [];
+const staticSectionSlugs = JSON.stringify(sections.map((s) => s.slug));
+const archiveLabel = settings.archiveLabel || 'Posts';
+const archiveLabelEs = settings.archiveLabelEs || 'Artículos';
 const { pathname } = Astro.url;
 const brandIconSrc =
 	settings.faviconUrl && isSafeExternalUrl(settings.faviconUrl)
@@ -49,28 +52,40 @@ const isAboutMenuActive =
 								<path d="m6 9 6 6 6-6"></path>
 							</svg>
 						</summary>
-						<div class="nav-dropdown__menu" role="menu">
+						<div
+							class="nav-dropdown__menu"
+							role="menu"
+							data-site-nav-sections
+							data-static-section-slugs={staticSectionSlugs}
+						>
 							{
-								SECTIONS.map((s) => (
+								sections.map((s, idx) => (
 									<a
 										class="nav-dropdown__item"
 										role="menuitem"
 										href={`/sections/${s.slug}/`}
 										aria-current={pathname.startsWith(`/sections/${s.slug}`) ? 'page' : undefined}
 									>
-										<span class="nav-dropdown__item-label" data-i18n={s.i18nNameKey}>{s.name}</span>
-										<span class="nav-dropdown__item-code">{s.code}</span>
+										<span class="nav-dropdown__item-label">{s.name}</span>
+										<span class="nav-dropdown__item-code">{s.code || `SEC // ${String(idx + 1).padStart(2, '0')}`}</span>
 									</a>
 								))
 							}
-							<div class="nav-dropdown__divider" role="separator"></div>
+							{sections.length > 0 && <div class="nav-dropdown__divider" role="separator"></div>}
 							<a
 								class="nav-dropdown__item"
 								role="menuitem"
 								href="/blog"
 								aria-current={pathname === '/blog' || pathname === '/blog/' ? 'page' : undefined}
 							>
-								<span class="nav-dropdown__item-label" data-i18n="nav.archive">Archive</span>
+								<span
+									class="nav-dropdown__item-label"
+									data-site-archive-label
+									data-label-en={archiveLabel}
+									data-label-es={archiveLabelEs}
+								>
+									{archiveLabel}
+								</span>
 								<span class="nav-dropdown__item-code">ALL</span>
 							</a>
 						</div>

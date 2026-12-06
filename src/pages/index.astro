@@ -5,12 +5,13 @@ import FormattedDate from '../components/FormattedDate.astro';
 import NewsletterBox from '../components/NewsletterBox.astro';
 import PostList from '../components/PostList.astro';
 import ProjectsGrid from '../components/ProjectsGrid.astro';
-import { SECTIONS } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getBuildPosts } from '../lib/build-posts';
 import { getBuildSiteSettings } from '../lib/build-settings';
 
 const [posts, settings] = await Promise.all([getBuildPosts(), getBuildSiteSettings()]);
+const sections = settings.sections ?? [];
+const staticSectionSlugs = JSON.stringify(sections.map((s) => s.slug));
 // 01 // Latest Article always showcases the most recently published post
 const latestPost = posts[0];
 const otherPosts = latestPost ? posts.filter((p) => p.slug !== latestPost.slug) : [];
@@ -193,19 +194,24 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 					<PostList posts={otherPosts} layout="grid" excludeFeatured={true} showEmpty={false} />
 				</section>
 
-				<!-- Editorial Sections Index (3 Sections: DevOps & Cloud, Systems Lab, Pills) -->
-				<section class="home-block home-sections">
+				<!-- Editorial Sections Index (dynamically configured via /admin Site Settings) -->
+				<section class="home-block home-sections" hidden={sections.length === 0}>
 					<div class="section-header section-header--editorial">
 						<div>
 							<p class="section-kicker" data-i18n="home.sectionsKicker">INDEX // SECTIONS</p>
 							<h2 class="section-heading" data-i18n="home.sections">Sections</h2>
 						</div>
-						<a class="section-link" href="/blog" data-i18n="home.viewArchive">View archive &rarr;</a>
+						<a class="section-link" href="/blog" data-i18n="home.viewArchive">All posts &rarr;</a>
 					</div>
-					<div class="section-grid section-grid--three">
+					<div
+						class="section-grid section-grid--three"
+						data-site-home-sections
+						data-static-section-slugs={staticSectionSlugs}
+					>
 						{
-							SECTIONS.map((sec) => {
+							sections.map((sec, idx) => {
 								const count = posts.filter((p) => p.section === sec.name).length;
+								const code = sec.code || `SEC // ${String(idx + 1).padStart(2, '0')}`;
 								return (
 									<article class="section-card">
 										<div class="section-card__top">
@@ -214,22 +220,18 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 												data-count-section={sec.name}
 												data-static-count={count}
 												data-count-suffix="posts"
-												data-empty-label={sec.code}
+												data-empty-label={code}
 											>
-												{count > 0 ? `${count} ${count === 1 ? 'post' : 'posts'}` : sec.code}
+												{count > 0 ? `${count} ${count === 1 ? 'post' : 'posts'}` : code}
 											</span>
 											<span class="section-card__arrow" aria-hidden="true">&rarr;</span>
 										</div>
 										<h3 class="section-card__title">
-											<a
-												class="card-link"
-												href={`/sections/${sec.slug}/`}
-												data-i18n={sec.i18nNameKey}
-											>
+											<a class="card-link" href={`/sections/${sec.slug}/`}>
 												{sec.name}
 											</a>
 										</h3>
-										<p class="section-card__desc" data-i18n={sec.i18nDescKey}>
+										<p class="section-card__desc">
 											{sec.description}
 										</p>
 									</article>

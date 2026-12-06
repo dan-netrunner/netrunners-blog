@@ -1,9 +1,12 @@
 ---
-import { SECTIONS } from '../consts';
 import { getBuildSiteSettings } from '../lib/build-settings';
 import { isSafeExternalUrl } from '../lib/markdown';
 
 const settings = await getBuildSiteSettings();
+const sections = settings.sections ?? [];
+const staticSectionSlugs = JSON.stringify(sections.map((s) => s.slug));
+const archiveLabel = settings.archiveLabel || 'Posts';
+const archiveLabelEs = settings.archiveLabelEs || 'Artículos';
 const today = new Date();
 const brandIconSrc =
 	settings.faviconUrl && isSafeExternalUrl(settings.faviconUrl)
@@ -66,7 +69,16 @@ const brandIconSrc =
 				<h2 class="footer-col__title" data-i18n="footer.explore">Explore</h2>
 				<ul class="footer-col__list">
 					<li><a href="/" data-i18n="nav.home">Home</a></li>
-					<li><a href="/blog" data-i18n="nav.archive">Archive</a></li>
+					<li>
+						<a
+							href="/blog"
+							data-site-archive-label
+							data-label-en={archiveLabel}
+							data-label-es={archiveLabelEs}
+						>
+							{archiveLabel}
+						</a>
+					</li>
 					<li><a href="/projects" data-i18n="nav.projects">Projects</a></li>
 					<li><a href="/about" data-i18n="nav.about">About</a></li>
 				</ul>
@@ -74,9 +86,13 @@ const brandIconSrc =
 
 			<nav class="footer-col" aria-label="Sections">
 				<h2 class="footer-col__title" data-i18n="footer.sections">Sections</h2>
-				<ul class="footer-col__list">
-					{SECTIONS.map((s) => (
-						<li><a href={`/sections/${s.slug}/`} data-i18n={s.i18nNameKey}>{s.name}</a></li>
+				<ul
+					class="footer-col__list"
+					data-site-footer-sections
+					data-static-section-slugs={staticSectionSlugs}
+				>
+					{sections.map((s) => (
+						<li><a href={`/sections/${s.slug}/`}>{s.name}</a></li>
 					))}
 					<li><a href="/rss.xml">RSS Feed</a></li>
 				</ul>

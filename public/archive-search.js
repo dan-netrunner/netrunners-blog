@@ -9,8 +9,20 @@
 
 	var params = new URLSearchParams(window.location.search);
 	var activeTag = (params.get('tag') || '').trim().toLowerCase();
+	var activeSectionParam = (params.get('section') || '').trim().toLowerCase();
 	var urlLang = (params.get('lang') || '').trim().toLowerCase();
 	var activeLang = urlLang === 'en' || urlLang === 'es' ? urlLang : '';
+
+	function resolveSectionName(slugOrName) {
+		if (!slugOrName) return '';
+		var tab = document.querySelector(
+			'[data-site-filter-tabs] a[data-section-slug="' + slugOrName.replace(/"/g, '') + '"]',
+		);
+		if (tab && tab.getAttribute('data-section-name')) {
+			return tab.getAttribute('data-section-name').trim().toLowerCase();
+		}
+		return slugOrName;
+	}
 
 	function syncUrlParams() {
 		try {
@@ -110,10 +122,16 @@
 
 	function filterCards() {
 		var q = (input && 'value' in input ? String(input.value) : '').trim().toLowerCase();
+		var resolvedSection = resolveSectionName(activeSectionParam);
 		var cards = document.querySelectorAll('[data-blog-api-feed] .post-card');
 		var visible = 0;
 		for (var i = 0; i < cards.length; i++) {
 			var card = cards[i];
+			var cardSection = (card.getAttribute('data-section') || '').trim().toLowerCase();
+			var sectionMatch =
+				!resolvedSection ||
+				cardSection === resolvedSection ||
+				cardSection.replace(/[^a-z0-9]+/g, '-') === activeSectionParam;
 			var cardLang = (card.getAttribute('data-lang') || 'en').toLowerCase();
 			var hasEs = card.getAttribute('data-has-es') === 'true';
 			var langMatch =
@@ -143,7 +161,7 @@
 			).toLowerCase();
 			var textMatch = !q || hay.indexOf(q) !== -1;
 
-			var match = langMatch && tagMatch && textMatch;
+			var match = sectionMatch && langMatch && tagMatch && textMatch;
 			card.hidden = !match;
 			if (match) visible++;
 		}
@@ -175,6 +193,9 @@
 	}
 	document.addEventListener('blog-posts-hydrated', function () {
 		rebuildTagBar();
+		filterCards();
+	});
+	document.addEventListener('site-settings-hydrated', function () {
 		filterCards();
 	});
 

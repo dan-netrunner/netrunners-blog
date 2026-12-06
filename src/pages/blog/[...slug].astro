@@ -6,7 +6,6 @@ import AuthorByline from '../../components/AuthorByline.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import NewsletterBox from '../../components/NewsletterBox.astro';
 import SupportCard from '../../components/SupportCard.astro';
-import { SECTIONS } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { type BuildPost, getBuildPostDetail, getBuildPosts } from '../../lib/build-posts';
 import { getBuildSiteSettings } from '../../lib/build-settings';
@@ -65,7 +64,7 @@ const nextInSeries =
 const settings = await getBuildSiteSettings();
 const renderedLocal = localEntry ? await render(localEntry) : null;
 const LocalContent = renderedLocal?.Content;
-const matchedSection = SECTIONS.find((s) => s.name === post.section);
+const matchedSection = (settings.sections ?? []).find((s) => s.name === post.section);
 const buildUpdatedIso = (post.updatedAt ?? post.pubDate).toISOString();
 const postLang: 'en' | 'es' = post.language === 'es' ? 'es' : 'en';
 const hasEs = Boolean(post.hasEs && (post.titleEs || post.htmlEs));
@@ -107,7 +106,6 @@ const coverIsGcs =
 							id="post-section-link"
 							class="pill pill--accent"
 							href={`/sections/${matchedSection.slug}/`}
-							data-i18n={matchedSection.i18nNameKey}
 						>
 							{matchedSection.name}
 						</a>
@@ -324,7 +322,7 @@ const coverIsGcs =
 		<AuthorBioCard />
 
 		<footer class="article-foot">
-			<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">&larr; Back to archive</a>
+			<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">&larr; Back to posts</a>
 			<a class="btn btn-ghost" href="#main" data-i18n="article.top">Top &uarr;</a>
 		</footer>
 	</article>
@@ -342,7 +340,7 @@ const coverIsGcs =
 				Copy link
 			</button>
 			<a class="btn btn-ghost btn-sm btn-block" href="/blog" data-i18n="article.backArchive">
-				&larr; Back to archive
+				&larr; Back to posts
 			</a>
 			<a class="btn btn-ghost btn-sm btn-block" href="#main" data-i18n="article.top">
 				Top &uarr;

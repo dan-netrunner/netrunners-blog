@@ -184,7 +184,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			const sectionLink = document.getElementById('dyn-section') as HTMLAnchorElement;
 			sectionLink.textContent = post.section;
 			const matched = SECTIONS.find((s) => s.name === post.section);
-			sectionLink.href = matched ? `/sections/${matched.slug}/` : '/blog';
+			sectionLink.href = matched
+				? `/sections/${matched.slug}/`
+				: post.section && post.section !== 'General'
+					? `/blog?section=${encodeURIComponent(post.section.toLowerCase())}`
+					: '/blog';
 
 			const dt = new Date(post.pubDate);
 			const elDate = document.getElementById('dyn-date') as HTMLTimeElement;

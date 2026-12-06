@@ -39,4 +39,4 @@ export const SECTIONS = [
 	},
 ] as const;
 
-export type SectionName = (typeof SECTIONS)[number]['name'] | 'General';
+export type SectionName = string;

@@ -1,11 +1,14 @@
 ---
 import PostList from '../../components/PostList.astro';
-import { SECTIONS } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getBuildPosts } from '../../lib/build-posts';
 import { getBuildSiteSettings } from '../../lib/build-settings';
 
 const [posts, settings] = await Promise.all([getBuildPosts(), getBuildSiteSettings()]);
+const sections = settings.sections ?? [];
+const staticSectionSlugs = JSON.stringify(sections.map((s) => s.slug));
+const archiveLabel = settings.archiveLabel || 'Posts';
+const archiveLabelEs = settings.archiveLabelEs || 'Artículos';
 const tagCounts = new Map<string, number>();
 for (const p of posts) {
 	for (const t of p.tags ?? []) {
@@ -18,25 +21,43 @@ const sortedTags = Array.from(tagCounts.entries())
 	.map(([tag]) => tag);
 ---
 
-<BaseLayout title={`Archive — ${settings.siteTitle}`} description={settings.siteDescription}>
+<BaseLayout title={`${archiveLabel} — ${settings.siteTitle}`} description={settings.siteDescription}>
 	<div class="wrap" data-static-total={posts.length}>
 		<header class="page-head">
-			<h1 class="page-head__title" data-i18n="archive.title">Archive</h1>
+			<h1
+				class="page-head__title"
+				data-site-archive-label
+				data-label-en={archiveLabel}
+				data-label-es={archiveLabelEs}
+			>
+				{archiveLabel}
+			</h1>
 			<p class="page-head__desc" data-site-description>{settings.siteDescription}</p>
 		</header>
 
 		<div class="archive-toolbar">
 		<div class="archive-controls">
-			<div class="filter-tabs" role="navigation" aria-label="Filter by section">
+			<div
+				class="filter-tabs"
+				role="navigation"
+				aria-label="Filter by section"
+				data-site-filter-tabs
+				data-static-section-slugs={staticSectionSlugs}
+			>
 				<a class="filter-tab" href="/blog" aria-current="page">
 					<span data-i18n="archive.all">All</span> <span data-count-all>{posts.length}</span>
 				</a>
 				{
-					SECTIONS.map((s) => {
+					sections.map((s) => {
 						const count = posts.filter((p) => p.section === s.name).length;
 						return (
-							<a class="filter-tab" href={`/sections/${s.slug}/`}>
-								<span data-i18n={s.i18nNameKey}>{s.name}</span>
+							<a
+								class="filter-tab"
+								href={`/sections/${s.slug}/`}
+								data-section-slug={s.slug}
+								data-section-name={s.name}
+							>
+								<span>{s.name}</span>
 								<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
 									{count}
 								</span>

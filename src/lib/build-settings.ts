@@ -2,11 +2,12 @@ import {
 	GITHUB_URL,
 	KOFI_URL,
 	LINKEDIN_URL,
+	SECTIONS,
 	SITE_DESCRIPTION,
 	SITE_TAGLINE,
 	SITE_TITLE,
 } from '../consts';
-import type { NowItem, ProjectItem, SiteSettings } from './api';
+import type { NowItem, ProjectItem, SectionItem, SiteSettings } from './api';
 import { AUTHOR_BIO, AUTHOR_HANDLE, AUTHOR_NAME, AUTHOR_ROLE } from './author';
 import { isSafeExternalUrl } from './markdown';
 
@@ -44,6 +45,13 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
 		status: 'Open Source',
 	},
 ];
+
+export const DEFAULT_SECTIONS: SectionItem[] = SECTIONS.map((s) => ({
+	slug: s.slug,
+	name: s.name,
+	code: s.code,
+	description: s.description,
+}));
 
 export const DEFAULT_NOW_ITEMS: NowItem[] = [
 	{ label: 'CLUSTER', value: 'Talos Linux + Cilium + Flux', status: 'ONLINE' },
@@ -84,6 +92,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 	nowKicker: 'SYS // NOW',
 	nowHeading: 'Lab Telemetry',
 	nowItems: DEFAULT_NOW_ITEMS,
+	archiveLabel: 'Posts',
+	archiveLabelEs: 'Artículos',
+	sections: DEFAULT_SECTIONS,
 	projects: DEFAULT_PROJECTS,
 };
 
@@ -169,6 +180,31 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 							status: typeof n.status === 'string' ? n.status.trim() : '',
 						}))
 				: DEFAULT_NOW_ITEMS,
+		archiveLabel: raw.archiveLabel?.trim() || DEFAULT_SITE_SETTINGS.archiveLabel,
+		archiveLabelEs: raw.archiveLabelEs?.trim() || DEFAULT_SITE_SETTINGS.archiveLabelEs,
+		sections: Array.isArray(raw.sections)
+			? raw.sections
+					.filter(
+						(sec): sec is SectionItem =>
+							Boolean(
+								sec &&
+									typeof sec.slug === 'string' &&
+									sec.slug.trim() &&
+									typeof sec.name === 'string' &&
+									sec.name.trim(),
+							),
+					)
+					.slice(0, 12)
+					.map((sec, idx) => ({
+						slug: sec.slug.trim().toLowerCase(),
+						name: sec.name.trim(),
+						code:
+							typeof sec.code === 'string' && sec.code.trim()
+								? sec.code.trim()
+								: `SEC // ${String(idx + 1).padStart(2, '0')}`,
+						description: typeof sec.description === 'string' ? sec.description.trim() : '',
+					}))
+			: DEFAULT_SECTIONS,
 		projects,
 		updatedAt: raw.updatedAt,
 	};

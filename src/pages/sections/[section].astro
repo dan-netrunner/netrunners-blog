@@ -1,50 +1,70 @@
 ---
 import PostList from '../../components/PostList.astro';
-import { SECTIONS } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { SectionItem } from '../../lib/api';
 import { getBuildPosts } from '../../lib/build-posts';
 import { getBuildSiteSettings } from '../../lib/build-settings';
 
 export async function getStaticPaths() {
-	return SECTIONS.map((section) => ({
+	const settings = await getBuildSiteSettings();
+	const sections = settings.sections ?? [];
+	return sections.map((section, idx) => ({
 		params: { section: section.slug },
-		props: { section },
+		props: {
+			section: {
+				...section,
+				code: section.code || `SEC // ${String(idx + 1).padStart(2, '0')}`,
+			},
+		},
 	}));
+}
+
+interface Props {
+	section: SectionItem;
 }
 
 const { section } = Astro.props;
 const [allPosts, settings] = await Promise.all([getBuildPosts(), getBuildSiteSettings()]);
+const sections = settings.sections ?? [];
+const staticSectionSlugs = JSON.stringify(sections.map((s) => s.slug));
 const posts = allPosts.filter((post) => post.section === section.name);
 ---
 
 <BaseLayout
 	title={`${section.name} — ${settings.siteTitle}`}
-	description={section.description}
+	description={section.description || settings.siteDescription}
 	disableAds={posts.length === 0}
 >
 	<div class="wrap" data-static-total={allPosts.length}>
 		<header class="page-head">
-			<p class="page-head__kicker">{section.code}</p>
-			<h1 class="page-head__title" data-i18n={section.i18nNameKey}>{section.name}</h1>
-			<p class="page-head__desc" data-i18n={section.i18nDescKey}>
-				{section.description}
-			</p>
+			<p class="page-head__kicker">{section.code || 'SECTION'}</p>
+			<h1 class="page-head__title">{section.name}</h1>
+			{section.description && <p class="page-head__desc">{section.description}</p>}
 		</header>
 
-		<div class="filter-tabs" role="navigation" aria-label="Filter by section">
+		<div
+			class="filter-tabs"
+			role="navigation"
+			aria-label="Filter by section"
+			data-site-filter-tabs
+			data-current-section-slug={section.slug}
+			data-static-section-slugs={staticSectionSlugs}
+		>
 			<a class="filter-tab" href="/blog">
 				<span data-i18n="archive.all">All</span> <span data-count-all>{allPosts.length}</span>
 			</a>
 			{
-				SECTIONS.map((s) => {
+				sections.map((s) => {
 					const count = allPosts.filter((p) => p.section === s.name).length;
 					return (
 						<a
 							class="filter-tab"
 							href={`/sections/${s.slug}/`}
+							data-section-slug={s.slug}
+							data-section-name={s.name}
 							aria-current={s.slug === section.slug ? 'page' : undefined}
 						>
-							<span data-i18n={s.i18nNameKey}>{s.name}</span>
+							<span>{s.name}</span>
 							<span data-count-section={s.name} data-static-count={count} hidden={count === 0}>
 								{count}
 							</span>
