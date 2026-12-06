@@ -569,6 +569,17 @@ export function applyLanguageToDom(lang: SiteLang): void {
 		block.hidden = block.dataset.langBlock !== lang;
 	}
 
+	for (const badge of document.querySelectorAll<HTMLElement>('[data-bilingual-badge]')) {
+		const mode = badge.dataset.bilingualBadge;
+		if (mode === 'both') {
+			badge.textContent = lang === 'es' ? 'Disponible en EN · ES' : 'Available in EN · ES';
+		} else if (mode === 'es') {
+			badge.textContent = 'ES';
+		} else if (mode === 'en') {
+			badge.textContent = 'EN';
+		}
+	}
+
 	applyLocalizedAutoCopy(lang);
 
 	const toggle = document.getElementById('lang-toggle');

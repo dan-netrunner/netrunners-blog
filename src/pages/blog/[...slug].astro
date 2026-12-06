@@ -23,7 +23,19 @@ export async function getStaticPaths() {
 			if (detail) {
 				paths.push({
 					params: { slug: detail.slug },
-					props: { post: detail, localEntry: undefined },
+					props: {
+						post: detail,
+						localEntry: undefined,
+						seriesPosts: detail.series
+							? posts
+									.filter((p) => p.series && p.series.toLowerCase() === detail.series!.toLowerCase())
+									.sort(
+										(a, b) =>
+											(a.seriesOrder || 999) - (b.seriesOrder || 999) ||
+											a.pubDate.valueOf() - b.pubDate.valueOf(),
+									)
+							: [],
+					},
 				});
 				continue;
 			}
@@ -32,7 +44,7 @@ export async function getStaticPaths() {
 		if (local) {
 			paths.push({
 				params: { slug: summary.slug },
-				props: { post: summary, localEntry: local },
+				props: { post: summary, localEntry: local, seriesPosts: [] },
 			});
 		}
 	}
@@ -42,9 +54,14 @@ export async function getStaticPaths() {
 interface Props {
 	post: BuildPost;
 	localEntry?: Awaited<ReturnType<typeof getCollection<'blog'>>>[number];
+	seriesPosts: BuildPost[];
 }
 
-const { post, localEntry } = Astro.props;
+const { post, localEntry, seriesPosts = [] } = Astro.props;
+const seriesIndex = seriesPosts.findIndex((p) => p.slug === post.slug);
+const prevInSeries = seriesIndex > 0 ? seriesPosts[seriesIndex - 1] : null;
+const nextInSeries =
+	seriesIndex >= 0 && seriesIndex < seriesPosts.length - 1 ? seriesPosts[seriesIndex + 1] : null;
 const settings = await getBuildSiteSettings();
 const renderedLocal = localEntry ? await render(localEntry) : null;
 const LocalContent = renderedLocal?.Content;
@@ -64,9 +81,13 @@ const coverIsGcs =
 <BaseLayout
 	title={`${post.title} — ${settings.siteTitle}`}
 	description={post.description}
+	image={`/og/${post.slug}.png`}
 	lang={postLang}
 	alternateUrl={alternateUrl}
 >
+	<div class="reading-progress" aria-hidden="true">
+		<div class="reading-progress__fill" id="reading-progress-bar"></div>
+	</div>
 	<div class="article-layout">
 	<article
 		class="article-wrap article-wrap--main"
@@ -92,8 +113,12 @@ const coverIsGcs =
 						<span id="post-section-link" class="pill">{post.section}</span>
 					)
 				}
-				<span id="post-lang-badge" class="pill pill--mono pill--lang">
-					{hasEs ? 'EN · ES' : postLang.toUpperCase()}
+				<span
+					id="post-lang-badge"
+					class="pill pill--mono pill--lang"
+					data-bilingual-badge={hasEs ? 'both' : postLang}
+				>
+					{hasEs ? 'Available in EN · ES' : postLang.toUpperCase()}
 				</span>
 				<span>&middot;</span>
 				<span id="post-pubdate"><FormattedDate date={post.pubDate} /></span>
@@ -201,13 +226,43 @@ const coverIsGcs =
 		</header>
 
 		{
+			post.series && (
+				<nav class="series-box" aria-label={`Series: ${post.series}`}>
+					<div class="series-box__head">
+						<span class="series-box__kicker">
+							SERIES // {post.series}
+						</span>
+						<span class="pill pill--mono pill--accent">
+							Part {seriesIndex >= 0 ? seriesIndex + 1 : post.seriesOrder || 1} of{' '}
+							{Math.max(seriesPosts.length, 1)}
+						</span>
+					</div>
+					{seriesPosts.length > 1 && (
+						<ol class="series-box__list">
+							{seriesPosts.map((sp, idx) => (
+								<li class:list={['series-box__item', { 'is-current': sp.slug === post.slug }]}>
+									<span class="series-box__num">{String(idx + 1).padStart(2, '0')}</span>
+									{sp.slug === post.slug ? (
+										<span class="series-box__current">{sp.title}</span>
+									) : (
+										<a href={`/blog/${sp.slug}/`}>{sp.title}</a>
+									)}
+								</li>
+							))}
+						</ol>
+					)}
+				</nav>
+			)
+		}
+
+		{
 			post.coverImage && (
 				<figure id="post-cover-wrap" class="article-hero">
 					{coverIsGcs ? (
 						<Image
 							id="post-cover-img"
 							src={post.coverImage}
-							alt={post.title}
+							alt={post.coverAlt || post.title}
 							width={1040}
 							height={585}
 							format="webp"
@@ -221,7 +276,7 @@ const coverIsGcs =
 						<img
 							id="post-cover-img"
 							src={post.coverImage}
-							alt={post.title}
+							alt={post.coverAlt || post.title}
 							loading="eager"
 							decoding="async"
 							fetchpriority="high"
@@ -239,6 +294,29 @@ const coverIsGcs =
 			{post.htmlEs && <Fragment set:html={post.htmlEs} />}
 		</div>
 
+		{
+			(prevInSeries || nextInSeries) && (
+				<nav class="series-pager" aria-label="Series navigation">
+					{prevInSeries ? (
+						<a class="series-pager__link" href={`/blog/${prevInSeries.slug}/`}>
+							<span class="series-pager__kicker">&larr; Previous in {post.series}</span>
+							<span class="series-pager__title">{prevInSeries.title}</span>
+						</a>
+					) : (
+						<span />
+					)}
+					{nextInSeries ? (
+						<a class="series-pager__link series-pager__link--next" href={`/blog/${nextInSeries.slug}/`}>
+							<span class="series-pager__kicker">Next in {post.series} &rarr;</span>
+							<span class="series-pager__title">{nextInSeries.title}</span>
+						</a>
+					) : (
+						<span />
+					)}
+				</nav>
+			)
+		}
+
 		<NewsletterBox source="article" compact={true} />
 		<SupportCard />
 		<AuthorBioCard />
@@ -251,7 +329,10 @@ const coverIsGcs =
 
 	<aside class="article-rail" aria-label="Article outline">
 		<nav id="article-toc-nav" class="toc-card" aria-label="Table of contents" hidden>
-			<p class="toc-card__title" data-i18n="toc.title">On this page</p>
+			<div class="toc-card__head">
+				<p class="toc-card__title" data-i18n="toc.title">On this page</p>
+				<span class="toc-card__pct" id="toc-progress-pct" aria-label="Reading progress">0%</span>
+			</div>
 			<ul id="article-toc-list" class="toc-list"></ul>
 		</nav>
 		<div class="toc-actions">
@@ -273,6 +354,7 @@ const coverIsGcs =
 	import { SITE_TITLE } from '../../consts';
 	import { fetchPublishedPostBySlug } from '../../lib/api';
 	import { initArticleToc } from '../../lib/article-toc';
+	import { enhanceArticleProse } from '../../lib/code-enhance';
 	import { applyBilingualArticleState, getSavedLang } from '../../lib/i18n';
 	import {
 		estimateReadingMinutes,
@@ -321,7 +403,14 @@ const coverIsGcs =
 			article.dataset.postLang = liveLang;
 
 			const langBadge = document.getElementById('post-lang-badge');
-			if (langBadge) langBadge.textContent = liveHasEs ? 'EN · ES' : liveLang.toUpperCase();
+			if (langBadge) {
+				langBadge.dataset.bilingualBadge = liveHasEs ? 'both' : liveLang;
+				langBadge.textContent = liveHasEs
+					? getSavedLang() === 'es'
+						? 'Disponible en EN · ES'
+						: 'Available in EN · ES'
+					: liveLang.toUpperCase();
+			}
 
 			const inlineSwitch = document.getElementById('post-inline-bilingual');
 			if (inlineSwitch) inlineSwitch.hidden = !liveHasEs;
@@ -350,7 +439,7 @@ const coverIsGcs =
 					coverImg.src = live.coverImage;
 					coverImg.dataset.buildSrc = live.coverImage;
 				}
-				coverImg.alt = live.title;
+				coverImg.alt = live.coverAlt || live.title;
 			}
 			const proseEl = document.getElementById('post-prose');
 			if (proseEl) {
@@ -368,12 +457,14 @@ const coverIsGcs =
 			}
 
 			applyBilingualArticleState(getSavedLang());
+			enhanceArticleProse();
 			document.dispatchEvent(new CustomEvent('article-content-updated'));
 		} catch {
 			// Keep pre-rendered SEO content intact
 		}
 	}
 
+	enhanceArticleProse();
 	initArticleToc();
 	void syncLiveEdits();
 </script>

@@ -6,7 +6,7 @@ import {
 	SITE_TAGLINE,
 	SITE_TITLE,
 } from '../consts';
-import type { ProjectItem, SiteSettings } from './api';
+import type { NowItem, ProjectItem, SiteSettings } from './api';
 import { AUTHOR_BIO, AUTHOR_HANDLE, AUTHOR_NAME, AUTHOR_ROLE } from './author';
 import { isSafeExternalUrl } from './markdown';
 
@@ -45,6 +45,13 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
 	},
 ];
 
+export const DEFAULT_NOW_ITEMS: NowItem[] = [
+	{ label: 'CLUSTER', value: 'Talos Linux + Cilium + Flux', status: 'ONLINE' },
+	{ label: 'GATEWAY', value: 'Ygdra Go 1.27 · Zero-Trust OIDC', status: 'PROD' },
+	{ label: 'DESIGN', value: 'Night City UI · Hyper//Opulence', status: 'ACTIVE' },
+	{ label: 'WRITING', value: 'Kubernetes & Homelab Deep Dives', status: 'LIVE' },
+];
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 	siteTitle: SITE_TITLE,
 	siteTagline: SITE_TAGLINE,
@@ -74,6 +81,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 		'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.',
 	supportCtaLabel: 'Support on Ko-fi',
 	configYamlUrl: 'https://storage.googleapis.com/netdan-blog-media/config/site-config.yaml',
+	nowKicker: 'SYS // NOW',
+	nowHeading: 'Lab Telemetry',
+	nowItems: DEFAULT_NOW_ITEMS,
 	projects: DEFAULT_PROJECTS,
 };
 
@@ -143,6 +153,22 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 			raw.supportDescription?.trim() || DEFAULT_SITE_SETTINGS.supportDescription,
 		supportCtaLabel: raw.supportCtaLabel?.trim() || DEFAULT_SITE_SETTINGS.supportCtaLabel,
 		configYamlUrl: cleanUrl(raw.configYamlUrl, DEFAULT_SITE_SETTINGS.configYamlUrl || ''),
+		nowKicker: raw.nowKicker?.trim() || DEFAULT_SITE_SETTINGS.nowKicker,
+		nowHeading: raw.nowHeading?.trim() || DEFAULT_SITE_SETTINGS.nowHeading,
+		nowItems:
+			Array.isArray(raw.nowItems) && raw.nowItems.length > 0
+				? raw.nowItems
+						.filter(
+							(n): n is NowItem =>
+								Boolean(n && typeof n.label === 'string' && n.label.trim() && typeof n.value === 'string' && n.value.trim()),
+						)
+						.slice(0, 6)
+						.map((n) => ({
+							label: n.label.trim(),
+							value: n.value.trim(),
+							status: typeof n.status === 'string' ? n.status.trim() : '',
+						}))
+				: DEFAULT_NOW_ITEMS,
 		projects,
 		updatedAt: raw.updatedAt,
 	};

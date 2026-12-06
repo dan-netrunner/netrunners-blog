@@ -29,6 +29,7 @@
     "astro": "^7.4.14",
     "dompurify": "^3.5.1",
     "marked": "^18.4.0",
+    "mermaid": "^12.4.1",
     "sharp": "^0.35.0",
     "turndown": "^7.2.5"
   },

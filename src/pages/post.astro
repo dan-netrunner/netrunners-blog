@@ -13,6 +13,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 	noindex={true}
 	disableAds={true}
 >
+	<div class="reading-progress" aria-hidden="true">
+		<div class="reading-progress__fill" id="reading-progress-bar"></div>
+	</div>
 	<div class="article-layout">
 	<article
 		class="article-wrap article-wrap--main"
@@ -93,12 +96,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 				</div>
 			</header>
 
+			<nav id="dyn-series-box" class="series-box" hidden></nav>
+
 			<figure id="dyn-cover-wrap" class="article-hero" hidden>
 				<img id="dyn-cover" alt="" loading="eager" />
 			</figure>
 
 			<div id="dyn-body" class="prose" data-prose-lang="en"></div>
 			<div id="dyn-body-es" class="prose" data-prose-lang="es" hidden></div>
+
+			<nav id="dyn-series-pager" class="series-pager" hidden></nav>
 
 			<NewsletterBox source="article" compact={true} />
 			<SupportCard />
@@ -113,7 +120,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 	<aside class="article-rail" aria-label="Article outline">
 		<nav id="article-toc-nav" class="toc-card" aria-label="Table of contents" hidden>
-			<p class="toc-card__title" data-i18n="toc.title">On this page</p>
+			<div class="toc-card__head">
+				<p class="toc-card__title" data-i18n="toc.title">On this page</p>
+				<span class="toc-card__pct" id="toc-progress-pct" aria-label="Reading progress">0%</span>
+			</div>
 			<ul id="article-toc-list" class="toc-list"></ul>
 		</nav>
 		<div class="toc-actions">
@@ -133,8 +143,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <script>
 	import { SECTIONS, SITE_TITLE } from '../consts';
-	import { fetchPublishedPostBySlug } from '../lib/api';
+	import { fetchPublishedPostBySlug, fetchPublishedPosts } from '../lib/api';
 	import { initArticleToc } from '../lib/article-toc';
+	import { enhanceArticleProse } from '../lib/code-enhance';
 	import { applyBilingualArticleState, getSavedLang } from '../lib/i18n';
 	import {
 		estimateReadingMinutes,
@@ -194,7 +205,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			const postLang = post.language === 'es' ? 'es' : 'en';
 			elRoot.dataset.hasEs = hasEs ? 'true' : 'false';
 			elRoot.dataset.postLang = postLang;
-			document.getElementById('dyn-lang')!.textContent = hasEs ? 'EN · ES' : postLang.toUpperCase();
+			const dynLangEl = document.getElementById('dyn-lang')!;
+			dynLangEl.dataset.bilingualBadge = hasEs ? 'both' : postLang;
+			dynLangEl.textContent = hasEs
+				? getSavedLang() === 'es'
+					? 'Disponible en EN · ES'
+					: 'Available in EN · ES'
+				: postLang.toUpperCase();
 			document.getElementById('dyn-inline-bilingual')!.hidden = !hasEs;
 
 			const trBanner = document.getElementById('dyn-translation-banner')!;
@@ -239,10 +256,101 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			const coverImg = document.getElementById('dyn-cover') as HTMLImageElement;
 			if (post.coverImage && isSafeCoverImageUrl(post.coverImage)) {
 				coverImg.src = post.coverImage;
-				coverImg.alt = post.title;
+				coverImg.alt = post.coverAlt || post.title;
 				coverWrap.hidden = false;
 			} else {
 				coverWrap.hidden = true;
+			}
+
+			if (post.series) {
+				try {
+					const all = await fetchPublishedPosts();
+					const peers = (all.posts || [])
+						.filter((p) => p.series && p.series.toLowerCase() === post.series!.toLowerCase())
+						.sort(
+							(a, b) =>
+								(a.seriesOrder || 999) - (b.seriesOrder || 999) ||
+								Date.parse(a.pubDate || '') - Date.parse(b.pubDate || ''),
+						);
+					const idx = peers.findIndex((p) => p.slug === post.slug);
+					const sBox = document.getElementById('dyn-series-box');
+					if (sBox) {
+						sBox.innerHTML = '';
+						const head = document.createElement('div');
+						head.className = 'series-box__head';
+						const kicker = document.createElement('span');
+						kicker.className = 'series-box__kicker';
+						kicker.textContent = `SERIES // ${post.series}`;
+						const count = document.createElement('span');
+						count.className = 'pill pill--mono pill--accent';
+						count.textContent = `Part ${idx >= 0 ? idx + 1 : post.seriesOrder || 1} of ${Math.max(peers.length, 1)}`;
+						head.append(kicker, count);
+						sBox.appendChild(head);
+						if (peers.length > 1) {
+							const ol = document.createElement('ol');
+							ol.className = 'series-box__list';
+							peers.forEach((sp, i) => {
+								const li = document.createElement('li');
+								li.className = sp.slug === post.slug ? 'series-box__item is-current' : 'series-box__item';
+								const num = document.createElement('span');
+								num.className = 'series-box__num';
+								num.textContent = String(i + 1).padStart(2, '0');
+								li.appendChild(num);
+								if (sp.slug === post.slug) {
+									const cur = document.createElement('span');
+									cur.className = 'series-box__current';
+									cur.textContent = sp.title;
+									li.appendChild(cur);
+								} else {
+									const a = document.createElement('a');
+									a.href = `/post/?slug=${encodeURIComponent(sp.slug)}`;
+									a.textContent = sp.title;
+									li.appendChild(a);
+								}
+								ol.appendChild(li);
+							});
+							sBox.appendChild(ol);
+						}
+						sBox.hidden = false;
+					}
+					const pager = document.getElementById('dyn-series-pager');
+					const prev = idx > 0 ? peers[idx - 1] : null;
+					const next = idx >= 0 && idx < peers.length - 1 ? peers[idx + 1] : null;
+					if (pager && (prev || next)) {
+						pager.innerHTML = '';
+						if (prev) {
+							const a = document.createElement('a');
+							a.className = 'series-pager__link';
+							a.href = `/post/?slug=${encodeURIComponent(prev.slug)}`;
+							const kEl = document.createElement('span');
+							kEl.className = 'series-pager__kicker';
+							kEl.textContent = `← Previous in ${post.series}`;
+							const tEl = document.createElement('span');
+							tEl.className = 'series-pager__title';
+							tEl.textContent = prev.title;
+							a.append(kEl, tEl);
+							pager.appendChild(a);
+						} else {
+							pager.appendChild(document.createElement('span'));
+						}
+						if (next) {
+							const a = document.createElement('a');
+							a.className = 'series-pager__link series-pager__link--next';
+							a.href = `/post/?slug=${encodeURIComponent(next.slug)}`;
+							const kEl = document.createElement('span');
+							kEl.className = 'series-pager__kicker';
+							kEl.textContent = `Next in ${post.series} →`;
+							const tEl = document.createElement('span');
+							tEl.className = 'series-pager__title';
+							tEl.textContent = next.title;
+							a.append(kEl, tEl);
+							pager.appendChild(a);
+						} else {
+							pager.appendChild(document.createElement('span'));
+						}
+						pager.hidden = false;
+					}
+				} catch {}
 			}
 
 			const safeHtml = post.html
@@ -258,6 +366,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			document.getElementById('dyn-body-es')!.innerHTML = safeHtmlEs;
 
 			applyBilingualArticleState(getSavedLang());
+			enhanceArticleProse();
 			elArticle.hidden = false;
 			document.dispatchEvent(new CustomEvent('article-content-updated'));
 		} catch {

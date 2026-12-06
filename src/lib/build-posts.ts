@@ -24,6 +24,9 @@ export interface BuildPost {
 	translationSlug?: string;
 	tags: string[];
 	coverImage?: string;
+	coverAlt?: string;
+	series?: string;
+	seriesOrder?: number;
 	featured: boolean;
 	pubDate: Date;
 	updatedAt?: Date;
@@ -71,6 +74,9 @@ async function fetchRemoteList(): Promise<BuildPost[]> {
 				translationSlug?: string;
 				tags?: string[];
 				coverImage?: string;
+				coverAlt?: string;
+				series?: string;
+				seriesOrder?: number;
 				featured?: boolean;
 				pubDate?: string;
 				updatedAt?: string;
@@ -95,6 +101,9 @@ async function fetchRemoteList(): Promise<BuildPost[]> {
 				tags: Array.isArray(p.tags) ? p.tags : [],
 				coverImage:
 					p.coverImage && isSafeCoverImageUrl(p.coverImage) ? p.coverImage : undefined,
+				coverAlt: p.coverAlt?.trim() || undefined,
+				series: p.series?.trim() || undefined,
+				seriesOrder: typeof p.seriesOrder === 'number' && p.seriesOrder > 0 ? p.seriesOrder : undefined,
 				featured: Boolean(p.featured),
 				pubDate: parseDateSafe(p.pubDate),
 				updatedAt: p.updatedAt ? parseDateSafe(p.updatedAt) : undefined,
@@ -180,6 +189,9 @@ export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
 				translationSlug?: string;
 				tags?: string[];
 				coverImage?: string;
+				coverAlt?: string;
+				series?: string;
+				seriesOrder?: number;
 				featured?: boolean;
 				pubDate?: string;
 				updatedAt?: string;
@@ -204,6 +216,9 @@ export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
 				tags: Array.isArray(p.tags) ? p.tags : [],
 				coverImage:
 					p.coverImage && isSafeCoverImageUrl(p.coverImage) ? p.coverImage : undefined,
+				coverAlt: p.coverAlt?.trim() || undefined,
+				series: p.series?.trim() || undefined,
+				seriesOrder: typeof p.seriesOrder === 'number' && p.seriesOrder > 0 ? p.seriesOrder : undefined,
 				featured: Boolean(p.featured),
 				pubDate: parseDateSafe(p.pubDate),
 				updatedAt: p.updatedAt ? parseDateSafe(p.updatedAt) : undefined,

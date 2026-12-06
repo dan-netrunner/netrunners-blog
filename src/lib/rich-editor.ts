@@ -181,6 +181,77 @@ export function createRichPostEditor(opts: RichPostEditorOptions): RichPostEdito
 				case 'codeblock':
 					editor.chain().focus().toggleCodeBlock().run();
 					break;
+				case 'codefile': {
+					const path = window.prompt('Filename / path (e.g. k8s/cilium-values.yaml):', 'k8s/cilium-values.yaml');
+					if (!path || !path.trim()) return;
+					const cleanPath = path.trim();
+					const ext = (cleanPath.split('.').pop() || '').toLowerCase();
+					const langMap: Record<string, string> = {
+						yml: 'yaml',
+						yaml: 'yaml',
+						go: 'go',
+						ts: 'ts',
+						tsx: 'tsx',
+						js: 'js',
+						json: 'json',
+						sh: 'bash',
+						bash: 'bash',
+						toml: 'toml',
+						sql: 'sql',
+						tf: 'hcl',
+						dockerfile: 'dockerfile',
+					};
+					const lang = langMap[ext] || (cleanPath.toLowerCase().includes('dockerfile') ? 'dockerfile' : 'yaml');
+					const commentPrefix = ['go', 'ts', 'tsx', 'js', 'json', 'rust', 'rs'].includes(lang) ? '//' : '#';
+					editor
+						.chain()
+						.focus()
+						.insertContent({
+							type: 'codeBlock',
+							attrs: { language: lang },
+							content: [{ type: 'text', text: `${commentPrefix} file: ${cleanPath}\n` }],
+						})
+						.run();
+					break;
+				}
+				case 'terminal':
+					editor
+						.chain()
+						.focus()
+						.insertContent({
+							type: 'codeBlock',
+							attrs: { language: 'bash' },
+							content: [{ type: 'text', text: 'kubectl get pods -A' }],
+						})
+						.run();
+					break;
+				case 'diff':
+					editor
+						.chain()
+						.focus()
+						.insertContent({
+							type: 'codeBlock',
+							attrs: { language: 'diff' },
+							content: [{ type: 'text', text: '- replicas: 1\n+ replicas: 3' }],
+						})
+						.run();
+					break;
+				case 'mermaid':
+					editor
+						.chain()
+						.focus()
+						.insertContent({
+							type: 'codeBlock',
+							attrs: { language: 'mermaid' },
+							content: [
+								{
+									type: 'text',
+									text: 'flowchart LR\n  Client["Client"] --> Gateway["Ygdra Gateway"]\n  Gateway --> Service["Cloud Run API"]',
+								},
+							],
+						})
+						.run();
+					break;
 				case 'quote':
 					editor.chain().focus().toggleBlockquote().run();
 					break;

@@ -18,8 +18,12 @@ const featuredTags = (latestPost?.tags ?? []).slice(0, 5);
 const fallbackBanner =
 	settings.bannerUrl || 'https://storage.googleapis.com/netdan-blog-media/brand/banner-social.png';
 const heroImgSrc = latestPost?.coverImage || fallbackBanner;
+const heroImgAlt =
+	latestPost?.coverAlt ||
+	(latestPost?.title ? `${latestPost.title} — ${settings.siteTitle}` : `${settings.siteTitle} cover`);
 const isFallbackBanner = !latestPost?.coverImage;
 const isOptimizableHeroGcs = heroImgSrc.startsWith('https://storage.googleapis.com/');
+const nowItems = settings.nowItems ?? [];
 
 const tagCounts = new Map<string, number>();
 for (const p of posts) {
@@ -38,6 +42,22 @@ const showRailSupport = posts.length >= 3;
 
 <BaseLayout title={settings.siteTitle} description={settings.siteDescription}>
 	<div class="wrap" data-static-total={posts.length}>
+		<!-- Publication Identity Masthead (stable domain H1 for SEO consistency) -->
+		<header class="home-masthead">
+			<div class="home-masthead__main">
+				<h1 class="home-masthead__title">
+					<span data-site-title>{settings.siteTitle}</span>
+					<span class="home-masthead__sep" aria-hidden="true">//</span>
+					<span class="home-masthead__tagline" data-site-tagline>{settings.siteTagline}</span>
+				</h1>
+				<p class="home-masthead__desc" data-site-description>{settings.siteDescription}</p>
+			</div>
+			<div class="home-masthead__meta" aria-hidden="true">
+				<span class="pill pill--mono pill--live">SYS // ONLINE</span>
+				<span class="pill pill--mono">K8S · GO · HOMELAB</span>
+			</div>
+		</header>
+
 		<!-- Band 1: Full-width Magazine Hero (Always Latest Published Article) -->
 		<section class="hero-feature" id="hero-feature" hidden={!latestPost}>
 			<article
@@ -49,13 +69,17 @@ const showRailSupport = posts.length >= 3;
 				<div class="hero-card__body">
 					<div class="hero-card__eyebrow">
 						<span class="hero-card__kicker" data-i18n="home.featuredKicker">01 // LATEST ARTICLE</span>
-						<span class="pill pill--mono pill--lang" id="hero-lang">
-							{latestPost?.hasEs ? 'EN · ES' : (latestPost?.language ?? 'en').toUpperCase()}
+						<span
+							class="pill pill--mono pill--lang"
+							id="hero-lang"
+							data-bilingual-badge={latestPost?.hasEs ? 'both' : (latestPost?.language ?? 'en')}
+						>
+							{latestPost?.hasEs ? 'Available in EN · ES' : (latestPost?.language ?? 'en').toUpperCase()}
 						</span>
 						<span class="pill pill--mono" id="hero-section">{latestPost?.section ?? 'General'}</span>
 					</div>
 
-					<h1 class="hero-card__title">
+					<h2 class="hero-card__title">
 						<a
 							class="card-link"
 							id="hero-title-link"
@@ -66,7 +90,7 @@ const showRailSupport = posts.length >= 3;
 						>
 							{latestPost?.title ?? ''}
 						</a>
-					</h1>
+					</h2>
 
 					<p
 						class="hero-card__desc"
@@ -118,7 +142,7 @@ const showRailSupport = posts.length >= 3;
 					{isOptimizableHeroGcs ? (
 						<Image
 							src={heroImgSrc}
-							alt=""
+							alt={heroImgAlt}
 							width={960}
 							height={540}
 							format="webp"
@@ -131,7 +155,7 @@ const showRailSupport = posts.length >= 3;
 					) : (
 						<img
 							src={heroImgSrc}
-							alt=""
+							alt={heroImgAlt}
 							width="960"
 							height="540"
 							loading="eager"
@@ -268,42 +292,20 @@ const showRailSupport = posts.length >= 3;
 					</a>
 				</section>
 
-				<!-- Topics & Popular Tags Widget -->
-				<section class="rail-widget rail-topics" aria-label="Sections and tags">
-					<h2 class="rail-widget__title" data-i18n="rail.topics">Sections &amp; Topics</h2>
-					<ul class="rail-nav-list">
-						{
-							SECTIONS.map((sec) => {
-								const count = posts.filter((p) => p.section === sec.name).length;
-								return (
-									<li>
-										<a class="rail-nav-item" href={`/sections/${sec.slug}/`}>
-											<span class="rail-nav-item__name" data-i18n={sec.i18nNameKey}>{sec.name}</span>
-											<span
-												class="rail-nav-item__meta"
-												data-count-section={sec.name}
-												data-static-count={count}
-												data-empty-label={sec.code}
-											>
-												{count > 0 ? count : sec.code}
-											</span>
-										</a>
-									</li>
-								);
-							})
-						}
-						<li>
-							<a class="rail-nav-item" href="/blog">
-								<span class="rail-nav-item__name" data-i18n="nav.archive">Archive</span>
-								<span class="rail-nav-item__meta" data-count-all>{posts.length}</span>
-							</a>
-						</li>
-						<li>
-							<a class="rail-nav-item" href="/projects">
-								<span class="rail-nav-item__name" data-i18n="home.projectsLab">Projects &amp; Lab</span>
-								<span class="rail-nav-item__meta">&rarr;</span>
-							</a>
-						</li>
+				<!-- SYS // NOW Live Telemetry Widget (editable via /admin Site Settings) -->
+				<section class="rail-widget rail-now" aria-label="Current lab telemetry and stack">
+					<p class="rail-now__kicker" data-site-now-kicker>{settings.nowKicker || 'SYS // NOW'}</p>
+					<h2 class="rail-widget__title" data-site-now-heading>{settings.nowHeading || 'Lab Telemetry'}</h2>
+					<ul class="rail-now-list" data-site-now-list>
+						{nowItems.map((item) => (
+							<li class="rail-now-item">
+								<div class="rail-now-item__top">
+									<span class="rail-now-item__label">{item.label}</span>
+									{item.status && <span class="rail-now-item__status">{item.status}</span>}
+								</div>
+								<span class="rail-now-item__value">{item.value}</span>
+							</li>
+						))}
 					</ul>
 
 					<div class="rail-tags-wrap" id="rail-tags-wrap" hidden={!showPopularTags}>
@@ -492,7 +494,16 @@ const showRailSupport = posts.length >= 3;
 				? heroCandidate.descriptionEs
 				: heroCandidate.description || '';
 		secEl.textContent = heroCandidate.section;
-		if (langEl) langEl.textContent = hasEs ? 'EN · ES' : heroCandidate.language === 'es' ? 'ES' : 'EN';
+		if (langEl) {
+			langEl.dataset.bilingualBadge = hasEs ? 'both' : heroCandidate.language === 'es' ? 'es' : 'en';
+			langEl.textContent = hasEs
+				? activeLang === 'es'
+					? 'Disponible en EN · ES'
+					: 'Available in EN · ES'
+				: heroCandidate.language === 'es'
+					? 'ES'
+					: 'EN';
+		}
 
 		if (readEl) {
 			const mins = heroCandidate.readingMinutes || 1;
@@ -537,13 +548,13 @@ const showRailSupport = posts.length >= 3;
 				let img = media.querySelector('img');
 				if (!img) {
 					img = document.createElement('img');
-					img.alt = '';
 					img.width = 960;
 					img.height = 540;
 					img.loading = 'eager';
 					img.decoding = 'async';
 					media.appendChild(img);
 				}
+				img.alt = heroCandidate.coverAlt || `${displayTitle} — Netrunner Dan`;
 				// Preserve build-time Sharp WebP optimization unless the cover URL actually changed
 				if (img.dataset.buildSrc !== nextSrc) {
 					img.src = nextSrc;

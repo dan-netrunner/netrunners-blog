@@ -115,7 +115,47 @@ export function initArticleToc(): void {
 		});
 	}
 
+	const progressBar = document.getElementById('reading-progress-bar');
+	const progressPct = document.getElementById('toc-progress-pct');
+	const articleEl = document.querySelector<HTMLElement>('article.article-wrap');
+
+	let progressRaf = 0;
+	const updateReadingProgress = () => {
+		progressRaf = 0;
+		if (!articleEl) return;
+		const rect = articleEl.getBoundingClientRect();
+		const total = Math.max(1, articleEl.offsetHeight - window.innerHeight * 0.65);
+		const scrolled = Math.max(0, -rect.top);
+		const ratio = Math.max(0, Math.min(1, scrolled / total));
+		const pct = Math.round(ratio * 100);
+		if (progressBar) {
+			progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+		}
+		if (progressPct) {
+			progressPct.textContent = `${pct}%`;
+		}
+	};
+
+	const onScroll = () => {
+		if (!progressRaf) {
+			progressRaf = window.requestAnimationFrame(updateReadingProgress);
+		}
+	};
+
+	if (articleEl && articleEl.dataset.progressBound !== '1') {
+		articleEl.dataset.progressBound = '1';
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll, { passive: true });
+	}
+
 	rebuildToc();
-	document.addEventListener('site-lang-changed', rebuildToc);
-	document.addEventListener('article-content-updated', rebuildToc);
+	updateReadingProgress();
+	document.addEventListener('site-lang-changed', () => {
+		rebuildToc();
+		updateReadingProgress();
+	});
+	document.addEventListener('article-content-updated', () => {
+		rebuildToc();
+		updateReadingProgress();
+	});
 }

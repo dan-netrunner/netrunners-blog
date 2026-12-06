@@ -14,7 +14,7 @@ import { isSafeExternalUrl } from '../lib/markdown';
 interface Props {
 	title: string;
 	description: string;
-	image?: ImageMetadata;
+	image?: ImageMetadata | string;
 	noindex?: boolean;
 	disableAds?: boolean;
 	lang?: 'en' | 'es';
@@ -35,11 +35,14 @@ const {
 const settings = await getBuildSiteSettings();
 const customFavicon =
 	settings.faviconUrl && isSafeExternalUrl(settings.faviconUrl) ? settings.faviconUrl : '';
-const ogImageURL = image
-	? new URL(image.src, Astro.url)
-	: settings.ogImageUrl && isSafeExternalUrl(settings.ogImageUrl)
-		? new URL(settings.ogImageUrl)
-		: new URL('/favicon.svg', Astro.site ?? Astro.url);
+const ogImageURL =
+	typeof image === 'string' && image.trim()
+		? new URL(image.trim(), Astro.site ?? Astro.url)
+		: image && typeof image === 'object'
+			? new URL(image.src, Astro.site ?? Astro.url)
+			: settings.ogImageUrl && isSafeExternalUrl(settings.ogImageUrl)
+				? new URL(settings.ogImageUrl)
+				: new URL('/favicon.svg', Astro.site ?? Astro.url);
 ---
 
 <!-- Global Metadata -->

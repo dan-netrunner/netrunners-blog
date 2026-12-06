@@ -7,7 +7,7 @@ import Header from '../components/Header.astro';
 interface Props {
 	title: string;
 	description: string;
-	image?: ImageMetadata;
+	image?: ImageMetadata | string;
 	noindex?: boolean;
 	disableAds?: boolean;
 	lang?: 'en' | 'es';

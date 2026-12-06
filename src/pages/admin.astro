@@ -175,6 +175,28 @@ import { AUTHOR_NAME } from '../lib/author';
 					</section>
 
 					<section class="admin-settings-card admin-settings-card--wide">
+						<h3 class="admin-settings-card__title">SYS // NOW — Sidebar Lab Telemetry</h3>
+						<div class="editor-meta-grid">
+							<label class="admin-field">
+								<span>Kicker</span>
+								<input id="set-now-kicker" type="text" maxlength="60" placeholder="SYS // NOW" />
+							</label>
+							<label class="admin-field">
+								<span>Heading</span>
+								<input id="set-now-heading" type="text" maxlength="80" placeholder="Lab Telemetry" />
+							</label>
+							<label class="admin-field editor-meta-wide">
+								<span>Telemetry rows (one per line: <code>LABEL | Description | STATUS</code>, max 6)</span>
+								<textarea
+									id="set-now-items"
+									rows="4"
+									placeholder="CLUSTER | Talos Linux + Cilium + Flux | ONLINE"
+								></textarea>
+							</label>
+						</div>
+					</section>
+
+					<section class="admin-settings-card admin-settings-card--wide">
 						<h3 class="admin-settings-card__title">Support / Ko-fi Block (Posts &amp; About)</h3>
 						<div class="editor-meta-grid">
 							<label class="admin-checkbox editor-meta-wide">
@@ -464,6 +486,30 @@ import { AUTHOR_NAME } from '../lib/author';
 										/>
 									</label>
 
+									<label class="admin-field">
+										<span>Series name (optional — groups sequential guides)</span>
+										<input
+											id="post-series"
+											type="text"
+											list="series-suggestions"
+											placeholder="Zero-Trust Homelab"
+											maxlength="120"
+											autocomplete="off"
+										/>
+										<datalist id="series-suggestions"></datalist>
+									</label>
+
+									<label class="admin-field">
+										<span>Series part # (optional, 1, 2, 3...)</span>
+										<input
+											id="post-series-order"
+											type="number"
+											min="0"
+											max="999"
+											placeholder="1"
+										/>
+									</label>
+
 									<div class="admin-field editor-meta-wide">
 										<span>Cover image URL (optional, https:// or upload to Cloud Storage)</span>
 										<div class="admin-media-row">
@@ -481,6 +527,17 @@ import { AUTHOR_NAME } from '../lib/author';
 										</div>
 										<span id="cover-error" class="admin-error" hidden></span>
 									</div>
+
+									<label class="admin-field editor-meta-wide">
+										<span>Cover image alt text (accessibility &amp; Google Images SEO)</span>
+										<input
+											id="post-cover-alt"
+											type="text"
+											placeholder="Architecture diagram showing Talos Linux nodes connected via Cilium mesh"
+											maxlength="240"
+											autocomplete="off"
+										/>
+									</label>
 
 									<label class="admin-checkbox editor-meta-wide">
 										<input id="post-featured" type="checkbox" />
@@ -503,7 +560,11 @@ import { AUTHOR_NAME } from '../lib/author';
 								<button type="button" data-md="strike" title="Strikethrough"><s>S</s></button>
 								<button type="button" data-md="code" title="Inline code">&lt;/&gt;</button>
 								<span class="editor-toolbar__sep" aria-hidden="true"></span>
-								<button type="button" data-md="codeblock" title="Code block">Code Block</button>
+								<button type="button" data-md="codeblock" title="Code block">Code</button>
+								<button type="button" data-md="codefile" title="Code block with file path header">+ File Code</button>
+								<button type="button" data-md="terminal" title="Terminal command block">$_ Term</button>
+								<button type="button" data-md="diff" title="Diff +/- highlight block">Diff ±</button>
+								<button type="button" data-md="mermaid" title="Theme-integrated Mermaid architecture diagram">Diagram</button>
 								<button type="button" data-md="quote" title="Quote">&ldquo; Quote</button>
 								<button type="button" data-md="list" title="Bullet list">&bull; List</button>
 								<button type="button" data-md="ordered" title="Numbered list">1. List</button>
@@ -589,6 +650,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		type BlogPostDetail,
 		type BlogPostSummary,
 		type NewsletterSubscriber,
+		type NowItem,
 		type ProjectItem,
 		type SiteSettings,
 		type UpsertPostPayload,
@@ -599,6 +661,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		hasVerifiedEmail,
 		isFirebaseConfigured,
 	} from '../lib/firebase';
+	import { enhanceArticleProse } from '../lib/code-enhance';
 	import {
 		clearLocalSettingsOverride,
 		readLocalSettingsOverride,
@@ -674,6 +737,10 @@ import { AUTHOR_NAME } from '../lib/author';
 	const elTagCount = document.getElementById('tag-count')!;
 	const inpDate = document.getElementById('post-date') as HTMLInputElement;
 	const inpCover = document.getElementById('post-cover') as HTMLInputElement;
+	const inpCoverAlt = document.getElementById('post-cover-alt') as HTMLInputElement;
+	const inpSeries = document.getElementById('post-series') as HTMLInputElement;
+	const inpSeriesOrder = document.getElementById('post-series-order') as HTMLInputElement;
+	const elSeriesSuggestions = document.getElementById('series-suggestions') as HTMLDataListElement;
 	const inpFeatured = document.getElementById('post-featured') as HTMLInputElement;
 	const inpContent = document.getElementById('post-content') as HTMLTextAreaElement;
 
@@ -738,6 +805,9 @@ import { AUTHOR_NAME } from '../lib/author';
 	const setSupportHeading = document.getElementById('set-support-heading') as HTMLInputElement;
 	const setSupportDesc = document.getElementById('set-support-desc') as HTMLTextAreaElement;
 	const setSupportCta = document.getElementById('set-support-cta') as HTMLInputElement;
+	const setNowKicker = document.getElementById('set-now-kicker') as HTMLInputElement;
+	const setNowHeading = document.getElementById('set-now-heading') as HTMLInputElement;
+	const setNowItems = document.getElementById('set-now-items') as HTMLTextAreaElement;
 	const linkConfigYaml = document.getElementById('link-config-yaml') as HTMLAnchorElement;
 	const elProjectsList = document.getElementById('settings-projects-list')!;
 	const btnSaveSettings = document.getElementById('btn-save-settings') as HTMLButtonElement;
@@ -1182,6 +1252,9 @@ import { AUTHOR_NAME } from '../lib/author';
 		tags: string;
 		pubDate: string;
 		coverImage: string;
+		coverAlt?: string;
+		series?: string;
+		seriesOrder?: number;
 		featured: boolean;
 		content: string;
 		contentEs?: string;
@@ -1208,6 +1281,9 @@ import { AUTHOR_NAME } from '../lib/author';
 					tags: activeTags.join(', '),
 					pubDate: inpDate.value,
 					coverImage: inpCover.value,
+					coverAlt: inpCoverAlt.value,
+					series: inpSeries.value,
+					seriesOrder: Number(inpSeriesOrder.value || '0') || 0,
 					featured: inpFeatured.checked,
 					content: enDraft.content,
 					contentEs: esDraft.content,
@@ -1281,7 +1357,9 @@ import { AUTHOR_NAME } from '../lib/author';
 			pCoverWrap.hidden = true;
 		}
 
-		document.getElementById('preview-body')!.innerHTML = renderMarkdownSafe(inpContent.value);
+		const previewBody = document.getElementById('preview-body')!;
+		previewBody.innerHTML = renderMarkdownSafe(inpContent.value);
+		enhanceArticleProse(document.getElementById('pane-preview')!);
 	}
 
 	function setEditorMode(mode: 'write' | 'preview' | 'split') {
@@ -1346,6 +1424,9 @@ import { AUTHOR_NAME } from '../lib/author';
 		setTags([], true);
 		inpDate.value = todayYmd();
 		inpCover.value = '';
+		inpCoverAlt.value = '';
+		inpSeries.value = '';
+		inpSeriesOrder.value = '';
 		inpFeatured.checked = false;
 		updateWordCount();
 		updateCoverPreview();
@@ -1383,6 +1464,9 @@ import { AUTHOR_NAME } from '../lib/author';
 		setTags(post.tags || [], true);
 		inpDate.value = post.pubDate ? post.pubDate.slice(0, 10) : todayYmd();
 		inpCover.value = post.coverImage || '';
+		inpCoverAlt.value = post.coverAlt || '';
+		inpSeries.value = post.series || '';
+		inpSeriesOrder.value = post.seriesOrder ? String(post.seriesOrder) : '';
 		inpFeatured.checked = Boolean(post.featured);
 		updateWordCount();
 		updateCoverPreview();
@@ -1454,6 +1538,15 @@ import { AUTHOR_NAME } from '../lib/author';
 			document.getElementById('count-all')!.textContent = String(res.total);
 			document.getElementById('count-pub')!.textContent = String(res.publishedCount);
 			document.getElementById('count-draft')!.textContent = String(res.draftCount);
+			const uniqueSeries = Array.from(
+				new Set(allPosts.map((p) => (p.series || '').trim()).filter(Boolean)),
+			).sort();
+			elSeriesSuggestions.innerHTML = '';
+			for (const sName of uniqueSeries) {
+				const opt = document.createElement('option');
+				opt.value = sName;
+				elSeriesSuggestions.appendChild(opt);
+			}
 			renderPostList();
 
 			if (selectSlug) {
@@ -1540,6 +1633,9 @@ import { AUTHOR_NAME } from '../lib/author';
 			translationSlug,
 			tags,
 			coverImage: cover,
+			coverAlt: inpCoverAlt.value.trim(),
+			series: inpSeries.value.trim(),
+			seriesOrder: inpSeries.value.trim() ? Math.max(0, Number(inpSeriesOrder.value || '0') || 0) : 0,
 			content: enDraft.content,
 			contentEs: esDraft.content,
 			published,
@@ -1626,6 +1722,25 @@ import { AUTHOR_NAME } from '../lib/author';
 				break;
 			case 'codeblock':
 				replacement = `\n\`\`\`bash\n${selected || '# command here'}\n\`\`\`\n`;
+				break;
+			case 'codefile': {
+				const fp = window.prompt('Filename / path (e.g. k8s/cilium-values.yaml):', 'k8s/cilium-values.yaml');
+				if (!fp || !fp.trim()) return;
+				const clean = fp.trim();
+				const ext = (clean.split('.').pop() || '').toLowerCase();
+				const lang = ext === 'yml' ? 'yaml' : ext || 'yaml';
+				const cmt = ['go', 'ts', 'tsx', 'js', 'rs'].includes(lang) ? '//' : '#';
+				replacement = `\n\`\`\`${lang}\n${cmt} file: ${clean}\n${selected || ''}\n\`\`\`\n`;
+				break;
+			}
+			case 'terminal':
+				replacement = `\n\`\`\`bash\n${selected || 'kubectl get pods -A'}\n\`\`\`\n`;
+				break;
+			case 'diff':
+				replacement = `\n\`\`\`diff\n${selected || '- replicas: 1\n+ replicas: 3'}\n\`\`\`\n`;
+				break;
+			case 'mermaid':
+				replacement = `\n\`\`\`mermaid\nflowchart LR\n  Client["Client"] --> Gateway["Ygdra Gateway"]\n  Gateway --> Service["Cloud Run API"]\n\`\`\`\n`;
 				break;
 			case 'quote':
 				replacement = `\n> ${selected || 'Quoted insight'}\n`;
@@ -1960,6 +2075,20 @@ import { AUTHOR_NAME } from '../lib/author';
 			s.supportDescription ||
 			'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.';
 		setSupportCta.value = s.supportCtaLabel || 'Support on Ko-fi';
+		setNowKicker.value = s.nowKicker || 'SYS // NOW';
+		setNowHeading.value = s.nowHeading || 'Lab Telemetry';
+		const nowList =
+			Array.isArray(s.nowItems) && s.nowItems.length > 0
+				? s.nowItems
+				: [
+						{ label: 'CLUSTER', value: 'Talos Linux + Cilium + Flux', status: 'ONLINE' },
+						{ label: 'GATEWAY', value: 'Ygdra Go 1.27 · Zero-Trust OIDC', status: 'PROD' },
+						{ label: 'DESIGN', value: 'Night City UI · Hyper//Opulence', status: 'ACTIVE' },
+						{ label: 'WRITING', value: 'Kubernetes & Homelab Deep Dives', status: 'LIVE' },
+					];
+		setNowItems.value = nowList
+			.map((n) => [n.label, n.value, n.status || ''].filter(Boolean).join(' | '))
+			.join('\n');
 		if (s.configYamlUrl && isSafeExternalUrl(s.configYamlUrl)) {
 			linkConfigYaml.href = s.configYamlUrl;
 			linkConfigYaml.hidden = false;
@@ -2022,6 +2151,14 @@ import { AUTHOR_NAME } from '../lib/author';
 			`  heading: ${q(setSupportHeading.value.trim())}`,
 			`  description: ${q(setSupportDesc.value.trim())}`,
 			`  ctaLabel: ${q(setSupportCta.value.trim())}`,
+			'now:',
+			`  kicker: ${q(setNowKicker.value.trim() || 'SYS // NOW')}`,
+			`  heading: ${q(setNowHeading.value.trim() || 'Lab Telemetry')}`,
+			'  items:',
+			...parseNowItemsFromTextarea().map(
+				(n) =>
+					`    - label: ${q(n.label)}\n      value: ${q(n.value)}${n.status ? `\n      status: ${q(n.status)}` : ''}`,
+			),
 			'projects:',
 		];
 		if (editableProjects.length === 0) {
@@ -2036,6 +2173,23 @@ import { AUTHOR_NAME } from '../lib/author';
 			}
 		}
 		return lines.join('\n') + '\n';
+	}
+
+	function parseNowItemsFromTextarea(): NowItem[] {
+		return setNowItems.value
+			.split('\n')
+			.map((line) => line.trim())
+			.filter(Boolean)
+			.slice(0, 6)
+			.map((line) => {
+				const parts = line.split('|').map((p) => p.trim());
+				return {
+					label: (parts[0] || 'ITEM').slice(0, 40),
+					value: (parts[1] || parts[0] || '').slice(0, 120),
+					status: (parts[2] || '').slice(0, 24),
+				};
+			})
+			.filter((n) => n.label && n.value);
 	}
 
 	async function saveAdminSettings() {
@@ -2114,6 +2268,9 @@ import { AUTHOR_NAME } from '../lib/author';
 			supportHeading: setSupportHeading.value.trim(),
 			supportDescription: setSupportDesc.value.trim(),
 			supportCtaLabel: setSupportCta.value.trim(),
+			nowKicker: setNowKicker.value.trim() || 'SYS // NOW',
+			nowHeading: setNowHeading.value.trim() || 'Lab Telemetry',
+			nowItems: parseNowItemsFromTextarea(),
 		};
 
 		btnSaveSettings.disabled = true;
@@ -2547,6 +2704,9 @@ import { AUTHOR_NAME } from '../lib/author';
 		scheduleAutosave();
 		if (editorMode === 'split') renderPreview();
 	});
+	inpCoverAlt.addEventListener('input', scheduleAutosave);
+	inpSeries.addEventListener('input', scheduleAutosave);
+	inpSeriesOrder.addEventListener('input', scheduleAutosave);
 
 	inpContent.addEventListener('input', () => {
 		updateWordCount();
@@ -2615,6 +2775,9 @@ import { AUTHOR_NAME } from '../lib/author';
 			setTags((b.tags || '').split(','), true);
 			inpDate.value = b.pubDate || todayYmd();
 			inpCover.value = b.coverImage || '';
+			inpCoverAlt.value = b.coverAlt || '';
+			inpSeries.value = b.series || '';
+			inpSeriesOrder.value = b.seriesOrder ? String(b.seriesOrder) : '';
 			inpFeatured.checked = Boolean(b.featured);
 			updateWordCount();
 			updateCoverPreview();

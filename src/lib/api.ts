@@ -12,6 +12,9 @@ export interface BlogPostSummary {
 	translationSlug?: string;
 	tags: string[];
 	coverImage?: string;
+	coverAlt?: string;
+	series?: string;
+	seriesOrder?: number;
 	featured?: boolean;
 	published: boolean;
 	pubDate: string;
@@ -91,6 +94,12 @@ export interface ProjectItem {
 	status: 'Production' | 'Active' | 'Lab' | 'Open Source' | 'Archived' | string;
 }
 
+export interface NowItem {
+	label: string;
+	value: string;
+	status?: string;
+}
+
 export interface SiteSettings {
 	siteTitle: string;
 	siteTagline: string;
@@ -118,6 +127,9 @@ export interface SiteSettings {
 	supportDescription?: string;
 	supportCtaLabel?: string;
 	configYamlUrl?: string;
+	nowKicker?: string;
+	nowHeading?: string;
+	nowItems?: NowItem[];
 	projects: ProjectItem[];
 	updatedAt?: string;
 }
@@ -151,6 +163,9 @@ export interface UpsertPostPayload {
 	translationSlug?: string;
 	tags: string[];
 	coverImage?: string;
+	coverAlt?: string;
+	series?: string;
+	seriesOrder?: number;
 	content: string;
 	contentEs?: string;
 	published: boolean;

@@ -1,4 +1,4 @@
-import { fetchSiteSettings, type ProjectItem, type SiteSettings } from './api';
+import { fetchSiteSettings, type NowItem, type ProjectItem, type SiteSettings } from './api';
 import { isSafeExternalUrl } from './markdown';
 
 export const V2_LOCAL_SETTINGS_KEY = 'netdan_v2_settings_override';
@@ -134,6 +134,8 @@ export function applySiteSettingsToDom(settings: SiteSettings): void {
 	setText('[data-site-support-heading]', settings.supportHeading);
 	setText('[data-site-support-desc]', settings.supportDescription);
 	setText('[data-site-support-cta]', settings.supportCtaLabel);
+	setText('[data-site-now-kicker]', settings.nowKicker);
+	setText('[data-site-now-heading]', settings.nowHeading);
 
 	setHref('[data-site-github]', settings.githubUrl);
 	setHref('[data-site-linkedin]', settings.linkedinUrl);
@@ -164,6 +166,36 @@ export function applySiteSettingsToDom(settings: SiteSettings): void {
 
 	for (const box of document.querySelectorAll<HTMLElement>('[data-support-box]')) {
 		box.hidden = settings.supportEnabled === false;
+	}
+
+	// Update dynamic SYS // NOW telemetry list if present
+	if (Array.isArray(settings.nowItems) && settings.nowItems.length > 0) {
+		for (const list of document.querySelectorAll<HTMLElement>('[data-site-now-list]')) {
+			list.innerHTML = '';
+			const frag = document.createDocumentFragment();
+			for (const item of settings.nowItems.slice(0, 6) as NowItem[]) {
+				const li = document.createElement('li');
+				li.className = 'rail-now-item';
+				const top = document.createElement('div');
+				top.className = 'rail-now-item__top';
+				const lbl = document.createElement('span');
+				lbl.className = 'rail-now-item__label';
+				lbl.textContent = item.label;
+				top.appendChild(lbl);
+				if (item.status) {
+					const st = document.createElement('span');
+					st.className = 'rail-now-item__status';
+					st.textContent = item.status;
+					top.appendChild(st);
+				}
+				const val = document.createElement('span');
+				val.className = 'rail-now-item__value';
+				val.textContent = item.value;
+				li.append(top, val);
+				frag.appendChild(li);
+			}
+			list.appendChild(frag);
+		}
 	}
 
 	// Update dynamic Projects grids if present on the page
