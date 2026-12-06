@@ -1,4 +1,7 @@
-# Netrunner Dan — Blog & CMS Editorial (Astro)
+<!-- Lang switch -->
+**English** · [Español](./README.es.md)
+
+# Netrunner Dan — Blog & Editorial CMS (Astro)
 
 [![Live Site](https://img.shields.io/badge/Live-netdan.dev-38BDF8?style=for-the-badge&logo=astro&logoColor=white)](https://netdan.dev)
 [![Astro](https://img.shields.io/badge/Astro-7-FF5D01?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
@@ -6,80 +9,80 @@
 [![Security](https://img.shields.io/badge/Security-OWASP%20Hardened-10B981?style=for-the-badge&logo=owasp&logoColor=white)](./firebase.json)
 [![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/netdan)
 
-**Netrunner Dan** (`netdan.dev` — *"Living between systems"*) es una publicación técnica editorial estilo Medium/Substack construida con **Astro**, modo claro/oscuro nativo, CMS integrado en `/admin`, pre-renderizado SEO desde la API Go y soporte para **Google AdSense** y **Ko-fi**.
+**Netrunner Dan** (`netdan.dev` — *"Living between systems"*) is a Medium/Substack-style technical publication built with **Astro**, featuring native light/dark mode, a built-in CMS at `/admin`, SEO prerendering from the Go API, and support for **Google AdSense** and **Ko-fi**.
 
 ---
 
-## Características Principales
+## Key Features
 
-- **Lectura editorial moderna e identidad técnica (Light & Dark mode):** Tipografía serif de lectura larga combinada con metadatos monospace, fondo sutil *dot-grid* en modo oscuro, bloques de código con estética de terminal, cambio de tema sin parpadeo (FOUC) y sin scripts inline.
-- **Descubrimiento, bilingüe y experiencia de lector:**
-  - Selector de idioma **`EN / ES`** en el header (traduce interfaz y artículos bilingües al instante) + filtro `All / EN / ES` en `/blog` + traductor bajo demanda únicamente para lectores cuyo navegador no está en inglés ni español (protegiendo bloques de código con `notranslate`).
-  - Buscador rápido global (**Search / `⌘K` / `Ctrl+K`**) sobre artículos, etiquetas, proyectos y páginas.
-  - Filtrado granular por etiquetas (`#tag` clickables y barra de filtros en `/blog?tag=...`).
-  - Sección **Projects & Lab** (`/projects` + bloque destacado en el Home) y perfiles técnicos (**GitHub** y **LinkedIn**) integrados en el Hero, About, Contact y Footer.
-  - Suscripción minimalista por correo (**Newsletter**) con protección *honeypot* y almacenamiento idempotente en Firestore.
-- **Documentación para editar el frontend:** consulta [FRONTEND-GUIDE.md](./FRONTEND-GUIDE.md) y [GUIA.md](./GUIA.md).
-- **Pre-renderizado SEO + hidratación en vivo:** Durante `astro build`, [build-posts.ts](./src/lib/build-posts.ts) y [build-settings.ts](./src/lib/build-settings.ts) obtienen artículos y ajustes desde `https://api.netdan.dev/blog/v1` para generar HTML estático indexable (`/blog/<slug>/`, `/projects/`, `/rss.xml`, `sitemap-0.xml`), manteniendo sincronización dinámica ante ediciones desde `/admin`.
-- **CMS editorial integrado (`/admin`):**
-  - Vista pública genérica sin *fingerprinting* del stack ni exposición de correos.
-  - Autenticación exclusiva vía **Google OAuth 2.0** (`browserSessionPersistence` por pestaña + TTL máximo de 8 horas) verificada en servidor por **Ygdra** + **blog-api**.
-  - **Posts:** Editor Markdown con pestañas bilingües **English (EN) / Español (ES)**, modos **Write / Preview / Split**, barra de formato + subida directa de portadas e imágenes a Cloud Storage, autoguardado local y gestión de borradores/publicados.
-  - **Site Settings:** Edición en vivo del título, tagline, descripción del blog, bio/rol del autor, subida de **Brand & Media Assets** (Avatar, Open Graph y Banner en Cloud Storage), enlaces sociales, Newsletter y tarjetas de **Projects & Lab**.
-  - **Newsletter:** Gestión privada de suscriptores y exportación CSV.
-  - **Supporters (Ko-fi):** Registro privado de donaciones y membresías recibidas vía webhook.
-- **Assets privados fuera de Git:** `src/assets/brand/`, `src/assets/profile-pics/*` y `src/assets/uploads/*` están ignorados en `.gitignore`; los assets reales se cargan desde Cloud Storage vía **Site Settings**, mientras el repo público incluye un fallback SVG ligero (`src/assets/avatar-fallback.svg`) para compilar sin dependencias privadas.
-- **Monetización y cumplimiento:**
-  - **Google AdSense:** `public/ads.txt`, `public/robots.txt` (`Mediapartners-Google`), páginas legales (`/about`, `/contact`, `/privacy`, `/terms`), cero anuncios en `/admin`, `404`, `/post/` y secciones vacías.
-  - **Ko-fi (`https://ko-fi.com/netdan`):** botón de apoyo, tarjeta al pie de cada post y muro público de *Supporters* alimentado vía webhook sin PII.
-- **Endurecimiento OWASP:**
-  - **0 scripts inline** en todo el sitio construido; CSP estricto (`script-src 'self'`), HSTS `preload`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` y `Permissions-Policy`.
-  - **0 KB de Firebase SDK** en páginas públicas (solo `@firebase/app` + `@firebase/auth` en `/admin`; `0` vulnerabilidades en `npm audit`).
-  - Reglas de Firestore en modo *server-only* ([`firestore.rules`](./firestore.rules)): bloqueo total de acceso directo desde navegadores (`allow read, write: if false`).
+- **Modern editorial reading experience and technical identity (light & dark mode):** long-form serif typography paired with monospace metadata, a subtle dot-grid background in dark mode, terminal-styled code blocks, and flicker-free theme switching (no FOUC) without inline scripts.
+- **Discovery, bilingual support and reading experience:**
+  - **`EN / ES`** language switcher in the header (instantly translates the UI and bilingual articles) + an `All / EN / ES` filter on `/blog` + an on-demand translator only for readers whose browser is set to neither English nor Spanish (protecting code blocks with `notranslate`).
+  - Global quick search (**Search / `⌘K` / `Ctrl+K`**) across articles, tags, projects and pages.
+  - Granular tag filtering (clickable `#tag` chips and a filter bar at `/blog?tag=...`).
+  - **Projects & Lab** section (`/projects` + a featured block on the home page) and technical profiles (**GitHub** and **LinkedIn**) integrated into the hero, About, Contact and Footer.
+  - Minimalist email subscription (**Newsletter**) with *honeypot* protection and idempotent Firestore storage.
+- **Frontend editing documentation:** see [FRONTEND-GUIDE.md](./FRONTEND-GUIDE.md) and [GUIA.md](./GUIA.md) (Spanish).
+- **SEO prerendering + live hydration:** during `astro build`, [build-posts.ts](./src/lib/build-posts.ts) and [build-settings.ts](./src/lib/build-settings.ts) fetch posts and settings from `https://api.netdan.dev/blog/v1` to generate indexable static HTML (`/blog/<slug>/`, `/projects/`, `/rss.xml`, `sitemap-0.xml`), while staying dynamically in sync with edits made in `/admin`.
+- **Built-in editorial CMS (`/admin`):**
+  - Generic public view with no stack fingerprinting and no exposed email addresses.
+  - Authentication exclusively via **Google OAuth 2.0** (`browserSessionPersistence` per tab + a maximum 8-hour TTL), verified server-side by **Ygdra** + **blog-api**.
+  - **Posts:** Markdown editor with bilingual **English (EN) / Español (ES)** tabs, **Write / Preview / Split** modes, a formatting toolbar plus direct cover and image upload to Cloud Storage, local autosave, and draft/published management.
+  - **Site Settings:** live editing of the title, tagline, blog description, author bio/role, upload of **Brand & Media Assets** (avatar, Open Graph and banner in Cloud Storage), social links, Newsletter, and **Projects & Lab** cards.
+  - **Newsletter:** private subscriber management and CSV export.
+  - **Supporters (Ko-fi):** private log of donations and memberships received via webhook.
+- **Private assets kept out of Git:** `src/assets/brand/`, `src/assets/profile-pics/*` and `src/assets/uploads/*` are ignored in `.gitignore`; the real assets load from Cloud Storage via **Site Settings**, while the public repository ships a lightweight SVG fallback (`src/assets/avatar-fallback.svg`) so it builds without private dependencies.
+- **Monetization and compliance:**
+  - **Google AdSense:** `public/ads.txt`, `public/robots.txt` (`Mediapartners-Google`), legal pages (`/about`, `/contact`, `/privacy`, `/terms`), and zero ads on `/admin`, `404`, `/post/` and empty sections.
+  - **Ko-fi (`https://ko-fi.com/netdan`):** support button, a card at the end of each post, and a public *Supporters* wall fed via webhook without PII.
+- **OWASP hardening:**
+  - **0 inline scripts** across the entire built site; strict CSP (`script-src 'self'`), HSTS `preload`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `Permissions-Policy`.
+  - **0 KB of Firebase SDK** on public pages (only `@firebase/app` + `@firebase/auth` on `/admin`; `0` vulnerabilities in `npm audit`).
+  - Firestore rules in *server-only* mode ([`firestore.rules`](./firestore.rules)): direct browser access fully blocked (`allow read, write: if false`).
 
 ---
 
-## Arquitectura y Ecosistema
+## Architecture and Ecosystem
 
-| Componente | Repositorio / Destino | Rol |
+| Component | Repository / Target | Role |
 | --- | --- | --- |
-| **Frontend & CMS** | [dan-netrunner/netrunners-blog](https://github.com/dan-netrunner/netrunners-blog) (`https://netdan.dev`) | Blog Astro en Firebase Hosting (`netdan-blog`) |
-| **API Gateway** | [dan-netrunner/ygdra](https://github.com/dan-netrunner/ygdra) (`https://api.netdan.dev`) | Borde HTTPS, caché 5m + ETag, CORS, JWT + OIDC privado |
-| **Backend Blog API** | [dan-netrunner/netrunners-api-blog](https://github.com/dan-netrunner/netrunners-api-blog) | Microservicio Go 1.27 privado en Cloud Run + Firestore (`blog/data/*`) |
+| **Frontend & CMS** | [dan-netrunner/netrunners-blog](https://github.com/dan-netrunner/netrunners-blog) (`https://netdan.dev`) | Astro blog on Firebase Hosting (`netdan-blog`) |
+| **API Gateway** | [dan-netrunner/ygdra](https://github.com/dan-netrunner/ygdra) (`https://api.netdan.dev`) | HTTPS edge, 5m cache + ETag, CORS, JWT + private OIDC |
+| **Backend Blog API** | [dan-netrunner/netrunners-api-blog](https://github.com/dan-netrunner/netrunners-api-blog) | Private Go 1.27 microservice on Cloud Run + Firestore (`blog/data/*`) |
 
 ---
 
-## Configuración
+## Configuration
 
-Variables de entorno públicas de compilación (ver [`.env.example`](./.env.example); nunca subas `.env` ni secretos):
+Public build-time environment variables (see [`.env.example`](./.env.example); never commit `.env` or secrets):
 
-| Variable | Descripción |
+| Variable | Description |
 | --- | --- |
-| `PUBLIC_API_BASE_URL` | URL base del gateway del blog (default `https://api.netdan.dev/blog/v1`) |
-| `PUBLIC_FIREBASE_API_KEY` | API key pública de la Web App de Firebase Auth |
-| `PUBLIC_FIREBASE_AUTH_DOMAIN` | Dominio Auth de Firebase (`soul-cloud-tech.firebaseapp.com`) |
-| `PUBLIC_FIREBASE_PROJECT_ID` | ID del proyecto Firebase (`soul-cloud-tech`) |
-| `PUBLIC_FIREBASE_STORAGE_BUCKET` | Bucket de almacenamiento del proyecto |
-| `PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Sender ID de Firebase |
-| `PUBLIC_FIREBASE_APP_ID` | App ID de la Web App del blog |
+| `PUBLIC_API_BASE_URL` | Base URL of the blog gateway (default `https://api.netdan.dev/blog/v1`) |
+| `PUBLIC_FIREBASE_API_KEY` | Public API key of the Firebase Auth web app |
+| `PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase auth domain (`soul-cloud-tech.firebaseapp.com`) |
+| `PUBLIC_FIREBASE_PROJECT_ID` | Firebase project ID (`soul-cloud-tech`) |
+| `PUBLIC_FIREBASE_STORAGE_BUCKET` | Project storage bucket |
+| `PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase sender ID |
+| `PUBLIC_FIREBASE_APP_ID` | App ID of the blog's web app |
 
 ---
 
-## Desarrollo Local, Tests y Despliegue
+## Local Development, Tests and Deployment
 
 ```bash
-# Instalar dependencias y levantar en desarrollo
+# Install dependencies and start the dev server
 npm ci
 cp .env.example .env
 npm run dev
 
-# Compilar y auditar dependencias
+# Build and audit dependencies
 npm run build
 npm audit
 
-# Probar Frontend + blog-api juntos en local (solo 127.0.0.1)
+# Test the frontend + blog-api together locally (127.0.0.1 only)
 docker compose up --build
 
-# Desplegar exclusivamente al sitio multi-site netdan-blog (sin tocar otros sitios del proyecto)
+# Deploy only to the netdan-blog multi-site target (leaving other project sites untouched)
 firebase deploy --only hosting:blog --project soul-cloud-tech
 ```
