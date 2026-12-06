@@ -25,6 +25,9 @@
 	--accent-ink-dark: #04120f;
 	--accent2-dark: #ff4f8b;
 	--accent2-soft-dark: rgb(255 79 139 / 0.15);
+	--kofi-bg-dark: #ff4f8b;
+	--kofi-bg-hover-dark: #ff70a2;
+	--kofi-ink-dark: #16040d;
 	--warn-dark: #eeb92a;
 	--live-dark: #7cc6ba;
 	--danger-dark: #ff4f8b;
@@ -49,8 +52,11 @@
 	--accent-hover-light: #0a786a;
 	--accent-soft-light: rgb(13 148 131 / 0.11);
 	--accent-ink-light: #ffffff;
-	--accent2-light: #e6266b;
-	--accent2-soft-light: rgb(230 38 107 / 0.11);
+	--accent2-light: #c81b5a;
+	--accent2-soft-light: rgb(200 27 90 / 0.11);
+	--kofi-bg-light: #c81b5a;
+	--kofi-bg-hover-light: #a8144a;
+	--kofi-ink-light: #ffffff;
 	--warn-light: #cf960a;
 	--live-light: #0d9483;
 	--danger-light: #e6266b;
@@ -63,6 +69,9 @@
 	--article-surface: var(--article-surface-light);
 	--accent-2: var(--accent2-light);
 	--accent-2-soft: var(--accent2-soft-light);
+	--kofi-bg: var(--kofi-bg-light);
+	--kofi-bg-hover: var(--kofi-bg-hover-light);
+	--kofi-ink: var(--kofi-ink-light);
 	--warn: var(--warn-light);
 
 	@media (prefers-color-scheme: dark) {
@@ -70,6 +79,9 @@
 		--article-surface: var(--article-surface-dark);
 		--accent-2: var(--accent2-dark);
 		--accent-2-soft: var(--accent2-soft-dark);
+		--kofi-bg: var(--kofi-bg-dark);
+		--kofi-bg-hover: var(--kofi-bg-hover-dark);
+		--kofi-ink: var(--kofi-ink-dark);
 		--warn: var(--warn-dark);
 	}
 	&:has(> head > meta[name='color-scheme'][content='dark']) {
@@ -77,6 +89,9 @@
 		--article-surface: var(--article-surface-dark);
 		--accent-2: var(--accent2-dark);
 		--accent-2-soft: var(--accent2-soft-dark);
+		--kofi-bg: var(--kofi-bg-dark);
+		--kofi-bg-hover: var(--kofi-bg-hover-dark);
+		--kofi-ink: var(--kofi-ink-dark);
 		--warn: var(--warn-dark);
 	}
 	&:has(> head > meta[name='color-scheme'][content='light']) {
@@ -84,6 +99,9 @@
 		--article-surface: var(--article-surface-light);
 		--accent-2: var(--accent2-light);
 		--accent-2-soft: var(--accent2-soft-light);
+		--kofi-bg: var(--kofi-bg-light);
+		--kofi-bg-hover: var(--kofi-bg-hover-light);
+		--kofi-ink: var(--kofi-ink-light);
 		--warn: var(--warn-light);
 	}
 	@supports (color: light-dark(white, black)) {
@@ -91,6 +109,9 @@
 		--article-surface: light-dark(var(--article-surface-light), var(--article-surface-dark));
 		--accent-2: light-dark(var(--accent2-light), var(--accent2-dark));
 		--accent-2-soft: light-dark(var(--accent2-soft-light), var(--accent2-soft-dark));
+		--kofi-bg: light-dark(var(--kofi-bg-light), var(--kofi-bg-dark));
+		--kofi-bg-hover: light-dark(var(--kofi-bg-hover-light), var(--kofi-bg-hover-dark));
+		--kofi-ink: light-dark(var(--kofi-ink-light), var(--kofi-ink-dark));
 		--warn: light-dark(var(--warn-light), var(--warn-dark));
 	}
 
@@ -188,15 +209,15 @@ body {
 	color: var(--accent);
 }
 .btn-kofi {
-	background: var(--accent-2);
-	color: #ffffff;
-	border-color: var(--accent-2);
+	background: var(--kofi-bg);
+	color: var(--kofi-ink);
+	border-color: var(--kofi-bg);
 	box-shadow: var(--neon-glow-2);
 }
 .btn-kofi:hover {
-	background: #ff699d;
-	border-color: #ff699d;
-	color: #ffffff;
+	background: var(--kofi-bg-hover);
+	border-color: var(--kofi-bg-hover);
+	color: var(--kofi-ink);
 	box-shadow: 0 10px 30px -8px rgb(255 79 139 / 0.85);
 }
 

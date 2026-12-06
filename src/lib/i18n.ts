@@ -490,15 +490,24 @@ export function applyBilingualArticleState(lang: SiteLang): void {
 	for (const card of document.querySelectorAll<HTMLElement>('[data-bilingual-card]')) {
 		const titleEl = card.querySelector<HTMLElement>('[data-bilingual-title]');
 		const descEl = card.querySelector<HTMLElement>('[data-bilingual-desc]');
+		const moreEl = card.querySelector<HTMLAnchorElement>('[data-i18n="home.readPost"]');
+		let shownTitle = '';
 		if (titleEl) {
 			const enVal = titleEl.dataset.titleEn || titleEl.textContent || '';
 			const esVal = titleEl.dataset.titleEs || '';
-			titleEl.textContent = lang === 'es' && esVal ? esVal : enVal;
+			shownTitle = lang === 'es' && esVal ? esVal : enVal;
+			titleEl.textContent = shownTitle;
 		}
 		if (descEl) {
 			const enVal = descEl.dataset.descEn || descEl.textContent || '';
 			const esVal = descEl.dataset.descEs || '';
 			descEl.textContent = lang === 'es' && esVal ? esVal : enVal;
+		}
+		if (moreEl && shownTitle) {
+			moreEl.setAttribute(
+				'aria-label',
+				lang === 'es' ? `Leer artículo: ${shownTitle}` : `Read post: ${shownTitle}`,
+			);
 		}
 	}
 
@@ -567,7 +576,7 @@ export function applyLanguageToDom(lang: SiteLang): void {
 		toggle.dataset.lang = lang;
 		toggle.setAttribute(
 			'aria-label',
-			lang === 'en' ? 'Switch site interface to Spanish' : 'Cambiar interfaz del sitio a inglés',
+			lang === 'en' ? 'EN / ES — Switch language to Spanish' : 'EN / ES — Cambiar idioma a inglés',
 		);
 		const enChip = toggle.querySelector<HTMLElement>('[data-lang-chip="en"]');
 		const esChip = toggle.querySelector<HTMLElement>('[data-lang-chip="es"]');

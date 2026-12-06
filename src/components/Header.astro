@@ -27,7 +27,7 @@ const isAboutMenuActive =
 	<div class="wrap header-bar">
 		<div class="header-brand">
 			<a href="/" class="brand-icon" aria-label={settings.siteTitle}>
-				<img src={brandIconSrc} alt="" width="34" height="34" data-site-favicon />
+				<img src={brandIconSrc} alt="" width="34" height="34" decoding="async" data-site-favicon />
 			</a>
 			<div class="brand-text">
 				<a href="/" class="brand-title" data-site-title>{settings.siteTitle}</a>
@@ -135,7 +135,7 @@ const isAboutMenuActive =
 				type="button"
 				class="btn btn-outline cmdk-trigger"
 				data-cmdk-trigger
-				aria-label="Search posts and projects (Ctrl+K or Command+K)"
+				title="Search posts and projects (Ctrl+K or ⌘K)"
 			>
 				<svg
 					width="15"
@@ -152,14 +152,15 @@ const isAboutMenuActive =
 					<path d="m21 21-4.3-4.3"></path>
 				</svg>
 				<span class="cmdk-trigger__label" data-i18n="action.search">Search</span>
-				<kbd class="cmdk-kbd">⌘K</kbd>
+				<kbd class="cmdk-kbd" aria-hidden="true">⌘K</kbd>
 			</button>
 			<button
 				type="button"
 				class="btn btn-outline lang-toggle"
 				id="lang-toggle"
 				data-lang="en"
-				aria-label="Switch site interface to Spanish"
+				aria-label="EN / ES — Switch language"
+				title="Switch site interface language"
 			>
 				<span class="lang-toggle__chip is-active" data-lang-chip="en">EN</span>
 				<span class="lang-toggle__sep" aria-hidden="true">/</span>

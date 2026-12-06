@@ -141,7 +141,11 @@ export function applySiteSettingsToDom(settings: SiteSettings): void {
 
 	if (settings.avatarUrl && isSafeExternalUrl(settings.avatarUrl)) {
 		for (const img of document.querySelectorAll<HTMLImageElement>('img[data-site-avatar]')) {
-			img.src = settings.avatarUrl;
+			// Preserve build-time optimized WebP unless admin uploaded a new avatar URL
+			if (img.dataset.buildSrc !== settings.avatarUrl) {
+				img.src = settings.avatarUrl;
+				img.dataset.buildSrc = settings.avatarUrl;
+			}
 		}
 	}
 
