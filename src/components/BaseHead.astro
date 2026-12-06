@@ -121,7 +121,10 @@ const ogImageURL =
 <meta name="twitter:image" content={ogImageURL} />
 <meta name="twitter:image:alt" content={ogImageAlt || title} />
 
-<!-- Google AdSense (verification meta eager; script deferred until interaction/idle) -->
+<!-- Google Analytics 4 & AdSense (deferred until interaction/idle; disabled on admin/noindex) -->
+{
+	!disableAds && !noindex && <script is:inline defer src="/analytics-init.js"></script>
+}
 {
 	!disableAds && (
 		<>
