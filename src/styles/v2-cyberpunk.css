@@ -24,6 +24,15 @@
 	descent-override: 32%;
 	line-gap-override: 0%;
 }
+@font-face {
+	font-family: 'Share Tech Mono Fallback';
+	src: local('Liberation Mono'), local('DejaVu Sans Mono'), local('Menlo'), local('Courier New');
+	font-weight: 400;
+	size-adjust: 84%;
+	ascent-override: 98%;
+	descent-override: 24%;
+	line-gap-override: 0%;
+}
 
 :root {
 	/* Hyper//Opulence (neokitsch) — Dark palette tokens */
@@ -143,7 +152,8 @@
 		sans-serif;
 	--font-prose: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 	--font-serif: var(--font-prose);
-	--font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--font-mono:
+		'Share Tech Mono', 'Share Tech Mono Fallback', ui-monospace, SFMono-Regular, Menlo, monospace;
 
 	--clip-btn: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
 	--clip-panel: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
@@ -235,6 +245,7 @@ body {
 	box-shadow: var(--btn-glow-hover);
 }
 .btn-outline {
+	clip-path: none;
 	background: transparent;
 	border-color: var(--line-strong);
 	color: var(--ink);
@@ -1139,11 +1150,37 @@ body {
 		font-size: 0.82rem;
 	}
 	.article-foot {
-		flex-direction: column;
-		align-items: stretch;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.65rem;
+		align-items: center;
 	}
 	.article-foot .btn {
+		width: auto;
+		justify-content: center;
+	}
+	.reactions-bar {
+		display: grid;
+		gap: 0.7rem;
+	}
+	.reactions-bar__buttons {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		width: 100%;
+		gap: 0.5rem;
+	}
+	.reaction-btn {
+		justify-content: center;
+		min-height: 40px;
+	}
+	.comment-form__foot .btn {
+		width: 100%;
+		justify-content: center;
+		min-height: 44px;
+	}
+	.header-actions .btn,
+	.lang-switch {
+		min-height: 36px;
 	}
 }
 
@@ -1201,6 +1238,11 @@ body {
 	letter-spacing: 0.1em;
 	color: var(--accent);
 	font-weight: 600;
+}
+@media (max-width: 640px) {
+	.home-masthead__tagline {
+		flex-basis: 100%;
+	}
 }
 .home-masthead__desc {
 	margin: 0.4rem 0 0;
@@ -1778,11 +1820,15 @@ body {
 }
 .article-lang-switch--rail {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-content: stretch;
+	align-items: stretch;
 	gap: 0.55rem;
 	margin: 0;
 	padding: 0.9rem 1rem;
 	border: 1px solid var(--line-strong);
 	background: var(--surface);
+	clip-path: none;
 }
 .article-lang-switch--rail[hidden] {
 	display: none;
@@ -1798,21 +1844,26 @@ body {
 .article-lang-switch--rail .article-lang-switch__btns {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
+	width: 100%;
 	gap: 0.45rem;
 }
 .article-lang-switch--rail .tag-filter-pill {
 	justify-content: center;
 	width: 100%;
-	padding: 0.38rem 0.5rem;
+	padding: 0.42rem 0.5rem;
 	font-size: 0.74rem;
 }
 .share-bar--rail {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-content: stretch;
+	align-items: stretch;
 	gap: 0.65rem;
 	margin: 0;
 	padding: 0.95rem 1rem;
 	border: 1px solid var(--line-strong);
 	background: var(--surface);
+	clip-path: none;
 }
 .share-bar--rail .share-bar__label {
 	font-size: 0.74rem;
@@ -1821,12 +1872,13 @@ body {
 .share-bar--rail .share-bar__actions {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
+	width: 100%;
 	gap: 0.45rem;
 }
 .share-bar--rail .share-bar__btn {
 	justify-content: center;
 	width: 100%;
-	padding: 0.4rem 0.55rem;
+	padding: 0.45rem 0.55rem;
 	font-size: 0.74rem;
 }
 .share-bar--rail .share-bar__btn[data-share-copy] {
@@ -1835,12 +1887,13 @@ body {
 
 .support-card--rail {
 	display: grid;
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.75rem;
 	margin: 0;
 	padding: 1rem;
 	border: 1px solid var(--line-strong);
 	background: var(--surface);
+	clip-path: none;
 }
 .support-card--rail .support-card__body {
 	display: grid;
@@ -1877,6 +1930,56 @@ body {
 	white-space: nowrap;
 	padding: 0.45rem 0.65rem;
 	font-size: 0.74rem;
+}
+
+@media (max-width: 1080px) {
+	/* Standard blog mobile reading flow (zero duplicate DOM):
+	   1. Language switcher -> 2. Article -> 3. Share -> 4. Author -> 5. Ko-fi -> 6. Reactions & Comments */
+	.article-layout {
+		gap: 1.15rem;
+	}
+	.article-column,
+	.article-rail {
+		display: contents;
+	}
+	.article-lang-switch--rail {
+		order: 1;
+	}
+	.article-wrap--main:not(.article-wrap--comments) {
+		order: 2;
+	}
+	.share-bar--rail {
+		order: 3;
+	}
+	.author-byline--rail {
+		order: 4;
+	}
+	.support-card--rail {
+		order: 5;
+	}
+	.article-wrap--comments {
+		order: 6;
+	}
+	.article-rail .toc-card,
+	.article-rail .toc-actions {
+		display: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.footer-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem 1.25rem;
+	}
+	.footer-brand {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 768px), (hover: none) {
+	.prose .heading-anchor {
+		display: none;
+	}
 }
 
 /* ---- Related Posts ---- */

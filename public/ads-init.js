@@ -16,16 +16,8 @@
 		document.head.appendChild(s);
 	}
 
-	const events = ['scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove'];
+	const events = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
 	for (const evt of events) {
 		window.addEventListener(evt, loadAds, { once: true, passive: true });
 	}
-
-	window.addEventListener(
-		'load',
-		() => {
-			window.setTimeout(loadAds, 6000);
-		},
-		{ once: true },
-	);
 })();
