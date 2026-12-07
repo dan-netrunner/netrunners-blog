@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { SectionName } from '../consts';
-import { isSafeCoverImageUrl, isValidSlug } from './markdown';
+import { isSafeCoverImageUrl, isValidSlug } from './url-safety';
 
 function sanitizeBuildHtml(html?: string): string {
 	if (!html) return '';

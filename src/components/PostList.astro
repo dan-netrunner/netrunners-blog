@@ -128,7 +128,7 @@ const existingSlugs = posts.map((p) => p.slug);
 
 <script>
 	import { fetchPublishedPosts, type BlogPostSummary } from '../lib/api';
-	import { isSafeCoverImageUrl } from '../lib/markdown';
+	import { isSafeCoverImageUrl } from '../lib/url-safety';
 
 	function buildPostCard(post: BlogPostSummary, preRenderedSlugs: Set<string>): HTMLElement {
 		const postUrl = preRenderedSlugs.has(post.slug)
@@ -360,5 +360,12 @@ const existingSlugs = posts.map((p) => p.slug);
 		}
 	}
 
-	void hydrateFeeds();
+	const runHydrateFeeds = () => {
+		void hydrateFeeds();
+	};
+	if (typeof window.requestIdleCallback === 'function') {
+		window.requestIdleCallback(runHydrateFeeds, { timeout: 2000 });
+	} else {
+		window.setTimeout(runHydrateFeeds, 1200);
+	}
 </script>

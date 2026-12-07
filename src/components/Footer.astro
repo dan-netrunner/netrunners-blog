@@ -1,6 +1,6 @@
 ---
 import { getBuildSiteSettings } from '../lib/build-settings';
-import { isSafeExternalUrl } from '../lib/markdown';
+import { isSafeExternalUrl } from '../lib/url-safety';
 
 const settings = await getBuildSiteSettings();
 const sections = settings.sections ?? [];

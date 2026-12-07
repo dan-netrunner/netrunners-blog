@@ -1007,6 +1007,11 @@ body {
 	overflow-x: auto;
 }
 
+.lang-switch {
+	min-width: 84px;
+	justify-content: center;
+}
+
 @media (max-width: 768px) {
 	.site-main {
 		padding: 1.25rem 0 3.25rem;
@@ -1181,6 +1186,10 @@ body {
 	.header-actions .btn,
 	.lang-switch {
 		min-height: 36px;
+	}
+	.lang-switch {
+		min-width: 82px;
+		justify-content: center;
 	}
 }
 

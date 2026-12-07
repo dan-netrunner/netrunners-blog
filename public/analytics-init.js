@@ -22,24 +22,24 @@
 		for (const evt of triggerEvents) {
 			window.removeEventListener(evt, loadGtag);
 		}
+		document.removeEventListener('visibilitychange', onVisibilityChange);
 		const s = document.createElement('script');
 		s.async = true;
 		s.src = GTAG_SRC;
 		document.head.appendChild(s);
 	}
 
-	const triggerEvents = ['scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove'];
+	function onVisibilityChange() {
+		if (document.visibilityState === 'hidden') loadGtag();
+	}
+
+	// Defer GTM download/evaluation until real user interaction or tab hide
+	// so initial FCP/LCP/TBT remain completely unblocked.
+	const triggerEvents = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
 	for (const evt of triggerEvents) {
 		window.addEventListener(evt, loadGtag, { once: true, passive: true });
 	}
-
-	window.addEventListener(
-		'load',
-		() => {
-			window.setTimeout(loadGtag, 5500);
-		},
-		{ once: true },
-	);
+	document.addEventListener('visibilitychange', onVisibilityChange, { passive: true });
 
 	// Lightweight delegated editorial events (queued in dataLayer until gtag.js flushes)
 	document.addEventListener(

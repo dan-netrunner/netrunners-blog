@@ -505,12 +505,7 @@ const coverIsGcs =
 	import { initArticleToc } from '../../lib/article-toc';
 	import { enhanceArticleProse } from '../../lib/code-enhance';
 	import { applyBilingualArticleState, getSavedLang } from '../../lib/i18n';
-	import {
-		estimateReadingMinutes,
-		isSafeCoverImageUrl,
-		renderMarkdownSafe,
-		sanitizeRenderedHtml,
-	} from '../../lib/markdown';
+	import { estimateReadingMinutes, isSafeCoverImageUrl } from '../../lib/url-safety';
 
 	async function syncLiveEdits() {
 		const article = document.querySelector<HTMLElement>('[data-live-post-slug]');
@@ -594,6 +589,7 @@ const coverIsGcs =
 				}
 				coverImg.alt = live.coverAlt || live.title;
 			}
+			const { renderMarkdownSafe, sanitizeRenderedHtml } = await import('../../lib/markdown');
 			const proseEl = document.getElementById('post-prose');
 			if (proseEl) {
 				proseEl.innerHTML = live.html

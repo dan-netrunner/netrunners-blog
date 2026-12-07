@@ -85,11 +85,18 @@
 	} from '../lib/api';
 	import { hydrateSiteSettings } from '../lib/hydrate-settings';
 	import { initI18n, normalizeLang, translateKnownCopy } from '../lib/i18n';
-	import { isSafeExternalUrl } from '../lib/markdown';
+	import { isSafeExternalUrl } from '../lib/url-safety';
 
 	// Hydrate live Site Settings & initialize EN/ES UI toggle on every page
 	initI18n();
-	void hydrateSiteSettings();
+	const runHydrateSettings = () => {
+		void hydrateSiteSettings();
+	};
+	if (typeof window.requestIdleCallback === 'function') {
+		window.requestIdleCallback(runHydrateSettings, { timeout: 2000 });
+	} else {
+		window.setTimeout(runHydrateSettings, 1200);
+	}
 
 	// Accessible Header dropdown coordination (single open menu, click-outside & Esc close)
 	const navDropdowns = Array.from(

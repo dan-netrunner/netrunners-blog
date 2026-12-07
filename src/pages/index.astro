@@ -441,7 +441,7 @@ const homeSeoTitle = `${settings.siteTitle} — ${settings.siteTagline} | DevOps
 <script>
 	import type { BlogPostSummary } from '../lib/api';
 	import { applyBilingualArticleState, getSavedLang } from '../lib/i18n';
-	import { isSafeCoverImageUrl } from '../lib/markdown';
+	import { isSafeCoverImageUrl } from '../lib/url-safety';
 
 	function applyHeroFromPosts(remotePosts: BlogPostSummary[]) {
 		if (!remotePosts || remotePosts.length === 0) return;
