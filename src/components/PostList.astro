@@ -141,6 +141,7 @@ const existingSlugs = posts.map((p) => p.slug);
 					year: 'numeric',
 					month: 'short',
 					day: 'numeric',
+					timeZone: 'UTC',
 				});
 
 		const tags = (post.tags || []).slice(0, 6);

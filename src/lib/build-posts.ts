@@ -33,6 +33,8 @@ export interface BuildPost {
 	readingMinutes: number;
 	authorName: string;
 	authorHandle: string;
+	content?: string;
+	contentEs?: string;
 	html?: string;
 	htmlEs?: string;
 	source: 'api' | 'local';
@@ -207,6 +209,8 @@ export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
 				readingMinutes?: number;
 				authorName?: string;
 				authorHandle?: string;
+				content?: string;
+				contentEs?: string;
 				html?: string;
 				htmlEs?: string;
 			};
@@ -234,6 +238,8 @@ export function getBuildPostDetail(slug: string): Promise<BuildPost | null> {
 				readingMinutes: p.readingMinutes || 1,
 				authorName: p.authorName || 'Netrunner Dan',
 				authorHandle: p.authorHandle || '@netrunnerdan',
+				content: p.content?.trim() || undefined,
+				contentEs: p.contentEs?.trim() || undefined,
 				html: sanitizeBuildHtml(p.html),
 				htmlEs: sanitizeBuildHtml(p.htmlEs),
 				source: 'api' as const,
