@@ -934,7 +934,7 @@ import { AUTHOR_NAME } from '../lib/author';
 
 <script>
 	import { onAuthStateChanged, signInWithPopup, signOut, type User } from '@firebase/auth';
-	import type { SectionName } from '../consts';
+	import { SITE_TITLE, type SectionName } from '../consts';
 	import {
 		ApiError,
 		createAdminPost,
@@ -975,6 +975,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		renderMarkdownSafe,
 		slugify,
 	} from '../lib/markdown';
+	import { applyPostDraftToEditor, updateSeoMetersDom } from '../lib/admin-editor-core';
 	import { createRichPostEditor, type RichPostEditorController } from '../lib/rich-editor';
 
 	const AUTOSAVE_PREFIX = 'netdan_cms_draft_v1:';
@@ -1433,21 +1434,15 @@ import { AUTHOR_NAME } from '../lib/author';
 	}
 
 	function updateSeoMeters() {
-		const rawTitle = inpTitle.value.trim();
-		const fullTitleLen = rawTitle ? rawTitle.length + ` — ${SITE_TITLE}`.length : 0;
-		const descLen = inpDesc.value.trim().length;
-
-		if (elSeoMeterTitle) {
-			const state =
-				fullTitleLen === 0 ? '' : fullTitleLen >= 45 && fullTitleLen <= 62 ? 'is-ok' : 'is-warn';
-			elSeoMeterTitle.className = `seo-meter${state ? ` ${state}` : ''}`;
-			elSeoMeterTitle.textContent = `SEO Title: ${fullTitleLen} chars (ideal 50–60)`;
-		}
-		if (elSeoMeterDesc) {
-			const state = descLen === 0 ? '' : descLen >= 120 && descLen <= 160 ? 'is-ok' : 'is-warn';
-			elSeoMeterDesc.className = `seo-meter${state ? ` ${state}` : ''}`;
-			elSeoMeterDesc.textContent = `Meta Desc: ${descLen} chars (ideal 120–155 · social ≤125)`;
-		}
+		updateSeoMetersDom(
+			{
+				titleInput: inpTitle,
+				descInput: inpDesc,
+				titleMeter: elSeoMeterTitle,
+				descMeter: elSeoMeterDesc,
+			},
+			SITE_TITLE,
+		);
 	}
 
 	function syncActiveBufferFromInputs() {
@@ -1463,27 +1458,20 @@ import { AUTHOR_NAME } from '../lib/author';
 
 	function loadInputsFromActiveBuffer() {
 		const source = activeEditorLang === 'es' ? esDraft : enDraft;
-		inpTitle.value = source.title;
-		inpDesc.value = source.description;
-		inpContent.value = source.content;
-		inpTitle.placeholder =
-			activeEditorLang === 'es' ? 'Título del artículo (Español)...' : 'Post title (English)...';
-		inpDesc.placeholder =
-			activeEditorLang === 'es'
-				? 'Resumen corto o subtítulo (Español)...'
-				: 'Add a crisp subtitle or summary (English)...';
-		const bodyPlaceholder =
-			activeEditorLang === 'es'
-				? 'Escribe la versión en español... (el formato se aplica en vivo)'
-				: 'Write your article... (bold, headings, lists and code format live)';
-		inpContent.placeholder =
-			activeEditorLang === 'es'
-				? 'Escribe la versión en español en Markdown...'
-				: 'Write your article in Markdown...';
-		updateSeoMeters();
 		const ed = ensureRichEditor();
-		ed.setPlaceholder(bodyPlaceholder);
-		ed.setMarkdown(source.content);
+		applyPostDraftToEditor(
+			{
+				titleInput: inpTitle,
+				descInput: inpDesc,
+				contentInput: inpContent,
+				titleMeter: elSeoMeterTitle,
+				descMeter: elSeoMeterDesc,
+			},
+			source,
+			activeEditorLang,
+			ed,
+			SITE_TITLE,
+		);
 		updateWordCount();
 		updateLangTabDots();
 	}

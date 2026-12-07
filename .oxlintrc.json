@@ -5,6 +5,12 @@
 		"correctness": "error",
 		"suspicious": "warn"
 	},
+	"rules": {
+		"no-undef": "error"
+	},
+	"globals": {
+		"Astro": "readonly"
+	},
 	"env": {
 		"browser": true,
 		"es2024": true,
