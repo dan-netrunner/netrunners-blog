@@ -1938,26 +1938,26 @@ body {
 	.article-layout {
 		gap: 1.15rem;
 	}
-	.article-column,
-	.article-rail {
+	.article-layout > .article-column,
+	.article-layout > .article-rail {
 		display: contents;
 	}
-	.article-lang-switch--rail {
+	.article-layout .article-lang-switch--rail {
 		order: 1;
 	}
-	.article-wrap--main:not(.article-wrap--comments) {
+	.article-layout .article-wrap--main:not(.article-wrap--comments) {
 		order: 2;
 	}
-	.share-bar--rail {
+	.article-layout .share-bar--rail {
 		order: 3;
 	}
-	.author-byline--rail {
+	.article-layout .author-byline--rail {
 		order: 4;
 	}
-	.support-card--rail {
+	.article-layout .support-card--rail {
 		order: 5;
 	}
-	.article-wrap--comments {
+	.article-layout .article-wrap--comments {
 		order: 6;
 	}
 	.article-rail .toc-card,
