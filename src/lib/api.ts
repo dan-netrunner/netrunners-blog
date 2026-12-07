@@ -162,6 +162,60 @@ export interface AdminNewsletterResponse {
 	total: number;
 }
 
+export type ReactionKey = 'like' | 'fire' | 'rocket' | 'insightful';
+
+export interface PostReactionsResponse {
+	postSlug: string;
+	counts: Record<ReactionKey, number>;
+	total: number;
+	updatedAt?: string;
+}
+
+export interface PublicComment {
+	id: string;
+	postSlug: string;
+	parentId?: string;
+	authorName: string;
+	isAuthor: boolean;
+	body: string;
+	createdAt: string;
+}
+
+export interface PublicCommentsResponse {
+	postSlug: string;
+	comments: PublicComment[];
+	total: number;
+}
+
+export interface AdminComment {
+	id: string;
+	postSlug: string;
+	parentId?: string;
+	authorName: string;
+	authorEmail?: string;
+	isAuthor: boolean;
+	body: string;
+	status: 'pending' | 'approved' | string;
+	createdAt: string;
+	approvedAt?: string;
+}
+
+export interface AdminCommentsResponse {
+	comments: AdminComment[];
+	total: number;
+	pendingCount: number;
+	approvedCount: number;
+}
+
+export interface CreateCommentPayload {
+	authorName: string;
+	authorEmail?: string;
+	body: string;
+	parentId?: string;
+	website?: string;
+	elapsedMs: number;
+}
+
 export interface UpsertPostPayload {
 	slug?: string;
 	title: string;
@@ -489,6 +543,72 @@ export async function deleteAdminNewsletter(
 			token,
 		},
 	);
+}
+
+export async function fetchPostReactions(slug: string): Promise<PostReactionsResponse> {
+	return requestJson<PostReactionsResponse>(`/reactions/${encodeURIComponent(slug)}`);
+}
+
+export async function togglePostReaction(
+	slug: string,
+	reaction: ReactionKey,
+	delta: 1 | -1,
+): Promise<PostReactionsResponse> {
+	return requestJson<PostReactionsResponse>(`/reactions/${encodeURIComponent(slug)}`, {
+		method: 'POST',
+		body: { reaction, delta },
+	});
+}
+
+export async function fetchPostComments(slug: string): Promise<PublicCommentsResponse> {
+	return requestJson<PublicCommentsResponse>(`/comments/${encodeURIComponent(slug)}`);
+}
+
+export async function submitPostComment(
+	slug: string,
+	payload: CreateCommentPayload,
+): Promise<{ id?: string; status: string; message: string }> {
+	return requestJson<{ id?: string; status: string; message: string }>(
+		`/comments/${encodeURIComponent(slug)}`,
+		{
+			method: 'POST',
+			body: payload,
+		},
+	);
+}
+
+export async function fetchAdminComments(
+	token: string,
+	status: 'all' | 'pending' | 'approved' = 'all',
+): Promise<AdminCommentsResponse> {
+	const qs = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
+	return requestJson<AdminCommentsResponse>(`/admin/comments${qs}`, { token });
+}
+
+export async function approveAdminComment(token: string, id: string): Promise<AdminComment> {
+	return requestJson<AdminComment>(`/admin/comments/${encodeURIComponent(id)}/approve`, {
+		method: 'POST',
+		token,
+	});
+}
+
+export async function replyAdminComment(
+	token: string,
+	id: string,
+	body: string,
+): Promise<AdminComment> {
+	return requestJson<AdminComment>(`/admin/comments/${encodeURIComponent(id)}/reply`, {
+		method: 'POST',
+		token,
+		body: { body },
+	});
+}
+
+export async function deleteAdminComment(token: string, id: string): Promise<{ deleted: string }> {
+	return requestJson<{ deleted: string }>(`/admin/comments/${encodeURIComponent(id)}`, {
+		method: 'DELETE',
+		token,
+	});
 }
 
 export async function uploadAdminMedia(

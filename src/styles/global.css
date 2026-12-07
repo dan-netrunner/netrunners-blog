@@ -291,7 +291,7 @@ a {
 }
 
 .wrap {
-	width: min(1260px, 100% - 2.5rem);
+	width: min(1360px, 100% - 2.5rem);
 	margin-inline: auto;
 }
 
@@ -1324,15 +1324,15 @@ a.card-link:focus-visible {
 
 /* ---- article (Full-Width Desktop Reading Panel + Sticky Outline Rail) ---- */
 .article-wrap {
-	width: min(1260px, 100% - 2.5rem);
+	width: min(1360px, 100% - 2.5rem);
 	margin-inline: auto;
 }
 
 .article-layout {
-	width: min(1260px, 100% - 2.5rem);
+	width: min(1360px, 100% - 2.5rem);
 	margin-inline: auto;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 270px;
+	grid-template-columns: minmax(0, 1fr) 300px;
 	gap: 2.25rem;
 	align-items: start;
 }

@@ -1,7 +1,8 @@
 ---
-import AuthorBioCard from '../components/AuthorBioCard.astro';
+import ArticleEngagement from '../components/ArticleEngagement.astro';
 import AuthorByline from '../components/AuthorByline.astro';
 import NewsletterBox from '../components/NewsletterBox.astro';
+import ShareBar from '../components/ShareBar.astro';
 import SupportCard from '../components/SupportCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -18,133 +19,136 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 		<div class="reading-progress__fill" id="reading-progress-bar"></div>
 	</div>
 	<div class="article-layout">
-		<article
-			class="article-wrap article-wrap--main"
-			id="dyn-post-root"
-			data-bilingual-article="true"
-			data-post-lang="en"
-			data-has-es="false"
-		>
-			<div id="dyn-loading" class="post-loading-skeleton" aria-live="polite">
-				<p class="admin-muted" data-i18n="article.loading">
-					Loading post...
-				</p>
-			</div>
+		<div class="article-column">
+			<article
+				class="article-wrap article-wrap--main"
+				id="dyn-post-root"
+				data-bilingual-article="true"
+				data-post-lang="en"
+				data-has-es="false"
+			>
+				<div id="dyn-loading" class="post-loading-skeleton" aria-live="polite">
+					<p class="admin-muted" data-i18n="article.loading">
+						Loading post...
+					</p>
+				</div>
 
-			<div id="dyn-not-found" class="empty-box" hidden>
-				<p class="empty-box__title" data-i18n="article.notFoundTitle">
-					Post not found
-				</p>
-				<p class="empty-box__desc" data-lang-block="en">
-					This post does not exist or has not been published yet.{' '}
-					<a href="/blog">Return to archive</a>.
-				</p>
-				<p class="empty-box__desc" data-lang-block="es" hidden>
-					Este artículo no existe o aún no ha sido publicado. <a href="/blog">Volver al archivo</a>.
-				</p>
-			</div>
+				<div id="dyn-not-found" class="empty-box" hidden>
+					<p class="empty-box__title" data-i18n="article.notFoundTitle">
+						Post not found
+					</p>
+					<p class="empty-box__desc" data-lang-block="en">
+						This post does not exist or has not been published yet.{' '}
+						<a href="/blog">Return to archive</a>.
+					</p>
+					<p class="empty-box__desc" data-lang-block="es" hidden>
+						Este artículo no existe o aún no ha sido publicado.{' '}
+						<a href="/blog">Volver al archivo</a>.
+					</p>
+				</div>
 
-			<div id="dyn-article" hidden>
-				<header class="article-head">
-					<div class="post-card__meta">
-						<a id="dyn-section" class="pill pill--accent" href="/blog"></a>
-						<span id="dyn-lang" class="pill pill--mono pill--lang">
-							EN
-						</span>
-						<span>&middot;</span>
-						<time id="dyn-date"></time>
-						<span>&middot;</span>
-						<span id="dyn-read-time"></span>
-					</div>
-					<h1 id="dyn-title" class="article-title" data-article-title></h1>
-					<p id="dyn-desc" class="article-subtitle" data-article-desc></p>
-					<AuthorByline />
-					<div id="dyn-tags" class="tag-row" aria-label="Tags"></div>
-
-					<div id="dyn-inline-bilingual" class="article-lang-switch" hidden>
-						<span class="article-lang-switch__label" data-i18n="article.inlineSwitch">
-							Available in English &amp; Español:
-						</span>
-						<div class="article-lang-switch__btns" role="group" aria-label="Article language">
-							<button
-								type="button"
-								class="tag-filter-pill"
-								data-article-lang-btn="en"
-								aria-pressed="true"
-							>
-								English (EN)
-							</button>
-							<button
-								type="button"
-								class="tag-filter-pill"
-								data-article-lang-btn="es"
-								aria-pressed="false"
-							>
-								Español (ES)
-							</button>
+				<div id="dyn-article" hidden>
+					<header class="article-head">
+						<div class="post-card__meta">
+							<a id="dyn-section" class="pill pill--accent" href="/blog"></a>
+							<span id="dyn-lang" class="pill pill--mono pill--lang">
+								EN
+							</span>
+							<span>&middot;</span>
+							<time id="dyn-date"></time>
+							<span>&middot;</span>
+							<span id="dyn-read-time"></span>
 						</div>
-					</div>
+						<h1 id="dyn-title" class="article-title" data-article-title></h1>
+						<p id="dyn-desc" class="article-subtitle" data-article-desc></p>
+						<div id="dyn-tags" class="tag-row" aria-label="Tags"></div>
 
-					<div id="dyn-translation-banner" class="translation-banner" hidden>
-						<span id="dyn-translation-lang" class="pill pill--mono pill--lang">
-							ES
-						</span>
-						<a id="dyn-translation-link" href="#">
-							Leer este artículo en Español &rarr;
+						<div id="dyn-translation-banner" class="translation-banner" hidden>
+							<span id="dyn-translation-lang" class="pill pill--mono pill--lang">
+								ES
+							</span>
+							<a id="dyn-translation-link" href="#">
+								Leer este artículo en Español &rarr;
+							</a>
+						</div>
+
+						<div id="article-translate-fallback" class="other-lang-banner" hidden>
+							<span id="article-translate-fallback-msg">
+								Este artículo aún está redactado solo en inglés.
+							</span>
+							<a
+								id="article-translate-fallback-link"
+								href="#"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								Traducir al español con Google Translate &#8599;
+							</a>
+						</div>
+
+						<div id="other-lang-banner" class="other-lang-banner" hidden>
+							<span>
+								Reading in <strong id="other-lang-name">another language</strong>?
+							</span>
+							<a id="other-lang-translate-link" href="#" target="_blank" rel="noopener noreferrer">
+								Translate this article &#8599;
+							</a>
+						</div>
+					</header>
+
+					<nav id="dyn-series-box" class="series-box" hidden></nav>
+
+					<figure id="dyn-cover-wrap" class="article-hero" hidden>
+						<img id="dyn-cover" alt="" loading="eager" />
+					</figure>
+
+					<div id="dyn-body" class="prose" data-prose-lang="en"></div>
+					<div id="dyn-body-es" class="prose" data-prose-lang="es" hidden></div>
+
+					<nav id="dyn-series-pager" class="series-pager" hidden></nav>
+
+					<hr class="article-end-divider" />
+					<NewsletterBox source="article" compact={true} />
+
+					<footer class="article-foot">
+						<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">
+							&larr; Back to archive
 						</a>
-					</div>
-
-					<div id="article-translate-fallback" class="other-lang-banner" hidden>
-						<span id="article-translate-fallback-msg">
-							Este artículo aún está redactado solo en inglés.
-						</span>
-						<a
-							id="article-translate-fallback-link"
-							href="#"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Traducir al español con Google Translate &#8599;
+						<a class="btn btn-ghost" href="#main" data-i18n="article.top">
+							Top &uarr;
 						</a>
-					</div>
+					</footer>
+				</div>
+			</article>
 
-					<div id="other-lang-banner" class="other-lang-banner" hidden>
-						<span>
-							Reading in <strong id="other-lang-name">another language</strong>?
-						</span>
-						<a id="other-lang-translate-link" href="#" target="_blank" rel="noopener noreferrer">
-							Translate this article &#8599;
-						</a>
-					</div>
-				</header>
-
-				<nav id="dyn-series-box" class="series-box" hidden></nav>
-
-				<figure id="dyn-cover-wrap" class="article-hero" hidden>
-					<img id="dyn-cover" alt="" loading="eager" />
-				</figure>
-
-				<div id="dyn-body" class="prose" data-prose-lang="en"></div>
-				<div id="dyn-body-es" class="prose" data-prose-lang="es" hidden></div>
-
-				<nav id="dyn-series-pager" class="series-pager" hidden></nav>
-
-				<NewsletterBox source="article" compact={true} />
-				<SupportCard />
-				<AuthorBioCard />
-
-				<footer class="article-foot">
-					<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">
-						&larr; Back to archive
-					</a>
-					<a class="btn btn-ghost" href="#main" data-i18n="article.top">
-						Top &uarr;
-					</a>
-				</footer>
-			</div>
-		</article>
+			<ArticleEngagement />
+		</div>
 
 		<aside class="article-rail" aria-label="Article outline">
+			<AuthorByline rail={true} />
+			<div id="dyn-inline-bilingual" class="article-lang-switch article-lang-switch--rail" hidden>
+				<span class="article-lang-switch__label" data-i18n="article.inlineSwitch">
+					Available in English &amp; Español:
+				</span>
+				<div class="article-lang-switch__btns" role="group" aria-label="Article language">
+					<button
+						type="button"
+						class="tag-filter-pill"
+						data-article-lang-btn="en"
+						aria-pressed="true"
+					>
+						English (EN)
+					</button>
+					<button
+						type="button"
+						class="tag-filter-pill"
+						data-article-lang-btn="es"
+						aria-pressed="false"
+					>
+						Español (ES)
+					</button>
+				</div>
+			</div>
 			<nav id="article-toc-nav" class="toc-card" aria-label="Table of contents" hidden>
 				<div class="toc-card__head">
 					<p class="toc-card__title" data-i18n="toc.title">
@@ -156,19 +160,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 				</div>
 				<ul id="article-toc-list" class="toc-list"></ul>
 			</nav>
-			<div class="toc-actions">
-				<button
-					type="button"
-					id="article-copy-link"
-					class="btn btn-outline btn-sm btn-block"
-					data-i18n="toc.copyLink"
-				>
-					Copy link
-				</button>
-				<a class="btn btn-ghost btn-sm btn-block" href="/blog" data-i18n="article.backArchive">
+			<ShareBar title={SITE_TITLE} url="" compact={true} />
+			<SupportCard rail={true} />
+			<div class="toc-actions toc-actions--row">
+				<a class="btn btn-outline btn-sm" href="/blog" data-i18n="article.backArchive">
 					&larr; Back to archive
 				</a>
-				<a class="btn btn-ghost btn-sm btn-block" href="#main" data-i18n="article.top">
+				<a class="btn btn-outline btn-sm" href="#main" data-i18n="article.top">
 					Top &uarr;
 				</a>
 			</div>
@@ -179,6 +177,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <script>
 	import { SECTIONS, SITE_TITLE } from '../consts';
 	import { fetchPublishedPostBySlug, fetchPublishedPosts } from '../lib/api';
+	import { initArticleEngagement } from '../lib/article-engagement';
 	import { initArticleToc } from '../lib/article-toc';
 	import { enhanceArticleProse } from '../lib/code-enhance';
 	import { applyBilingualArticleState, getSavedLang } from '../lib/i18n';
@@ -407,6 +406,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 			applyBilingualArticleState(getSavedLang());
 			enhanceArticleProse();
+			initArticleEngagement(post.slug);
+			const postUrl = new URL(`/blog/${post.slug}/`, window.location.origin).toString();
+			const shareX = document.querySelector<HTMLAnchorElement>('[data-share-x]');
+			if (shareX) {
+				shareX.href = `https://x.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(postUrl)}`;
+			}
+			const shareLi = document.querySelector<HTMLAnchorElement>('[data-share-li]');
+			if (shareLi) {
+				shareLi.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`;
+			}
+			const shareCopy = document.querySelector<HTMLButtonElement>('[data-share-copy]');
+			if (shareCopy) {
+				shareCopy.dataset.shareUrl = postUrl;
+			}
 			elArticle.hidden = false;
 			document.dispatchEvent(new CustomEvent('article-content-updated'));
 		} catch {

@@ -56,6 +56,12 @@ import { AUTHOR_NAME } from '../lib/author';
 						<button id="nav-posts" type="button" class="filter-tab" aria-current="page">
 							Posts
 						</button>
+						<button id="nav-comments" type="button" class="filter-tab">
+							Comments
+							<span id="nav-comments-badge" class="admin-tab-badge" hidden>
+								0
+							</span>
+						</button>
 						<button id="nav-settings" type="button" class="filter-tab">
 							Site Settings
 						</button>
@@ -474,6 +480,42 @@ import { AUTHOR_NAME } from '../lib/author';
 						<div id="settings-projects-list" class="admin-projects-list"></div>
 					</section>
 				</form>
+			</div>
+
+			<!-- Comments Moderation -->
+			<div id="view-comments" class="admin-supporters-panel" hidden>
+				<div class="admin-supporters-head">
+					<div>
+						<h2>Comments Moderation</h2>
+						<p class="admin-muted">
+							Approve reader comments, reply as verified author, or delete spam. Private emails are
+							visible only here.
+						</p>
+					</div>
+					<div class="editor-actions">
+						<div class="filter-tabs" role="tablist" aria-label="Filter comments">
+							<button
+								id="comments-filter-pending"
+								type="button"
+								class="filter-tab"
+								aria-current="page"
+							>
+								Pending
+							</button>
+							<button id="comments-filter-approved" type="button" class="filter-tab">
+								Approved
+							</button>
+							<button id="comments-filter-all" type="button" class="filter-tab">
+								All
+							</button>
+						</div>
+						<button id="btn-refresh-comments" type="button" class="btn btn-outline">
+							Refresh
+						</button>
+					</div>
+				</div>
+				<div id="comments-totals" class="admin-supporters-totals"></div>
+				<div id="admin-comments-list" class="admin-supporters-list"></div>
 			</div>
 
 			<!-- Newsletter Subscribers -->
@@ -937,18 +979,23 @@ import { AUTHOR_NAME } from '../lib/author';
 	import { SITE_TITLE, type SectionName } from '../consts';
 	import {
 		ApiError,
+		approveAdminComment,
 		createAdminPost,
+		deleteAdminComment,
 		deleteAdminNewsletter,
 		deleteAdminPost,
+		fetchAdminComments,
 		fetchAdminMe,
 		fetchAdminNewsletter,
 		fetchAdminPostBySlug,
 		fetchAdminPosts,
 		fetchAdminSettings,
 		fetchAdminSupporters,
+		replyAdminComment,
 		updateAdminPost,
 		updateAdminSettings,
 		uploadAdminMedia,
+		type AdminComment,
 		type AdminSupporter,
 		type BlogPostDetail,
 		type BlogPostSummary,
@@ -1065,13 +1112,21 @@ import { AUTHOR_NAME } from '../lib/author';
 	const langDotEs = document.getElementById('lang-dot-es')!;
 
 	const navPosts = document.getElementById('nav-posts')!;
+	const navComments = document.getElementById('nav-comments')!;
+	const navCommentsBadge = document.getElementById('nav-comments-badge')!;
 	const navSettings = document.getElementById('nav-settings')!;
 	const navNewsletter = document.getElementById('nav-newsletter')!;
 	const navSupporters = document.getElementById('nav-supporters')!;
 	const viewPosts = document.getElementById('view-posts')!;
+	const viewComments = document.getElementById('view-comments')!;
 	const viewSettings = document.getElementById('view-settings')!;
 	const viewNewsletter = document.getElementById('view-newsletter')!;
 	const viewSupporters = document.getElementById('view-supporters')!;
+	const elCommentsTotals = document.getElementById('comments-totals')!;
+	const elCommentsList = document.getElementById('admin-comments-list')!;
+	const btnCommentsFilterPending = document.getElementById('comments-filter-pending')!;
+	const btnCommentsFilterApproved = document.getElementById('comments-filter-approved')!;
+	const btnCommentsFilterAll = document.getElementById('comments-filter-all')!;
 	const elSupportersTotals = document.getElementById('supporters-totals')!;
 	const elSupportersList = document.getElementById('admin-supporters-list')!;
 	const elNewsletterTotals = document.getElementById('newsletter-totals')!;
@@ -2195,9 +2250,10 @@ import { AUTHOR_NAME } from '../lib/author';
 		}
 	}
 
-	function switchAdminTab(tab: 'posts' | 'settings' | 'newsletter' | 'supporters') {
+	function switchAdminTab(tab: 'posts' | 'comments' | 'settings' | 'newsletter' | 'supporters') {
 		const map = [
 			{ key: 'posts', btn: navPosts, view: viewPosts },
+			{ key: 'comments', btn: navComments, view: viewComments },
 			{ key: 'settings', btn: navSettings, view: viewSettings },
 			{ key: 'newsletter', btn: navNewsletter, view: viewNewsletter },
 			{ key: 'supporters', btn: navSupporters, view: viewSupporters },
@@ -2938,7 +2994,227 @@ import { AUTHOR_NAME } from '../lib/author';
 		URL.revokeObjectURL(url);
 	}
 
+	let commentsFilter: 'pending' | 'approved' | 'all' = 'pending';
+
+	function setCommentsFilter(next: 'pending' | 'approved' | 'all') {
+		commentsFilter = next;
+		const items = [
+			{ key: 'pending', btn: btnCommentsFilterPending },
+			{ key: 'approved', btn: btnCommentsFilterApproved },
+			{ key: 'all', btn: btnCommentsFilterAll },
+		] as const;
+		for (const item of items) {
+			if (item.key === next) {
+				item.btn.setAttribute('aria-current', 'page');
+			} else {
+				item.btn.removeAttribute('aria-current');
+			}
+		}
+		void loadAdminComments();
+	}
+
+	async function loadAdminComments() {
+		elCommentsList.textContent = 'Loading comments...';
+		try {
+			const token = await getFreshToken();
+			const res = await fetchAdminComments(token, commentsFilter);
+
+			if (res.pendingCount > 0) {
+				navCommentsBadge.textContent = String(res.pendingCount);
+				navCommentsBadge.hidden = false;
+			} else {
+				navCommentsBadge.hidden = true;
+			}
+
+			elCommentsTotals.innerHTML = '';
+			const stats = [
+				{ value: res.pendingCount, label: 'Pending moderation' },
+				{ value: res.approvedCount, label: 'Approved live' },
+			];
+			for (const s of stats) {
+				const stat = document.createElement('div');
+				stat.className = 'admin-stat-chip';
+				const val = document.createElement('strong');
+				val.textContent = String(s.value);
+				const lbl = document.createElement('span');
+				lbl.textContent = s.label;
+				stat.append(val, lbl);
+				elCommentsTotals.appendChild(stat);
+			}
+
+			elCommentsList.innerHTML = '';
+			const items: AdminComment[] = res.comments ?? [];
+			if (items.length === 0) {
+				const empty = document.createElement('p');
+				empty.className = 'admin-muted';
+				empty.textContent =
+					commentsFilter === 'pending'
+						? 'No comments waiting for moderation.'
+						: 'No comments in this view yet.';
+				elCommentsList.appendChild(empty);
+				return;
+			}
+
+			for (const c of items) {
+				const card = document.createElement('article');
+				card.className = 'admin-comment-card';
+				if (c.status === 'pending') card.classList.add('admin-comment-card--pending');
+
+				const head = document.createElement('div');
+				head.className = 'admin-comment-card__head';
+
+				const metaLeft = document.createElement('div');
+				metaLeft.className = 'admin-comment-card__meta';
+
+				const statusBadge = document.createElement('span');
+				statusBadge.className =
+					c.status === 'approved' ? 'pill pill--accent' : 'pill admin-pill-pending';
+				statusBadge.textContent = c.status === 'approved' ? 'Approved' : 'Pending';
+				metaLeft.appendChild(statusBadge);
+
+				const authorEl = document.createElement('strong');
+				authorEl.textContent = c.authorName;
+				metaLeft.appendChild(authorEl);
+
+				if (c.isAuthor) {
+					const authorTag = document.createElement('span');
+					authorTag.className = 'comment-author-badge';
+					authorTag.textContent = 'AUTHOR';
+					metaLeft.appendChild(authorTag);
+				}
+
+				if (c.authorEmail) {
+					const emailTag = document.createElement('span');
+					emailTag.className = 'admin-muted';
+					emailTag.textContent = `(${c.authorEmail})`;
+					metaLeft.appendChild(emailTag);
+				}
+
+				const postLink = document.createElement('a');
+				postLink.className = 'admin-comment-card__slug';
+				postLink.href = `/blog/${encodeURIComponent(c.postSlug)}/#comments`;
+				postLink.target = '_blank';
+				postLink.rel = 'noopener noreferrer';
+				postLink.textContent = `/${c.postSlug}`;
+				metaLeft.appendChild(postLink);
+
+				const dateEl = document.createElement('span');
+				dateEl.className = 'admin-muted';
+				dateEl.textContent = `${(c.createdAt || '').slice(0, 16).replace('T', ' ')} UTC`;
+
+				head.append(metaLeft, dateEl);
+
+				const bodyEl = document.createElement('p');
+				bodyEl.className = 'admin-comment-card__body';
+				bodyEl.textContent = c.body;
+
+				const actions = document.createElement('div');
+				actions.className = 'admin-comment-card__actions';
+
+				if (c.status !== 'approved') {
+					const approveBtn = document.createElement('button');
+					approveBtn.type = 'button';
+					approveBtn.className = 'btn btn-primary btn-sm';
+					approveBtn.textContent = 'Approve';
+					approveBtn.addEventListener('click', async () => {
+						approveBtn.disabled = true;
+						try {
+							const tk = await getFreshToken();
+							await approveAdminComment(tk, c.id);
+							showToast('Comment approved and published.');
+							await loadAdminComments();
+						} catch (e) {
+							approveBtn.disabled = false;
+							showToast(e instanceof Error ? e.message : 'Failed to approve comment', true);
+						}
+					});
+					actions.appendChild(approveBtn);
+				}
+
+				const replyToggleBtn = document.createElement('button');
+				replyToggleBtn.type = 'button';
+				replyToggleBtn.className = 'btn btn-outline btn-sm';
+				replyToggleBtn.textContent = 'Reply as Author';
+
+				const replyBox = document.createElement('div');
+				replyBox.className = 'admin-comment-reply-box';
+				replyBox.hidden = true;
+
+				const replyInput = document.createElement('textarea');
+				replyInput.rows = 3;
+				replyInput.maxLength = 2000;
+				replyInput.placeholder = `Reply to ${c.authorName} as Netrunner Dan...`;
+
+				const replySubmitBtn = document.createElement('button');
+				replySubmitBtn.type = 'button';
+				replySubmitBtn.className = 'btn btn-primary btn-sm';
+				replySubmitBtn.textContent = 'Publish author reply';
+				replySubmitBtn.addEventListener('click', async () => {
+					const text = replyInput.value.trim();
+					if (text.length < 3) {
+						showToast('Reply must be at least 3 characters.', true);
+						return;
+					}
+					replySubmitBtn.disabled = true;
+					try {
+						const tk = await getFreshToken();
+						await replyAdminComment(tk, c.id, text);
+						showToast('Author reply published.');
+						await loadAdminComments();
+					} catch (e) {
+						replySubmitBtn.disabled = false;
+						showToast(e instanceof Error ? e.message : 'Failed to send reply', true);
+					}
+				});
+
+				replyBox.append(replyInput, replySubmitBtn);
+				replyToggleBtn.addEventListener('click', () => {
+					replyBox.hidden = !replyBox.hidden;
+					if (!replyBox.hidden) replyInput.focus();
+				});
+				actions.appendChild(replyToggleBtn);
+
+				const delBtn = document.createElement('button');
+				delBtn.type = 'button';
+				delBtn.className = 'btn btn-danger-ghost btn-sm';
+				delBtn.textContent = 'Delete';
+				delBtn.addEventListener('click', async () => {
+					if (!window.confirm(`Delete comment by "${c.authorName}"?`)) return;
+					delBtn.disabled = true;
+					try {
+						const tk = await getFreshToken();
+						await deleteAdminComment(tk, c.id);
+						showToast('Comment deleted.');
+						await loadAdminComments();
+					} catch (e) {
+						delBtn.disabled = false;
+						showToast(e instanceof Error ? e.message : 'Failed to delete comment', true);
+					}
+				});
+				actions.appendChild(delBtn);
+
+				card.append(head, bodyEl, actions, replyBox);
+				elCommentsList.appendChild(card);
+			}
+		} catch (err) {
+			elCommentsList.textContent = '';
+			showToast(err instanceof Error ? err.message : 'Failed to load comments', true);
+		}
+	}
+
 	navPosts.addEventListener('click', () => switchAdminTab('posts'));
+
+	navComments.addEventListener('click', () => {
+		switchAdminTab('comments');
+		void loadAdminComments();
+	});
+
+	btnCommentsFilterPending.addEventListener('click', () => setCommentsFilter('pending'));
+	btnCommentsFilterApproved.addEventListener('click', () => setCommentsFilter('approved'));
+	btnCommentsFilterAll.addEventListener('click', () => setCommentsFilter('all'));
+	document.getElementById('btn-refresh-comments')!.addEventListener('click', () => {
+		void loadAdminComments();
+	});
 
 	navSettings.addEventListener('click', () => {
 		switchAdminTab('settings');
@@ -3431,7 +3707,7 @@ import { AUTHOR_NAME } from '../lib/author';
 				elUserEmail.textContent = me.email;
 				showOnly(secApp);
 				resetEditorToNew();
-				await Promise.all([loadAdminPosts(), loadAdminSettings()]);
+				await Promise.all([loadAdminPosts(), loadAdminSettings(), loadAdminComments()]);
 			} catch (err) {
 				if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
 					await rejectSession('You do not have permission to access this area.');

@@ -2,14 +2,19 @@
 interface Props {
 	title: string;
 	url: string;
+	compact?: boolean;
 }
 
-const { title, url } = Astro.props;
-const xIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
-const liIntent = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const { title, url, compact = false } = Astro.props;
+const xIntent = url
+	? `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
+	: '#';
+const liIntent = url
+	? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`
+	: '#';
 ---
 
-<section class="share-bar" aria-label="Share this article">
+<section class:list={['share-bar', { 'share-bar--rail': compact }]} aria-label="Share this article">
 	<span class="share-bar__label" data-i18n="article.shareLabel">
 		Share this guide
 	</span>
@@ -17,6 +22,7 @@ const liIntent = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeUR
 		<a
 			class="btn btn-outline btn-sm share-bar__btn"
 			href={xIntent}
+			data-share-x
 			target="_blank"
 			rel="noopener noreferrer"
 		>
@@ -26,6 +32,7 @@ const liIntent = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeUR
 		<a
 			class="btn btn-outline btn-sm share-bar__btn"
 			href={liIntent}
+			data-share-li
 			target="_blank"
 			rel="noopener noreferrer"
 		>

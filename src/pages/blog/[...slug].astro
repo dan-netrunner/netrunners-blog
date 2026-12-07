@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
-import AuthorBioCard from '../../components/AuthorBioCard.astro';
+import ArticleEngagement from '../../components/ArticleEngagement.astro';
 import AuthorByline from '../../components/AuthorByline.astro';
 import Breadcrumbs, { type BreadcrumbItem } from '../../components/Breadcrumbs.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
@@ -164,311 +164,316 @@ const coverIsGcs =
 		<div class="reading-progress__fill" id="reading-progress-bar"></div>
 	</div>
 	<div class="article-layout">
-		<article
-			class="article-wrap article-wrap--main"
-			data-live-post-slug={post.slug}
-			data-build-updated={buildUpdatedIso}
-			data-bilingual-article="true"
-			data-post-lang={postLang}
-			data-has-es={hasEs ? 'true' : 'false'}
-		>
-			<header class="article-head">
-				<Breadcrumbs items={breadcrumbItems} />
-				<div class="post-card__meta">
-					{matchedSection ? (
-						<a
-							id="post-section-link"
-							class="pill pill--accent"
-							href={`/sections/${matchedSection.slug}/`}
-						>
-							{matchedSection.name}
-						</a>
-					) : (
-						<span id="post-section-link" class="pill">
-							{post.section}
-						</span>
-					)}
-					<span
-						id="post-lang-badge"
-						class="pill pill--mono pill--lang"
-						data-bilingual-badge={hasEs ? 'both' : postLang}
-					>
-						{hasEs ? 'Available in EN · ES' : postLang.toUpperCase()}
-					</span>
-					<span>&middot;</span>
-					<span id="post-pubdate">
-						<FormattedDate date={post.pubDate} />
-					</span>
-					{showUpdatedDate && post.updatedAt && (
-						<>
-							<span>&middot;</span>
-							<span class="article-updated-badge">
-								<span data-i18n="article.updated">Updated</span>{' '}
-								<FormattedDate date={post.updatedAt} />
-							</span>
-						</>
-					)}
-					<span>&middot;</span>
-					<span id="post-read-time" data-read-minutes={post.readingMinutes}>
-						{post.readingMinutes} min read
-					</span>
-				</div>
-
-				<h1
-					id="post-title"
-					class="article-title"
-					data-article-title
-					data-title-en={post.title}
-					data-title-es={post.titleEs || ''}
-				>
-					{post.title}
-				</h1>
-				<p
-					id="post-desc"
-					class="article-subtitle"
-					data-article-desc
-					data-desc-en={post.description}
-					data-desc-es={post.descriptionEs || ''}
-				>
-					{post.description}
-				</p>
-
-				<AuthorByline authorName={post.authorName} authorHandle={post.authorHandle} />
-
-				{post.tags.length > 0 && (
-					<div id="post-tags" class="tag-row" aria-label="Tags">
-						{post.tags.map((tag) => (
-							<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
-								#{tag}
+		<div class="article-column">
+			<article
+				class="article-wrap article-wrap--main"
+				data-live-post-slug={post.slug}
+				data-build-updated={buildUpdatedIso}
+				data-bilingual-article="true"
+				data-post-lang={postLang}
+				data-has-es={hasEs ? 'true' : 'false'}
+			>
+				<header class="article-head">
+					<Breadcrumbs items={breadcrumbItems} />
+					<div class="post-card__meta">
+						{matchedSection ? (
+							<a
+								id="post-section-link"
+								class="pill pill--accent"
+								href={`/sections/${matchedSection.slug}/`}
+							>
+								{matchedSection.name}
 							</a>
-						))}
+						) : (
+							<span id="post-section-link" class="pill">
+								{post.section}
+							</span>
+						)}
+						<span
+							id="post-lang-badge"
+							class="pill pill--mono pill--lang"
+							data-bilingual-badge={hasEs ? 'both' : postLang}
+						>
+							{hasEs ? 'Available in EN · ES' : postLang.toUpperCase()}
+						</span>
+						<span>&middot;</span>
+						<span id="post-pubdate">
+							<FormattedDate date={post.pubDate} />
+						</span>
+						{showUpdatedDate && post.updatedAt && (
+							<>
+								<span>&middot;</span>
+								<span class="article-updated-badge">
+									<span data-i18n="article.updated">Updated</span>{' '}
+									<FormattedDate date={post.updatedAt} />
+								</span>
+							</>
+						)}
+						<span>&middot;</span>
+						<span id="post-read-time" data-read-minutes={post.readingMinutes}>
+							{post.readingMinutes} min read
+						</span>
 					</div>
+
+					<h1
+						id="post-title"
+						class="article-title"
+						data-article-title
+						data-title-en={post.title}
+						data-title-es={post.titleEs || ''}
+					>
+						{post.title}
+					</h1>
+					<p
+						id="post-desc"
+						class="article-subtitle"
+						data-article-desc
+						data-desc-en={post.description}
+						data-desc-es={post.descriptionEs || ''}
+					>
+						{post.description}
+					</p>
+
+					{post.tags.length > 0 && (
+						<div id="post-tags" class="tag-row" aria-label="Tags">
+							{post.tags.map((tag) => (
+								<a class="tag-pill" href={`/blog?tag=${encodeURIComponent(tag)}`}>
+									#{tag}
+								</a>
+							))}
+						</div>
+					)}
+
+					<!-- Optional sibling-slug link when translation is a separate article -->
+					<div
+						id="post-translation-banner"
+						class="translation-banner"
+						hidden={!post.translationSlug || hasEs}
+					>
+						<span class="pill pill--mono pill--lang" id="post-translation-lang">
+							{otherLang.toUpperCase()}
+						</span>
+						<a
+							id="post-translation-link"
+							href={post.translationSlug ? `/blog/${post.translationSlug}/` : '#'}
+							data-i18n={otherLang === 'es' ? 'article.readInEs' : 'article.readInEn'}
+						>
+							{otherLang === 'es'
+								? 'Leer este artículo en Español →'
+								: 'Read this article in English →'}
+						</a>
+					</div>
+
+					<!-- Shown when viewing an EN-only article in ES mode (or ES-only in EN mode) -->
+					<div id="article-translate-fallback" class="other-lang-banner" hidden>
+						<span id="article-translate-fallback-msg">
+							Este artículo aún está redactado solo en inglés.
+						</span>
+						<a
+							id="article-translate-fallback-link"
+							href="#"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Traducir al español con Google Translate &#8599;
+						</a>
+					</div>
+
+					<!-- Shown ONLY for visitors whose browser locale is neither English nor Spanish -->
+					<div id="other-lang-banner" class="other-lang-banner" hidden>
+						<span>
+							Reading in <strong id="other-lang-name">another language</strong>?
+						</span>
+						<a id="other-lang-translate-link" href="#" target="_blank" rel="noopener noreferrer">
+							Translate this article &#8599;
+						</a>
+					</div>
+				</header>
+
+				{post.series && (
+					<nav class="series-box" aria-label={`Series: ${post.series}`}>
+						<div class="series-box__head">
+							<span class="series-box__kicker">SERIES // {post.series}</span>
+							<span class="pill pill--mono pill--accent">
+								Part {seriesIndex >= 0 ? seriesIndex + 1 : post.seriesOrder || 1} of{' '}
+								{Math.max(seriesPosts.length, 1)}
+							</span>
+						</div>
+						{seriesPosts.length > 1 && (
+							<ol class="series-box__list">
+								{seriesPosts.map((sp, idx) => (
+									<li class:list={['series-box__item', { 'is-current': sp.slug === post.slug }]}>
+										<span class="series-box__num">{String(idx + 1).padStart(2, '0')}</span>
+										{sp.slug === post.slug ? (
+											<span class="series-box__current">{sp.title}</span>
+										) : (
+											<a href={`/blog/${sp.slug}/`}>{sp.title}</a>
+										)}
+									</li>
+								))}
+							</ol>
+						)}
+					</nav>
 				)}
 
-				<!-- Inline EN / ES switcher when this post includes both versions -->
-				<div id="post-inline-bilingual" class="article-lang-switch" hidden={!hasEs}>
-					<span class="article-lang-switch__label" data-i18n="article.inlineSwitch">
-						Available in English &amp; Español:
-					</span>
-					<div class="article-lang-switch__btns" role="group" aria-label="Article language">
-						<button
-							type="button"
-							class="tag-filter-pill"
-							data-article-lang-btn="en"
-							aria-pressed="true"
-						>
-							English (EN)
-						</button>
-						<button
-							type="button"
-							class="tag-filter-pill"
-							data-article-lang-btn="es"
-							aria-pressed="false"
-						>
-							Español (ES)
-						</button>
-					</div>
+				{post.coverImage && (
+					<figure id="post-cover-wrap" class="article-hero">
+						{coverIsGcs ? (
+							<Image
+								id="post-cover-img"
+								src={post.coverImage}
+								alt={post.coverAlt || post.title}
+								width={1040}
+								height={585}
+								format="webp"
+								quality={82}
+								loading="eager"
+								decoding="async"
+								fetchpriority="high"
+								data-build-src={post.coverImage}
+							/>
+						) : (
+							<img
+								id="post-cover-img"
+								src={post.coverImage}
+								alt={post.coverAlt || post.title}
+								loading="eager"
+								decoding="async"
+								fetchpriority="high"
+								data-build-src={post.coverImage}
+							/>
+						)}
+					</figure>
+				)}
+
+				<div id="post-prose" class="prose" data-prose-lang="en">
+					{LocalContent ? <LocalContent /> : <Fragment set:html={post.html ?? ''} />}
+				</div>
+				<div id="post-prose-es" class="prose" data-prose-lang="es" hidden>
+					{post.htmlEs && <Fragment set:html={post.htmlEs} />}
 				</div>
 
-				<!-- Optional sibling-slug link when translation is a separate article -->
-				<div
-					id="post-translation-banner"
-					class="translation-banner"
-					hidden={!post.translationSlug || hasEs}
-				>
-					<span class="pill pill--mono pill--lang" id="post-translation-lang">
-						{otherLang.toUpperCase()}
-					</span>
-					<a
-						id="post-translation-link"
-						href={post.translationSlug ? `/blog/${post.translationSlug}/` : '#'}
-						data-i18n={otherLang === 'es' ? 'article.readInEs' : 'article.readInEn'}
-					>
-						{otherLang === 'es'
-							? 'Leer este artículo en Español →'
-							: 'Read this article in English →'}
-					</a>
-				</div>
+				{(prevInSeries || nextInSeries) && (
+					<nav class="series-pager" aria-label="Series navigation">
+						{prevInSeries ? (
+							<a class="series-pager__link" href={`/blog/${prevInSeries.slug}/`}>
+								<span class="series-pager__kicker">&larr; Previous in {post.series}</span>
+								<span class="series-pager__title">{prevInSeries.title}</span>
+							</a>
+						) : (
+							<span />
+						)}
+						{nextInSeries ? (
+							<a
+								class="series-pager__link series-pager__link--next"
+								href={`/blog/${nextInSeries.slug}/`}
+							>
+								<span class="series-pager__kicker">Next in {post.series} &rarr;</span>
+								<span class="series-pager__title">{nextInSeries.title}</span>
+							</a>
+						) : (
+							<span />
+						)}
+					</nav>
+				)}
 
-				<!-- Shown when viewing an EN-only article in ES mode (or ES-only in EN mode) -->
-				<div id="article-translate-fallback" class="other-lang-banner" hidden>
-					<span id="article-translate-fallback-msg">
-						Este artículo aún está redactado solo en inglés.
-					</span>
-					<a
-						id="article-translate-fallback-link"
-						href="#"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Traducir al español con Google Translate &#8599;
-					</a>
-				</div>
+				{!prevInSeries && !nextInSeries && (prevPost || nextPost) && (
+					<nav class="series-pager" aria-label="Adjacent articles">
+						{prevPost ? (
+							<a class="series-pager__link" href={`/blog/${prevPost.slug}/`}>
+								<span class="series-pager__kicker" data-i18n="article.prevPost">
+									&larr; Previous article
+								</span>
+								<span class="series-pager__title">{prevPost.title}</span>
+							</a>
+						) : (
+							<span />
+						)}
+						{nextPost ? (
+							<a
+								class="series-pager__link series-pager__link--next"
+								href={`/blog/${nextPost.slug}/`}
+							>
+								<span class="series-pager__kicker" data-i18n="article.nextPost">
+									Next article &rarr;
+								</span>
+								<span class="series-pager__title">{nextPost.title}</span>
+							</a>
+						) : (
+							<span />
+						)}
+					</nav>
+				)}
 
-				<!-- Shown ONLY for visitors whose browser locale is neither English nor Spanish -->
-				<div id="other-lang-banner" class="other-lang-banner" hidden>
-					<span>
-						Reading in <strong id="other-lang-name">another language</strong>?
-					</span>
-					<a id="other-lang-translate-link" href="#" target="_blank" rel="noopener noreferrer">
-						Translate this article &#8599;
-					</a>
-				</div>
-			</header>
-
-			{post.series && (
-				<nav class="series-box" aria-label={`Series: ${post.series}`}>
-					<div class="series-box__head">
-						<span class="series-box__kicker">SERIES // {post.series}</span>
-						<span class="pill pill--mono pill--accent">
-							Part {seriesIndex >= 0 ? seriesIndex + 1 : post.seriesOrder || 1} of{' '}
-							{Math.max(seriesPosts.length, 1)}
-						</span>
-					</div>
-					{seriesPosts.length > 1 && (
-						<ol class="series-box__list">
-							{seriesPosts.map((sp, idx) => (
-								<li class:list={['series-box__item', { 'is-current': sp.slug === post.slug }]}>
-									<span class="series-box__num">{String(idx + 1).padStart(2, '0')}</span>
-									{sp.slug === post.slug ? (
-										<span class="series-box__current">{sp.title}</span>
-									) : (
-										<a href={`/blog/${sp.slug}/`}>{sp.title}</a>
-									)}
-								</li>
+				{relatedPosts.length > 0 && (
+					<section class="related-posts" aria-label="Related articles">
+						<p class="section-kicker" data-i18n="article.relatedKicker">
+							NEXT // RELATED READING
+						</p>
+						<h2 class="related-posts__heading" data-i18n="article.relatedTitle">
+							Related Articles
+						</h2>
+						<div class="related-posts__grid">
+							{relatedPosts.map((rp) => (
+								<article class="related-card">
+									<span class="pill pill--mono">{rp.section}</span>
+									<h3 class="related-card__title">
+										<a class="card-link" href={`/blog/${rp.slug}/`}>
+											{rp.title}
+										</a>
+									</h3>
+									<p class="related-card__desc">{rp.description}</p>
+								</article>
 							))}
-						</ol>
-					)}
-				</nav>
-			)}
+						</div>
+					</section>
+				)}
 
-			{post.coverImage && (
-				<figure id="post-cover-wrap" class="article-hero">
-					{coverIsGcs ? (
-						<Image
-							id="post-cover-img"
-							src={post.coverImage}
-							alt={post.coverAlt || post.title}
-							width={1040}
-							height={585}
-							format="webp"
-							quality={82}
-							loading="eager"
-							decoding="async"
-							fetchpriority="high"
-							data-build-src={post.coverImage}
-						/>
-					) : (
-						<img
-							id="post-cover-img"
-							src={post.coverImage}
-							alt={post.coverAlt || post.title}
-							loading="eager"
-							decoding="async"
-							fetchpriority="high"
-							data-build-src={post.coverImage}
-						/>
-					)}
-				</figure>
-			)}
+				<hr class="article-end-divider" />
+				<NewsletterBox source="article" compact={true} />
 
-			<div id="post-prose" class="prose" data-prose-lang="en">
-				{LocalContent ? <LocalContent /> : <Fragment set:html={post.html ?? ''} />}
-			</div>
-			<div id="post-prose-es" class="prose" data-prose-lang="es" hidden>
-				{post.htmlEs && <Fragment set:html={post.htmlEs} />}
-			</div>
+				<footer class="article-foot">
+					<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">
+						&larr; Back to posts
+					</a>
+					<a class="btn btn-ghost" href="#main" data-i18n="article.top">
+						Top &uarr;
+					</a>
+				</footer>
+			</article>
 
-			{(prevInSeries || nextInSeries) && (
-				<nav class="series-pager" aria-label="Series navigation">
-					{prevInSeries ? (
-						<a class="series-pager__link" href={`/blog/${prevInSeries.slug}/`}>
-							<span class="series-pager__kicker">&larr; Previous in {post.series}</span>
-							<span class="series-pager__title">{prevInSeries.title}</span>
-						</a>
-					) : (
-						<span />
-					)}
-					{nextInSeries ? (
-						<a
-							class="series-pager__link series-pager__link--next"
-							href={`/blog/${nextInSeries.slug}/`}
-						>
-							<span class="series-pager__kicker">Next in {post.series} &rarr;</span>
-							<span class="series-pager__title">{nextInSeries.title}</span>
-						</a>
-					) : (
-						<span />
-					)}
-				</nav>
-			)}
-
-			<ShareBar title={post.title} url={canonicalPostUrl} />
-
-			{!prevInSeries && !nextInSeries && (prevPost || nextPost) && (
-				<nav class="series-pager" aria-label="Adjacent articles">
-					{prevPost ? (
-						<a class="series-pager__link" href={`/blog/${prevPost.slug}/`}>
-							<span class="series-pager__kicker" data-i18n="article.prevPost">
-								&larr; Previous article
-							</span>
-							<span class="series-pager__title">{prevPost.title}</span>
-						</a>
-					) : (
-						<span />
-					)}
-					{nextPost ? (
-						<a class="series-pager__link series-pager__link--next" href={`/blog/${nextPost.slug}/`}>
-							<span class="series-pager__kicker" data-i18n="article.nextPost">
-								Next article &rarr;
-							</span>
-							<span class="series-pager__title">{nextPost.title}</span>
-						</a>
-					) : (
-						<span />
-					)}
-				</nav>
-			)}
-
-			{relatedPosts.length > 0 && (
-				<section class="related-posts" aria-label="Related articles">
-					<p class="section-kicker" data-i18n="article.relatedKicker">
-						NEXT // RELATED READING
-					</p>
-					<h2 class="related-posts__heading" data-i18n="article.relatedTitle">
-						Related Articles
-					</h2>
-					<div class="related-posts__grid">
-						{relatedPosts.map((rp) => (
-							<article class="related-card">
-								<span class="pill pill--mono">{rp.section}</span>
-								<h3 class="related-card__title">
-									<a class="card-link" href={`/blog/${rp.slug}/`}>
-										{rp.title}
-									</a>
-								</h3>
-								<p class="related-card__desc">{rp.description}</p>
-							</article>
-						))}
-					</div>
-				</section>
-			)}
-
-			<NewsletterBox source="article" compact={true} />
-			<SupportCard />
-			<AuthorBioCard />
-
-			<footer class="article-foot">
-				<a class="btn btn-outline" href="/blog" data-i18n="article.backArchive">
-					&larr; Back to posts
-				</a>
-				<a class="btn btn-ghost" href="#main" data-i18n="article.top">
-					Top &uarr;
-				</a>
-			</footer>
-		</article>
+			<ArticleEngagement slug={post.slug} />
+		</div>
 
 		<aside class="article-rail" aria-label="Article outline">
+			<AuthorByline authorName={post.authorName} authorHandle={post.authorHandle} rail={true} />
+			<div
+				id="post-inline-bilingual"
+				class="article-lang-switch article-lang-switch--rail"
+				hidden={!hasEs}
+			>
+				<span class="article-lang-switch__label" data-i18n="article.inlineSwitch">
+					Available in English &amp; Español:
+				</span>
+				<div class="article-lang-switch__btns" role="group" aria-label="Article language">
+					<button
+						type="button"
+						class="tag-filter-pill"
+						data-article-lang-btn="en"
+						aria-pressed="true"
+					>
+						English (EN)
+					</button>
+					<button
+						type="button"
+						class="tag-filter-pill"
+						data-article-lang-btn="es"
+						aria-pressed="false"
+					>
+						Español (ES)
+					</button>
+				</div>
+			</div>
 			<nav id="article-toc-nav" class="toc-card" aria-label="Table of contents" hidden>
 				<div class="toc-card__head">
 					<p class="toc-card__title" data-i18n="toc.title">
@@ -480,19 +485,13 @@ const coverIsGcs =
 				</div>
 				<ul id="article-toc-list" class="toc-list"></ul>
 			</nav>
-			<div class="toc-actions">
-				<button
-					type="button"
-					id="article-copy-link"
-					class="btn btn-outline btn-sm btn-block"
-					data-i18n="toc.copyLink"
-				>
-					Copy link
-				</button>
-				<a class="btn btn-ghost btn-sm btn-block" href="/blog" data-i18n="article.backArchive">
+			<ShareBar title={post.title} url={canonicalPostUrl} compact={true} />
+			<SupportCard rail={true} />
+			<div class="toc-actions toc-actions--row">
+				<a class="btn btn-outline btn-sm" href="/blog" data-i18n="article.backArchive">
 					&larr; Back to posts
 				</a>
-				<a class="btn btn-ghost btn-sm btn-block" href="#main" data-i18n="article.top">
+				<a class="btn btn-outline btn-sm" href="#main" data-i18n="article.top">
 					Top &uarr;
 				</a>
 			</div>

@@ -1,0 +1,202 @@
+---
+interface Props {
+	slug?: string;
+}
+
+const { slug = '' } = Astro.props;
+---
+
+<section
+	class="article-wrap article-wrap--main article-wrap--comments engagement-section"
+	data-article-engagement
+	data-post-slug={slug}
+	aria-label="Reactions and comments"
+	hidden={!slug}
+>
+	<div class="reactions-bar" role="group" aria-label="Article reactions">
+		<span class="reactions-bar__label" data-i18n="engagement.reactionsLabel">
+			Did this guide help?
+		</span>
+		<div class="reactions-bar__buttons">
+			<button type="button" class="reaction-btn" data-reaction="like" aria-pressed="false">
+				<span class="reaction-btn__emoji" aria-hidden="true">
+					&#x1F44D;
+				</span>
+				<span class="reaction-btn__name" data-i18n="engagement.reactionLike">
+					Helpful
+				</span>
+				<span class="reaction-btn__count" data-reaction-count>
+					0
+				</span>
+			</button>
+			<button type="button" class="reaction-btn" data-reaction="fire" aria-pressed="false">
+				<span class="reaction-btn__emoji" aria-hidden="true">
+					&#x1F525;
+				</span>
+				<span class="reaction-btn__name" data-i18n="engagement.reactionFire">
+					Fire
+				</span>
+				<span class="reaction-btn__count" data-reaction-count>
+					0
+				</span>
+			</button>
+			<button type="button" class="reaction-btn" data-reaction="rocket" aria-pressed="false">
+				<span class="reaction-btn__emoji" aria-hidden="true">
+					&#x1F680;
+				</span>
+				<span class="reaction-btn__name" data-i18n="engagement.reactionRocket">
+					Ship it
+				</span>
+				<span class="reaction-btn__count" data-reaction-count>
+					0
+				</span>
+			</button>
+			<button type="button" class="reaction-btn" data-reaction="insightful" aria-pressed="false">
+				<span class="reaction-btn__emoji" aria-hidden="true">
+					&#x1F4A1;
+				</span>
+				<span class="reaction-btn__name" data-i18n="engagement.reactionInsightful">
+					Insightful
+				</span>
+				<span class="reaction-btn__count" data-reaction-count>
+					0
+				</span>
+			</button>
+		</div>
+	</div>
+
+	<div class="comments-block" id="comments">
+		<div class="comments-block__head">
+			<div>
+				<p class="section-head__kicker" data-i18n="engagement.commentsKicker">
+					DISCUSSION // ZERO-LOGIN
+				</p>
+				<h2 class="comments-block__title">
+					<span data-i18n="engagement.commentsTitle">Comments</span>
+					<span class="comments-block__count" data-comments-count>
+						0
+					</span>
+				</h2>
+			</div>
+		</div>
+
+		<p class="comments-empty" data-comments-empty data-i18n="engagement.empty">
+			No comments yet. Start the discussion below!
+		</p>
+
+		<div class="comments-list" data-comments-list></div>
+
+		<form class="comment-form" data-comment-form novalidate>
+			<h3 class="comment-form__title" data-i18n="engagement.formTitle">
+				Leave a comment
+			</h3>
+
+			<div class="comment-reply-banner" data-reply-banner hidden>
+				<span>
+					<span data-i18n="engagement.replyingTo">Replying to</span>{' '}
+					<strong data-reply-target-name></strong>
+				</span>
+				<button
+					type="button"
+					class="comment-reply-banner__cancel"
+					data-reply-cancel
+					data-i18n="engagement.cancelReply"
+				>
+					Cancel reply
+				</button>
+			</div>
+
+			<div class="comment-form__row">
+				<label class="comment-field">
+					<span class="comment-field__label" data-i18n="engagement.nameLabel">
+						Name
+					</span>
+					<input
+						type="text"
+						name="authorName"
+						required
+						minlength="2"
+						maxlength="60"
+						autocomplete="name"
+						placeholder="Your name or handle"
+						data-i18n-placeholder="engagement.namePlaceholder"
+						data-comment-name
+					/>
+				</label>
+
+				<label class="comment-field">
+					<span class="comment-field__label" data-i18n="engagement.emailLabel">
+						Email (optional · private)
+					</span>
+					<input
+						type="email"
+						name="authorEmail"
+						maxlength="254"
+						autocomplete="email"
+						placeholder="you@domain.com"
+						data-i18n-placeholder="engagement.emailPlaceholder"
+						data-comment-email
+					/>
+					<span class="comment-field__hint" data-i18n="engagement.emailHint">
+						Never shown publicly — visible only to the author.
+					</span>
+				</label>
+			</div>
+
+			<div class="comment-hp" aria-hidden="true">
+				<label>
+					Website
+					<input type="text" name="website" tabindex="-1" autocomplete="off" data-comment-hp />
+				</label>
+			</div>
+
+			<label class="comment-field">
+				<span class="comment-field__label-row">
+					<span class="comment-field__label" data-i18n="engagement.bodyLabel">
+						Comment
+					</span>
+					<span class="comment-field__chars" data-comment-chars>
+						0 / 2000
+					</span>
+				</span>
+				<textarea
+					name="body"
+					rows="4"
+					required
+					minlength="3"
+					maxlength="2000"
+					placeholder="Share a thought, question, or lab setup note..."
+					data-i18n-placeholder="engagement.bodyPlaceholder"
+					data-comment-body
+				></textarea>
+			</label>
+
+			<div class="comment-form__foot">
+				<span class="comment-form__note" data-i18n="engagement.moderationNote">
+					No login required · Comments are moderated before appearing.
+				</span>
+				<button
+					type="submit"
+					class="btn btn-primary"
+					data-comment-submit
+					data-i18n="engagement.submit"
+				>
+					Post comment
+				</button>
+			</div>
+
+			<p
+				class="comment-form__status"
+				data-comment-status
+				role="status"
+				aria-live="polite"
+				hidden
+			></p>
+		</form>
+	</div>
+</section>
+
+<script>
+	import { initArticleEngagement } from '../lib/article-engagement';
+	initArticleEngagement();
+</script>

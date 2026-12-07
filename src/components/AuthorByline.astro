@@ -1,25 +1,34 @@
 ---
 import { AUTHOR_HANDLE, AUTHOR_NAME, AUTHOR_ROLE } from '../lib/author';
+import { getBuildSiteSettings } from '../lib/build-settings';
 import AuthorAvatar from './AuthorAvatar.astro';
 
 interface Props {
 	authorName?: string;
 	authorHandle?: string;
 	metaText?: string;
+	showSocial?: boolean;
+	rail?: boolean;
 }
 
+const settings = await getBuildSiteSettings();
 const {
 	authorName = AUTHOR_NAME,
 	authorHandle = AUTHOR_HANDLE,
 	metaText = AUTHOR_ROLE,
+	showSocial = true,
+	rail = false,
 } = Astro.props;
 ---
 
-<div class="author-byline">
+<div class:list={['author-byline', { 'author-byline--rail': rail }]}>
 	<span class="author-byline__avatar-link" aria-hidden="true">
-		<AuthorAvatar size={42} alt="" class="author-avatar author-avatar--round" />
+		<AuthorAvatar size={46} alt="" class="author-avatar author-avatar--round" />
 	</span>
 	<div class="author-byline__text">
+		<p class="author-byline__kicker" data-i18n="author.writtenBy">
+			Written by
+		</p>
 		<div class="author-byline__top">
 			<a href="/about" class="author-byline__name">
 				{authorName}
@@ -32,5 +41,42 @@ const {
 		>
 			{metaText}
 		</p>
+		{showSocial && (
+			<div class="author-byline__links" aria-label="Author profiles">
+				<a
+					class="author-byline__social"
+					href={settings.githubUrl || 'https://github.com/dan-netrunner'}
+					data-site-github
+					hidden={!settings.githubUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					GitHub &#8599;
+				</a>
+				<a
+					class="author-byline__social"
+					href={settings.linkedinUrl || 'https://www.linkedin.com/in/danmarqz/'}
+					data-site-linkedin
+					hidden={!settings.linkedinUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					LinkedIn &#8599;
+				</a>
+				<a
+					class="author-byline__social"
+					href={settings.kofiUrl || 'https://ko-fi.com/netdan'}
+					data-site-kofi
+					hidden={!settings.kofiUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Ko-fi &#8599;
+				</a>
+				<a class="author-byline__social" href="/about" data-i18n="author.aboutLink">
+					About &rarr;
+				</a>
+			</div>
+		)}
 	</div>
 </div>

@@ -5,6 +5,7 @@ interface Props {
 	heading?: string;
 	description?: string;
 	compact?: boolean;
+	rail?: boolean;
 }
 
 const settings = await getBuildSiteSettings();
@@ -13,13 +14,14 @@ const {
 	description = settings.supportDescription ||
 		'If these deep dives on Kubernetes, Go, and homelab systems saved you hours of debugging, you can buy me a coffee on Ko-fi.',
 	compact = false,
+	rail = false,
 } = Astro.props;
 const kicker = settings.supportKicker || 'Independent technical writing';
 const ctaLabel = settings.supportCtaLabel || 'Support on Ko-fi';
 ---
 
 <aside
-	class:list={['support-card', { 'support-card--compact': compact }]}
+	class:list={['support-card', { 'support-card--compact': compact, 'support-card--rail': rail }]}
 	data-support-box
 	hidden={settings.supportEnabled === false}
 	aria-label="Support the author"
