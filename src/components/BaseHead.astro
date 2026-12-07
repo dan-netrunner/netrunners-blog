@@ -17,6 +17,11 @@ interface ArticleSchemaMeta {
 	section?: string;
 }
 
+interface BreadcrumbSchemaItem {
+	name: string;
+	href?: string;
+}
+
 interface Props {
 	title: string;
 	description: string;
@@ -29,6 +34,7 @@ interface Props {
 	lang?: 'en' | 'es';
 	alternateUrl?: { lang: 'en' | 'es'; href: string };
 	articleMeta?: ArticleSchemaMeta;
+	breadcrumbs?: BreadcrumbSchemaItem[];
 }
 
 function formatSocialDescription(text: string, maxLen = 124): string {
@@ -54,6 +60,7 @@ const {
 	lang = 'en',
 	alternateUrl,
 	articleMeta,
+	breadcrumbs,
 } = Astro.props;
 const socialDescription = formatSocialDescription(ogDescription || description, 124);
 const settings = await getBuildSiteSettings();
@@ -127,6 +134,18 @@ if (articleMeta) {
 				height: 512,
 			},
 		},
+	});
+}
+if (breadcrumbs && breadcrumbs.length > 0) {
+	ldGraph.push({
+		'@type': 'BreadcrumbList',
+		'@id': `${canonicalURL.toString()}#breadcrumb`,
+		itemListElement: breadcrumbs.map((crumb, idx) => ({
+			'@type': 'ListItem',
+			position: idx + 1,
+			name: crumb.name,
+			item: crumb.href ? new URL(crumb.href, `${siteOrigin}/`).toString() : canonicalURL.toString(),
+		})),
 	});
 }
 const ldJsonText = JSON.stringify({ '@context': 'https://schema.org', '@graph': ldGraph }).replace(

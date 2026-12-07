@@ -1,4 +1,5 @@
 ---
+import Breadcrumbs, { type BreadcrumbItem } from '../../components/Breadcrumbs.astro';
 import PostList from '../../components/PostList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { SectionItem } from '../../lib/api';
@@ -27,16 +28,30 @@ const { section } = Astro.props;
 const [allPosts, settings] = await Promise.all([getBuildPosts(), getBuildSiteSettings()]);
 const sections = settings.sections ?? [];
 const staticSectionSlugs = JSON.stringify(sections.map((s) => s.slug));
+const archiveLabel = settings.archiveLabel || 'Posts';
+const archiveLabelEs = settings.archiveLabelEs || 'Artículos';
 const posts = allPosts.filter((post) => post.section === section.name);
+const breadcrumbItems: BreadcrumbItem[] = [
+	{ name: 'Home', href: '/', i18nKey: 'nav.home' },
+	{
+		name: archiveLabel,
+		href: '/blog',
+		archiveLabelEn: archiveLabel,
+		archiveLabelEs: archiveLabelEs,
+	},
+	{ name: section.name },
+];
 ---
 
 <BaseLayout
 	title={`${section.name} — ${settings.siteTitle}`}
 	description={section.description || settings.siteDescription}
 	disableAds={posts.length === 0}
+	breadcrumbs={breadcrumbItems.map((b) => ({ name: b.name, href: b.href }))}
 >
 	<div class="wrap" data-static-total={allPosts.length}>
 		<header class="page-head">
+			<Breadcrumbs items={breadcrumbItems} />
 			<p class="page-head__kicker">{section.code || 'SECTION'}</p>
 			<h1 class="page-head__title">{section.name}</h1>
 			{section.description && <p class="page-head__desc">{section.description}</p>}

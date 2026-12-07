@@ -1,0 +1,45 @@
+---
+interface Props {
+	title: string;
+	url: string;
+}
+
+const { title, url } = Astro.props;
+const xIntent = `https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+const liIntent = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+---
+
+<section class="share-bar" aria-label="Share this article">
+	<span class="share-bar__label" data-i18n="article.shareLabel">
+		Share this guide
+	</span>
+	<div class="share-bar__actions">
+		<a
+			class="btn btn-outline btn-sm share-bar__btn"
+			href={xIntent}
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			<span data-i18n="article.shareX">Share on X</span>
+			<span aria-hidden="true">&#8599;</span>
+		</a>
+		<a
+			class="btn btn-outline btn-sm share-bar__btn"
+			href={liIntent}
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			<span data-i18n="article.shareLinkedIn">LinkedIn</span>
+			<span aria-hidden="true">&#8599;</span>
+		</a>
+		<button
+			type="button"
+			class="btn btn-outline btn-sm share-bar__btn"
+			data-share-copy
+			data-share-url={url}
+			data-i18n="toc.copyLink"
+		>
+			Copy link
+		</button>
+	</div>
+</section>

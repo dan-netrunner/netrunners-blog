@@ -15,15 +15,11 @@ const brandIconSrc =
 		: '/favicon.svg';
 
 const isHome = pathname === '/';
-const isSectionsActive =
-	pathname === '/blog' ||
-	pathname === '/blog/' ||
-	pathname.startsWith('/blog/') ||
-	pathname.startsWith('/sections/');
-const isAboutMenuActive =
-	pathname.startsWith('/about') ||
-	pathname.startsWith('/projects') ||
-	pathname.startsWith('/contact');
+const isPostsActive =
+	pathname === '/blog' || pathname === '/blog/' || pathname.startsWith('/blog/');
+const isProjectsActive = pathname.startsWith('/projects');
+const isSectionsActive = pathname.startsWith('/sections/');
+const isAboutMenuActive = pathname.startsWith('/about') || pathname.startsWith('/contact');
 ---
 
 <header class="site-header">
@@ -53,6 +49,28 @@ const isAboutMenuActive =
 
 		<nav class="header-nav" aria-label="Primary">
 			<ul class="nav-list">
+				<li>
+					<a
+						href="/blog"
+						aria-current={isPostsActive ? 'page' : undefined}
+						data-site-archive-label
+						data-label-en={archiveLabel}
+						data-label-es={archiveLabelEs}
+					>
+						{archiveLabel}
+					</a>
+				</li>
+
+				<li>
+					<a
+						href="/projects"
+						aria-current={isProjectsActive ? 'page' : undefined}
+						data-i18n="nav.projects"
+					>
+						Projects
+					</a>
+				</li>
+
 				<li class="nav-dropdown-li">
 					<details class="nav-dropdown" data-nav-dropdown>
 						<summary class:list={['nav-dropdown__trigger', { 'is-active': isSectionsActive }]}>
@@ -115,7 +133,7 @@ const isAboutMenuActive =
 				<li class="nav-dropdown-li">
 					<details class="nav-dropdown" data-nav-dropdown>
 						<summary class:list={['nav-dropdown__trigger', { 'is-active': isAboutMenuActive }]}>
-							<span data-i18n="nav.about">About</span>
+							<span data-i18n="nav.about">About Me</span>
 							<svg
 								class="nav-dropdown__chevron"
 								width="12"
@@ -139,20 +157,9 @@ const isAboutMenuActive =
 								aria-current={pathname.startsWith('/about') ? 'page' : undefined}
 							>
 								<span class="nav-dropdown__item-label" data-i18n="nav.about">
-									About
+									About Me
 								</span>
 								<span class="nav-dropdown__item-code">BIO</span>
-							</a>
-							<a
-								class="nav-dropdown__item"
-								role="menuitem"
-								href="/projects"
-								aria-current={pathname.startsWith('/projects') ? 'page' : undefined}
-							>
-								<span class="nav-dropdown__item-label" data-i18n="nav.projects">
-									Projects
-								</span>
-								<span class="nav-dropdown__item-code">LAB</span>
 							</a>
 							<a
 								class="nav-dropdown__item"
