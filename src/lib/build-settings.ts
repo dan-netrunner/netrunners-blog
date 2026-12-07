@@ -82,6 +82,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 	newsletterHeading: 'Stay in the loop',
 	newsletterDescription:
 		'New deep dives on Kubernetes, GitOps, Go services, and homelab builds straight to your inbox. No spam, unsubscribe anytime.',
+	commentsRequireApproval: false,
 	supportEnabled: true,
 	supportKicker: 'Independent technical writing',
 	supportHeading: `Support ${SITE_TITLE}`,
@@ -151,6 +152,8 @@ function sanitizeSettings(raw: Partial<SiteSettings>): SiteSettings {
 			typeof raw.newsletterEnabled === 'boolean'
 				? raw.newsletterEnabled
 				: DEFAULT_SITE_SETTINGS.newsletterEnabled,
+		commentsRequireApproval:
+			typeof raw.commentsRequireApproval === 'boolean' ? raw.commentsRequireApproval : false,
 		newsletterKicker: raw.newsletterKicker?.trim() || DEFAULT_SITE_SETTINGS.newsletterKicker,
 		newsletterHeading: raw.newsletterHeading?.trim() || DEFAULT_SITE_SETTINGS.newsletterHeading,
 		newsletterDescription:

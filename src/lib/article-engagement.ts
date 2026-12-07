@@ -2,6 +2,7 @@ import {
 	ApiError,
 	fetchPostComments,
 	fetchPostReactions,
+	fetchSiteSettings,
 	type PublicComment,
 	type ReactionKey,
 	submitPostComment,
@@ -147,6 +148,7 @@ export function initArticleEngagement(slugOverride?: string): void {
 	const charCountEl = root.querySelector<HTMLElement>('[data-comment-chars]');
 	const hpInput = root.querySelector<HTMLInputElement>('[data-comment-hp]');
 	const submitBtn = root.querySelector<HTMLButtonElement>('[data-comment-submit]');
+	const modNoteEl = root.querySelector<HTMLElement>('[data-comment-mod-note]');
 	const statusEl = root.querySelector<HTMLElement>('[data-comment-status]');
 	const replyBanner = root.querySelector<HTMLElement>('[data-reply-banner]');
 	const replyTargetName = root.querySelector<HTMLElement>('[data-reply-target-name]');
@@ -276,9 +278,25 @@ export function initArticleEngagement(slugOverride?: string): void {
 		}
 	};
 
+	let requireApproval = false;
+	const syncModerationNote = () => {
+		if (!modNoteEl) return;
+		const key = requireApproval ? 'engagement.moderationNote' : 'engagement.instantNote';
+		modNoteEl.setAttribute('data-i18n', key);
+		modNoteEl.textContent = t(key, getSavedLang());
+	};
+
 	window.addEventListener('netdan:langchange', () => {
+		syncModerationNote();
 		if (loadedComments.length > 0) renderComments(loadedComments);
 	});
+
+	fetchSiteSettings()
+		.then((settings) => {
+			requireApproval = Boolean(settings.commentsRequireApproval);
+			syncModerationNote();
+		})
+		.catch(() => {});
 
 	// Hydrate reactions + comments asynchronously (non-blocking for PageSpeed)
 	fetchPostReactions(slug)
@@ -321,7 +339,7 @@ export function initArticleEngagement(slugOverride?: string): void {
 		if (statusEl) statusEl.hidden = true;
 
 		try {
-			await submitPostComment(slug, {
+			const res = await submitPostComment(slug, {
 				authorName,
 				...(authorEmail ? { authorEmail } : {}),
 				body,
@@ -332,7 +350,18 @@ export function initArticleEngagement(slugOverride?: string): void {
 			bodyInput.value = '';
 			if (charCountEl) charCountEl.textContent = '0 / 2000';
 			setReplyTarget('', '');
-			setStatus(t('engagement.pendingSuccess', lang), 'ok');
+			if (res.status === 'approved') {
+				if (res.comment) {
+					renderComments([...loadedComments, res.comment]);
+				} else {
+					fetchPostComments(slug)
+						.then((fresh) => renderComments(fresh.comments ?? []))
+						.catch(() => {});
+				}
+				setStatus(t('engagement.publishedSuccess', lang), 'ok');
+			} else {
+				setStatus(t('engagement.pendingSuccess', lang), 'ok');
+			}
 			trackGaEvent('comment_submitted', { slug });
 		} catch (err) {
 			if (err instanceof ApiError) {

@@ -239,6 +239,21 @@ import { AUTHOR_NAME } from '../lib/author';
 						</div>
 					</section>
 
+					<section class="admin-settings-card">
+						<h3 class="admin-settings-card__title">Comments Moderation</h3>
+						<div class="editor-meta-grid">
+							<label class="admin-checkbox editor-meta-wide">
+								<input id="set-comments-require-approval" type="checkbox" />
+								<span>Require admin approval before publishing new comments</span>
+							</label>
+							<p class="admin-muted editor-meta-wide">
+								Off (default): reader comments publish immediately (still protected by honeypot,
+								timing check, and per-IP rate limit). On: new comments wait in the Pending queue
+								until you approve them.
+							</p>
+						</div>
+					</section>
+
 					<section class="admin-settings-card admin-settings-card--wide">
 						<h3 class="admin-settings-card__title">SYS // NOW — Sidebar Lab Telemetry</h3>
 						<div class="editor-meta-grid">
@@ -494,19 +509,14 @@ import { AUTHOR_NAME } from '../lib/author';
 					</div>
 					<div class="editor-actions">
 						<div class="filter-tabs" role="tablist" aria-label="Filter comments">
-							<button
-								id="comments-filter-pending"
-								type="button"
-								class="filter-tab"
-								aria-current="page"
-							>
+							<button id="comments-filter-all" type="button" class="filter-tab" aria-current="page">
+								All
+							</button>
+							<button id="comments-filter-pending" type="button" class="filter-tab">
 								Pending
 							</button>
 							<button id="comments-filter-approved" type="button" class="filter-tab">
 								Approved
-							</button>
-							<button id="comments-filter-all" type="button" class="filter-tab">
-								All
 							</button>
 						</div>
 						<button id="btn-refresh-comments" type="button" class="btn btn-outline">
@@ -1155,6 +1165,9 @@ import { AUTHOR_NAME } from '../lib/author';
 	const setKofiUrl = document.getElementById('set-kofi-url') as HTMLInputElement;
 	const setNewsletterEnabled = document.getElementById(
 		'set-newsletter-enabled',
+	) as HTMLInputElement;
+	const setCommentsRequireApproval = document.getElementById(
+		'set-comments-require-approval',
 	) as HTMLInputElement;
 	const setNewsletterKicker = document.getElementById('set-newsletter-kicker') as HTMLInputElement;
 	const setNewsletterHeading = document.getElementById(
@@ -2596,6 +2609,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		setLinkedinUrl.value = s.linkedinUrl || '';
 		setKofiUrl.value = s.kofiUrl || '';
 		setNewsletterEnabled.checked = Boolean(s.newsletterEnabled);
+		setCommentsRequireApproval.checked = Boolean(s.commentsRequireApproval);
 		setNewsletterKicker.value = s.newsletterKicker || 'NEWSLETTER // DISPATCH';
 		setNewsletterHeading.value = s.newsletterHeading || '';
 		setNewsletterDesc.value = s.newsletterDescription || '';
@@ -2686,6 +2700,8 @@ import { AUTHOR_NAME } from '../lib/author';
 			`  kicker: ${q(setNewsletterKicker.value.trim())}`,
 			`  heading: ${q(setNewsletterHeading.value.trim())}`,
 			`  description: ${q(setNewsletterDesc.value.trim())}`,
+			'comments:',
+			`  requireApproval: ${setCommentsRequireApproval.checked}`,
 			'support:',
 			`  enabled: ${setSupportEnabled.checked}`,
 			`  kicker: ${q(setSupportKicker.value.trim())}`,
@@ -2809,6 +2825,7 @@ import { AUTHOR_NAME } from '../lib/author';
 			linkedinUrl: setLinkedinUrl.value.trim(),
 			kofiUrl: setKofiUrl.value.trim(),
 			newsletterEnabled: setNewsletterEnabled.checked,
+			commentsRequireApproval: setCommentsRequireApproval.checked,
 			newsletterHeading: setNewsletterHeading.value.trim(),
 			newsletterDescription: setNewsletterDesc.value.trim(),
 			projects: cleanProjects,
@@ -2994,7 +3011,7 @@ import { AUTHOR_NAME } from '../lib/author';
 		URL.revokeObjectURL(url);
 	}
 
-	let commentsFilter: 'pending' | 'approved' | 'all' = 'pending';
+	let commentsFilter: 'pending' | 'approved' | 'all' = 'all';
 
 	function setCommentsFilter(next: 'pending' | 'approved' | 'all') {
 		commentsFilter = next;

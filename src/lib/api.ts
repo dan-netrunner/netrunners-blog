@@ -128,6 +128,7 @@ export interface SiteSettings {
 	newsletterKicker?: string;
 	newsletterHeading: string;
 	newsletterDescription: string;
+	commentsRequireApproval?: boolean;
 	supportEnabled?: boolean;
 	supportKicker?: string;
 	supportHeading?: string;
@@ -567,8 +568,8 @@ export async function fetchPostComments(slug: string): Promise<PublicCommentsRes
 export async function submitPostComment(
 	slug: string,
 	payload: CreateCommentPayload,
-): Promise<{ id?: string; status: string; message: string }> {
-	return requestJson<{ id?: string; status: string; message: string }>(
+): Promise<{ id?: string; status: string; message: string; comment?: PublicComment }> {
+	return requestJson<{ id?: string; status: string; message: string; comment?: PublicComment }>(
 		`/comments/${encodeURIComponent(slug)}`,
 		{
 			method: 'POST',
