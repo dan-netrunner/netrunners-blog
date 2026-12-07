@@ -519,7 +519,7 @@ import { AUTHOR_NAME } from '../lib/author';
 								Approved
 							</button>
 						</div>
-						<button id="btn-refresh-comments" type="button" class="btn btn-outline">
+						<button id="btn-refresh-comments" type="button" class="btn btn-outline btn-sm">
 							Refresh
 						</button>
 					</div>
@@ -3045,12 +3045,12 @@ import { AUTHOR_NAME } from '../lib/author';
 
 			elCommentsTotals.innerHTML = '';
 			const stats = [
-				{ value: res.pendingCount, label: 'Pending moderation' },
-				{ value: res.approvedCount, label: 'Approved live' },
+				{ value: res.pendingCount, label: 'Pending moderation', pending: true },
+				{ value: res.approvedCount, label: 'Approved live', pending: false },
 			];
 			for (const s of stats) {
 				const stat = document.createElement('div');
-				stat.className = 'admin-stat-chip';
+				stat.className = s.pending ? 'admin-stat-chip admin-stat-chip--pending' : 'admin-stat-chip';
 				const val = document.createElement('strong');
 				val.textContent = String(s.value);
 				const lbl = document.createElement('span');
@@ -3088,6 +3088,13 @@ import { AUTHOR_NAME } from '../lib/author';
 					c.status === 'approved' ? 'pill pill--accent' : 'pill admin-pill-pending';
 				statusBadge.textContent = c.status === 'approved' ? 'Approved' : 'Pending';
 				metaLeft.appendChild(statusBadge);
+
+				if (c.parentId) {
+					const replyTag = document.createElement('span');
+					replyTag.className = 'pill pill--mono';
+					replyTag.textContent = '↳ Reply';
+					metaLeft.appendChild(replyTag);
+				}
 
 				const authorEl = document.createElement('strong');
 				authorEl.textContent = c.authorName;
@@ -3193,7 +3200,7 @@ import { AUTHOR_NAME } from '../lib/author';
 
 				const delBtn = document.createElement('button');
 				delBtn.type = 'button';
-				delBtn.className = 'btn btn-danger-ghost btn-sm';
+				delBtn.className = 'btn btn-danger-ghost btn-sm admin-comment-card__delete';
 				delBtn.textContent = 'Delete';
 				delBtn.addEventListener('click', async () => {
 					if (!window.confirm(`Delete comment by "${c.authorName}"?`)) return;
